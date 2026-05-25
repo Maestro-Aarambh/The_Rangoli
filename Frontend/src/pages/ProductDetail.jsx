@@ -1,31 +1,77 @@
-import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { getProductById } from "../api/products";
-import Footer from "../sections/Footer";
-
 /**
- * ProductDetail — works for /faucets/:id, /basins/:id, /showers/:id
+ * src/pages/ProductDetail.jsx  — Single product detail page
  *
- * Props:
- *   category  string  — "faucets" | "basins" | "showers"
- *                       passed directly from App.jsx route
+ * Handles /faucets/:id, /basins/:id, and /showers/:id via the `category`
+ * prop passed from App.jsx route definitions.
+ *
+ * ── shadcn/ui components used ───────────────────────────────────────────────
+ *   <Button>
+ *     → "Add to Cart"  — variant="default" (filled black, primary CTA)
+ *     → "Go back"      — variant="ghost"   (text-only, no fill)
+ *     → Thumbnail strip buttons — variant="ghost" (image thumbnails)
+ *   <Badge>
+ *     → Product attribute tags (mountingType, Mixer, finish)
+ *       Replaces the raw <span> elements in the tags row.
+ *       variant="outline" → border-only style matching the original design.
+ *   <Separator>
+ *     → Horizontal divider above the meta row (warranty / weight / stock).
+ *
+ * Data flow:
+ *   useEffect → getProductById(category, id) → setProduct(data)
+ *   attr(key) helper → product.attributes?.find(a => a.k === key)?.v
+ *   specGroups → filtered attribute rows → rendered as <table> per group
+ *
+ * States:
+ *   loading=true   → pulsing skeleton layout
+ *   product=null   → "Product not found" with back button
+ *   product=data   → full detail layout
+ *
+ * Debug:
+ *   - API calls logged in DEV mode with category + id
+ *   - Image selection logged on thumbnail click
+ *   - Add to Cart click logged
+ *   - useEffect dependency: [category, id] — re-fetches on URL change
  */
+
+import { useEffect, useState }    from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { motion }                  from "framer-motion";
+import { getProductById }          from "../api/products";
+import Footer                      from "../sections/Footer";
+
+// shadcn/ui
+import { Button }    from "@/components/ui/button";
+import { Badge }     from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+
 export default function ProductDetail({ category }) {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { id }     = useParams();
+  const navigate   = useNavigate();
+  const [product,     setProduct]     = useState(null);
+  const [loading,     setLoading]     = useState(true);
   const [activeImage, setActiveImage] = useState(0);
 
+  // ── Fetch product on mount / when route params change ─────────────────
   useEffect(() => {
+    if (import.meta.env.DEV) {
+      console.log(`[ProductDetail] fetching category="${category}" id="${id}"`);
+    }
     setLoading(true);
+    setActiveImage(0); // reset gallery when product changes
+
     getProductById(category, id)
-      .then(data => { setProduct(data); setLoading(false); })
-      .catch(() => { setLoading(false); });
+      .then(data => {
+        console.log(`[ProductDetail] received product:`, data?.name);
+        setProduct(data);
+      })
+      .catch(err => {
+        console.error(`[ProductDetail] fetch failed:`, err);
+        setProduct(null);
+      })
+      .finally(() => setLoading(false));
   }, [category, id]);
 
-  // ── Loading ────────────────────────────────────────────────────────────────
+  // ── Loading state ──────────────────────────────────────────────────────
   if (loading) return (
     <div className="min-h-screen bg-white pt-32 px-12 animate-pulse">
       <div className="flex gap-12">
@@ -39,25 +85,47 @@ export default function ProductDetail({ category }) {
     </div>
   );
 
-  // ── Not found ──────────────────────────────────────────────────────────────
+  // ── Not found state ────────────────────────────────────────────────────
   if (!product) return (
     <div className="min-h-screen bg-white pt-40 px-12 text-center">
-      <p className="text-[11px] uppercase tracking-[0.3em] text-gray-400">Product not found</p>
-      <button onClick={() => navigate(-1)} className="mt-6 text-[11px] uppercase tracking-[0.2em] text-amber-600 hover:text-black transition">
+      <p className="text-[11px] uppercase tracking-[0.3em] text-gray-400">
+        Product not found
+      </p>
+      <Button
+        variant="ghost"
+        onClick={() => navigate(-1)}
+        className="mt-6 text-[11px] uppercase tracking-[0.2em] text-amber-600 hover:text-black hover:bg-transparent"
+      >
         ← Go back
-      </button>
+      </Button>
     </div>
   );
 
-  // ── Helpers ────────────────────────────────────────────────────────────────
-  const images = product.images?.length ? product.images : [
-    "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=1200&auto=format&fit=crop"
-  ];
+  // ── Helpers ────────────────────────────────────────────────────────────
 
-  // Pull a specific attribute value by key
+  /** Images array — falls back to an Unsplash placeholder if empty */
+  const images = product.images?.length
+    ? product.images
+    : ["https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=1200&auto=format&fit=crop"];
+
+  /**
+   * attr(key) — safely reads a value from product.attributes array.
+   * Returns "—" if the attribute doesn't exist, so spec table rows can
+   * filter on r.value !== "—".
+   *
+   * @param {string} key — attribute key (e.g. "finish", "valve_cartridge")
+   * @returns {string|number} attribute value or "—"
+   */
   const attr = (key) => product.attributes?.find(a => a.k === key)?.v ?? "—";
 
-  // Attributes to show in specs table (skip nulls / zeros where not meaningful)
+  /** Format a snake_case attribute key to "Title Case" for display */
+  const formatKey = (k) => k.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+  /**
+   * Specification groups — each group renders as a small table in the
+   * "Specifications" section below the main content.
+   * Rows where value is "—" or 0 are filtered out before rendering.
+   */
   const specGroups = [
     {
       label: "Design",
@@ -77,27 +145,41 @@ export default function ProductDetail({ category }) {
     },
   ];
 
-  const formatKey = (k) => k.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  const handleAddToCart = () => {
+    console.log(`[ProductDetail] add to cart: name="${product.name}" id="${product._id}"`);
+    // toast({ title: `${product.name} added to cart` })  — available via useToast()
+  };
 
+  // ── Full product detail render ─────────────────────────────────────────
   return (
     <div className="min-h-screen bg-white">
 
-      {/* ── Breadcrumb ── */}
+      {/* ── Breadcrumb ────────────────────────────────────────────────────── */}
       <div className="pt-28 pb-0 px-12">
         <p className="text-[10px] uppercase tracking-[0.25em] text-gray-400">
-          <span className="hover:text-black cursor-pointer transition" onClick={() => navigate("/")}>Home</span>
+          <span
+            className="hover:text-black cursor-pointer transition"
+            onClick={() => navigate("/")}
+          >
+            Home
+          </span>
           <span className="mx-2">·</span>
-          <span className="hover:text-black cursor-pointer transition capitalize" onClick={() => navigate(`/${category}`)}>{category}</span>
+          <span
+            className="hover:text-black cursor-pointer transition capitalize"
+            onClick={() => navigate(`/${category}`)}
+          >
+            {category}
+          </span>
           <span className="mx-2">·</span>
           <span className="text-black">{product.name}</span>
         </p>
       </div>
 
-      {/* ── Main content ── */}
+      {/* ── Main content: gallery + info ──────────────────────────────────── */}
       <section className="px-12 pt-8 pb-16">
         <div className="flex gap-14">
 
-          {/* Left — Image gallery */}
+          {/* Left — image gallery */}
           <motion.div
             className="w-1/2 shrink-0"
             initial={{ opacity: 0, x: -16 }}
@@ -113,25 +195,34 @@ export default function ProductDetail({ category }) {
               />
             </div>
 
-            {/* Thumbnail strip */}
+            {/* Thumbnail strip — only shown when multiple images exist */}
             {images.length > 1 && (
               <div className="flex gap-2">
                 {images.map((img, i) => (
-                  <button
+
+                  <Button
                     key={i}
-                    onClick={() => setActiveImage(i)}
-                    className={`w-16 h-16 overflow-hidden border-2 transition ${
-                      activeImage === i ? "border-black" : "border-transparent opacity-60 hover:opacity-100"
-                    }`}
+                    variant="ghost"
+                    onClick={() => {
+                      console.log(`[ProductDetail] switching to image ${i}`);
+                      setActiveImage(i);
+                    }}
+                    className={[
+                      "w-16 h-16 p-0 overflow-hidden rounded-none",
+                      "border-2 transition",
+                      activeImage === i
+                        ? "border-black opacity-100"
+                        : "border-transparent opacity-60 hover:opacity-100 hover:bg-transparent",
+                    ].join(" ")}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" />
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
           </motion.div>
 
-          {/* Right — Product info */}
+          {/* Right — product information */}
           <motion.div
             className="flex-1 pt-2"
             initial={{ opacity: 0, x: 16 }}
@@ -143,7 +234,7 @@ export default function ProductDetail({ category }) {
               {product.brand} · {product.sku}
             </p>
 
-            {/* Name */}
+            {/* Product name */}
             <h1
               className="text-[40px] font-normal text-black leading-tight mb-4"
               style={{ fontFamily: "'Playfair Display', serif" }}
@@ -156,22 +247,34 @@ export default function ProductDetail({ category }) {
               ₹{product.price?.toLocaleString("en-IN")}
             </p>
 
-            {/* Tags row */}
+            {/* ── Attribute tags row — shadcn Badge (outline) ───────────────
+                Previously: raw <span className="border border-gray-200 px-3...">
+                Now: <Badge variant="outline"> with className overrides to match
+                the original bespoke styling (amber for mixer, grey for others). */}
             <div className="flex gap-3 mb-6 flex-wrap">
               {product.mountingType && (
-                <span className="text-[10px] uppercase tracking-[0.2em] border border-gray-200 px-3 py-1.5 text-gray-600">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] uppercase tracking-[0.2em] border-gray-200 text-gray-600 rounded-none px-3 py-1.5 font-normal"
+                >
                   {product.mountingType}
-                </span>
+                </Badge>
               )}
               {product.isMixture && (
-                <span className="text-[10px] uppercase tracking-[0.2em] border border-amber-200 px-3 py-1.5 text-amber-600">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] uppercase tracking-[0.2em] border-amber-200 text-amber-600 rounded-none px-3 py-1.5 font-normal"
+                >
                   Mixer
-                </span>
+                </Badge>
               )}
               {attr("finish") !== "—" && (
-                <span className="text-[10px] uppercase tracking-[0.2em] border border-gray-200 px-3 py-1.5 text-gray-600">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] uppercase tracking-[0.2em] border-gray-200 text-gray-600 rounded-none px-3 py-1.5 font-normal"
+                >
                   {attr("finish")}
-                </span>
+                </Badge>
               )}
             </div>
 
@@ -182,17 +285,29 @@ export default function ProductDetail({ category }) {
               </p>
             )}
 
-            {/* Add to cart */}
-            <button className="w-full bg-black text-white text-[11px] uppercase tracking-[0.28em] py-4 hover:bg-gray-900 transition mb-4">
+            {/* ── Add to Cart — shadcn Button (default) ─────────────────────
+                Previously: raw <button className="w-full bg-black text-white...">
+                Now: <Button> variant="default" with custom className overrides
+                to match the original full-width, all-caps, tracked style. */}
+            <Button
+              onClick={handleAddToCart}
+              className="w-full bg-black text-white text-[11px] uppercase tracking-[0.28em] py-4 h-auto hover:bg-gray-900 rounded-none"
+            >
               Add to Cart
-            </button>
+            </Button>
 
-            {/* Meta row */}
-            <div className="flex gap-8 pt-4 border-t border-gray-100">
+            {/* ── shadcn Separator + meta row ───────────────────────────────
+                Replaces the hand-coded border-t div with a semantic separator. */}
+            <Separator className="mt-4" />
+
+            {/* Meta: warranty / weight / stock */}
+            <div className="flex gap-8 pt-4">
               {product.warranty_years > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.2em] text-amber-600 mb-1">Warranty</p>
-                  <p className="text-[12px] text-gray-600">{product.warranty_years} {product.warranty_years === 1 ? "year" : "years"}</p>
+                  <p className="text-[12px] text-gray-600">
+                    {product.warranty_years} {product.warranty_years === 1 ? "year" : "years"}
+                  </p>
                 </div>
               )}
               {product.weight_kg > 0 && (
@@ -214,7 +329,7 @@ export default function ProductDetail({ category }) {
         </div>
       </section>
 
-      {/* ── Specifications table ── */}
+      {/* ── Specifications table ──────────────────────────────────────────── */}
       <section className="px-12 pb-20 border-t border-gray-100 pt-12">
         <h2
           className="text-[28px] font-normal text-black mb-10"
@@ -223,13 +338,25 @@ export default function ProductDetail({ category }) {
           Specifications
         </h2>
 
+        {/* 2-column grid of spec group tables */}
         <div className="grid grid-cols-2 gap-x-16 gap-y-10">
           {specGroups.map(group => {
-            const rows = group.keys.map(k => ({ label: formatKey(k), value: attr(k) })).filter(r => r.value !== "—" && r.value !== 0);
+            // Filter out attributes with no value ("—") or zero
+            const rows = group.keys
+              .map(k => ({ label: formatKey(k), value: attr(k) }))
+              .filter(r => r.value !== "—" && r.value !== 0);
+
+            // Skip the entire group if no attributes have values
             if (rows.length === 0) return null;
+
             return (
               <div key={group.label}>
-                <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-4">{group.label}</p>
+                {/* Group heading */}
+                <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-4">
+                  {group.label}
+                </p>
+
+                {/* Attribute key-value table */}
                 <table className="w-full">
                   <tbody>
                     {rows.map(row => (
@@ -245,11 +372,15 @@ export default function ProductDetail({ category }) {
           })}
         </div>
 
-        {/* Box contents */}
+        {/* In The Box — shown only when box_contents field is present */}
         {product.box_contents && (
           <div className="mt-10">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-3">In The Box</p>
-            <p className="text-[13px] text-gray-500 leading-relaxed">{product.box_contents}</p>
+            <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-3">
+              In The Box
+            </p>
+            <p className="text-[13px] text-gray-500 leading-relaxed">
+              {product.box_contents}
+            </p>
           </div>
         )}
       </section>

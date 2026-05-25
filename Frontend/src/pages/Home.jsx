@@ -1,17 +1,49 @@
-import { motion } from "framer-motion";
-import CuratedAisles from "../sections/CuratedAisles";
-import VisitGallery from "../sections/VisitGallery";
-import Footer from "../sections/Footer";
+/**
+ * src/pages/Home.jsx  — Landing page
+ *
+ * Composed from three full-width sections + a footer:
+ *   1. Hero          — full-screen background image with headline + CTA
+ *   2. CuratedAisles — 3-column category card grid
+ *   3. VisitGallery  — store info + embedded Google Map
+ *   4. Footer
+ *
+ * Animation:
+ *   Each section below the hero is wrapped in a <Section> helper that
+ *   uses framer-motion's whileInView to trigger a fade-up animation
+ *   as the user scrolls. `once: true` means it only plays once.
+ *
+ * Hero button:
+ *   Uses shadcn <Button> with className overrides to match the hero's
+ *   white-fill / uppercase / tight-tracking aesthetic while inheriting
+ *   the consistent focus-ring and disabled behaviour from the variant system.
+ *
+ * Debug:
+ *   No data fetching on this page — all content is static or
+ *   loaded by child section components.
+ */
 
+import { motion }       from "framer-motion";
+import { Button }       from "@/components/ui/button";
+import CuratedAisles    from "../sections/CuratedAisles";
+import VisitGallery     from "../sections/VisitGallery";
+import Footer           from "../sections/Footer";
+
+/** Fade-up animation variant shared across all scroll-triggered sections */
 const fadeInUp = {
-  hidden: { opacity: 0, y: 40 },
+  hidden:  { opacity: 0, y: 40 },
   visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.4, ease: "easeOut" }, // was 0.8
+    opacity: 1, y: 0,
+    transition: { duration: 0.4, ease: "easeOut" },
   },
 };
 
+/**
+ * Section — thin wrapper that adds a scroll-triggered fade-up animation
+ * to any child component. Used for CuratedAisles, VisitGallery, Footer.
+ *
+ * viewport.once = true  → animation fires only once (not on scroll back up)
+ * viewport.amount = 0.15 → triggers when 15% of the section enters viewport
+ */
 function Section({ children }) {
   return (
     <motion.div
@@ -30,10 +62,10 @@ export default function Home() {
   return (
     <div className="flex flex-col">
 
-      {/* Hero */}
+      {/* ── Hero — full-screen background image ──────────────────────────── */}
       <section className="relative h-screen w-full overflow-hidden">
 
-        {/* Background Image */}
+        {/* Background image (Unsplash) */}
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -42,10 +74,10 @@ export default function Home() {
           }}
         />
 
-        {/* Dark Overlay */}
+        {/* Dark overlay — reduces image brightness for text contrast */}
         <div className="absolute inset-0 bg-black/35" />
 
-        {/* Hero Content */}
+        {/* Hero text + CTA — fades in on load */}
         <motion.div
           className="absolute bottom-20 left-12 z-10 text-white"
           initial={{ opacity: 0, y: 30 }}
@@ -61,12 +93,18 @@ export default function Home() {
           >
             The Art of<br />Modern Sanitation
           </h1>
-          <button className="mt-8 bg-white text-black px-9 py-4 text-[11px] uppercase tracking-[0.28em] font-medium hover:bg-gray-100 transition">
+
+          {/* CTA button — shadcn <Button> with hero-specific style overrides */}
+          <Button
+            variant="secondary"
+            size="lg"
+            className="mt-8 bg-white text-black px-9 py-4 text-[11px] uppercase tracking-[0.28em] font-medium rounded-none hover:bg-gray-100"
+          >
             Explore Products
-          </button>
+          </Button>
         </motion.div>
 
-        {/* Scroll Indicator */}
+        {/* Scroll indicator — fades in after hero text */}
         <motion.div
           className="absolute bottom-7 left-12 z-10 flex items-center gap-4 text-white/75"
           initial={{ opacity: 0 }}
@@ -76,13 +114,12 @@ export default function Home() {
           <div className="w-14 h-px bg-white/70" />
           <span className="text-[10px] uppercase tracking-[0.28em]">Scroll to Discover</span>
         </motion.div>
-
       </section>
 
+      {/* ── Scroll sections — each wrapped in fade-up animation ──────────── */}
       <Section><CuratedAisles /></Section>
       <Section><VisitGallery /></Section>
       <Section><Footer /></Section>
-
     </div>
   );
 }
