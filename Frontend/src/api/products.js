@@ -17,13 +17,12 @@ function buildQuery(filters = {}) {
 }
 
 /**
- * Get products for a category with optional filters.
+ * Get products for a category with optional filters and page.
  * category: "faucets" | "basins" | "showers"
  */
-export async function getProducts(category, filters = {}) {
-  // Extract price range from filters and map to minPrice/maxPrice
+export async function getProducts(category, filters = {}, page = 1) {
   const { price, ...rest } = filters;
-  const mapped = { ...rest };
+  const mapped = { ...rest, page };
   if (Array.isArray(price)) {
     if (price[0] !== undefined) mapped.minPrice = price[0];
     if (price[1] !== undefined) mapped.maxPrice = price[1];
@@ -35,8 +34,8 @@ export async function getProducts(category, filters = {}) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch ${category}: ${res.status}`);
   const json = await res.json();
-  // backend returns { data: [...] }
-  return Array.isArray(json) ? json : (json.data ?? json);
+  // backend returns { data, total, page, totalPages }
+  return Array.isArray(json) ? { data: json, totalPages: 1 } : json;
 }
 
 /**

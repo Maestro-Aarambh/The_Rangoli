@@ -19,7 +19,7 @@ function Footer() {
 
         {/* Services */}
         <div className="flex flex-col items-center">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-5">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-amber-800 mb-5">
             Services
           </p>
           <ul className="flex flex-col gap-3 list-none p-0 m-0 w-fit">
@@ -46,17 +46,17 @@ function Footer() {
       {/* Bottom Bar */}
       <div className="flex flex-col items-center pb-8">
         <div className="w-fit border-t border-gray-200 pt-5 flex items-center gap-8">
-          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-gray-400">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-gray-600">
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
               <circle cx="12" cy="12" r="10" />
               <path d="M15 9.354a6 6 0 1 0 0 5.292" />
             </svg>
             2025 The Rangoli. All Rights Reserved.
           </div>
-          <Link to="/privacy" className="text-[11px] uppercase tracking-[0.15em] text-gray-400 no-underline hover:text-black transition">
+          <Link to="/privacy" className="text-[11px] uppercase tracking-[0.15em] text-gray-600 no-underline hover:text-black transition">
             Privacy Policy
           </Link>
-          <Link to="/terms" className="text-[11px] uppercase tracking-[0.15em] text-gray-400 no-underline hover:text-black transition">
+          <Link to="/terms" className="text-[11px] uppercase tracking-[0.15em] text-gray-600 no-underline hover:text-black transition">
             Terms of Service
           </Link>
         </div>

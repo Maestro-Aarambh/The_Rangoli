@@ -90,11 +90,11 @@ export default function ProductDetail({ category }) {
   // ── Not found ──────────────────────────────────────────────────────────
   if (!product) return (
     <div className="min-h-screen bg-white pt-40 px-12 text-center">
-      <p className="text-[11px] uppercase tracking-[0.3em] text-gray-400">Product not found</p>
+      <p className="text-[11px] uppercase tracking-[0.3em] text-gray-600">Product not found</p>
       <Button
         variant="ghost"
         onClick={() => navigate(-1)}
-        className="mt-6 text-[11px] uppercase tracking-[0.2em] text-amber-600 hover:text-black hover:bg-transparent"
+        className="mt-6 text-[11px] uppercase tracking-[0.2em] text-amber-800 hover:text-black hover:bg-transparent"
       >
         ← Go back
       </Button>
@@ -131,26 +131,26 @@ export default function ProductDetail({ category }) {
       <div className="pt-24 pb-0 px-12 flex items-center gap-1">
         <button
           onClick={() => navigate("/")}
-          className="text-[10px] uppercase tracking-[0.22em] text-gray-400 hover:text-black transition"
+          className="text-[10px] uppercase tracking-[0.22em] text-gray-600 hover:text-black transition"
         >
           Home
         </button>
-        <span className="text-gray-300 mx-1.5 text-xs">/</span>
+        <span className="text-gray-500 mx-1.5 text-xs">/</span>
         <button
           onClick={() => navigate(`/${category}`)}
-          className="text-[10px] uppercase tracking-[0.22em] text-gray-400 hover:text-black transition capitalize"
+          className="text-[10px] uppercase tracking-[0.22em] text-gray-600 hover:text-black transition capitalize"
         >
           {category}
         </button>
         {product.collectionname && (
           <>
-            <span className="text-gray-300 mx-1.5 text-xs">/</span>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-gray-400">
+            <span className="text-gray-500 mx-1.5 text-xs">/</span>
+            <span className="text-[10px] uppercase tracking-[0.22em] text-gray-600">
               {product.collectionname}
             </span>
           </>
         )}
-        <span className="text-gray-300 mx-1.5 text-xs">/</span>
+        <span className="text-gray-500 mx-1.5 text-xs">/</span>
         <span className="text-[10px] uppercase tracking-[0.22em] text-black">
           {product.name}
         </span>
@@ -206,7 +206,7 @@ export default function ProductDetail({ category }) {
           >
             {/* Collection name */}
             {product.collectionname && (
-              <p className="text-[11px] uppercase tracking-[0.35em] text-amber-600 mb-2">
+              <p className="text-[11px] uppercase tracking-[0.35em] text-amber-800 mb-2">
                 {product.collectionname}
               </p>
             )}
@@ -220,13 +220,13 @@ export default function ProductDetail({ category }) {
             </h1>
 
             {/* Brand */}
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gray-400 mb-1">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-gray-600 mb-1">
               {product.brand}
             </p>
 
             {/* SKU / Product Code */}
             <div className="flex items-center gap-3 mb-5">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-gray-400">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-gray-600">
                 Product Code
               </span>
               <span className="text-[10px] uppercase tracking-[0.2em] text-gray-600 font-medium">
@@ -257,7 +257,7 @@ export default function ProductDetail({ category }) {
                   </Badge>
                 )}
                 {product.isMixture && (
-                  <Badge variant="outline" className="text-[10px] uppercase tracking-[0.18em] border-amber-300 text-amber-600 rounded-none px-3 py-1.5 font-normal">
+                  <Badge variant="outline" className="text-[10px] uppercase tracking-[0.18em] border-amber-800 text-amber-800 rounded-none px-3 py-1.5 font-normal">
                     Mixer
                   </Badge>
                 )}
@@ -274,7 +274,7 @@ export default function ProductDetail({ category }) {
             {/* Add to Cart */}
             <Button
               disabled
-              className="w-full bg-black text-white text-[11px] uppercase tracking-[0.28em] py-4 h-auto rounded-none hover:bg-gray-900 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed mb-5"
+              className="w-full bg-black text-white text-[11px] uppercase tracking-[0.28em] py-4 h-auto rounded-none hover:bg-gray-900 disabled:bg-gray-200 disabled:text-gray-600 disabled:cursor-not-allowed mb-5"
             >
               Add to Cart — Coming Soon
             </Button>
@@ -286,7 +286,7 @@ export default function ProductDetail({ category }) {
                 <div className="flex gap-10">
                   {product.warranty_years > 0 && (
                     <div>
-                      <p className="text-[9px] uppercase tracking-[0.22em] text-amber-600 mb-1">Warranty</p>
+                      <p className="text-[9px] uppercase tracking-[0.22em] text-amber-800 mb-1">Warranty</p>
                       <p className="text-[12px] text-gray-700">
                         {product.warranty_years} {product.warranty_years === 1 ? "year" : "years"}
                       </p>
@@ -294,13 +294,13 @@ export default function ProductDetail({ category }) {
                   )}
                   {product.weight_kg > 0 && (
                     <div>
-                      <p className="text-[9px] uppercase tracking-[0.22em] text-amber-600 mb-1">Weight</p>
+                      <p className="text-[9px] uppercase tracking-[0.22em] text-amber-800 mb-1">Weight</p>
                       <p className="text-[12px] text-gray-700">{product.weight_kg} kg</p>
                     </div>
                   )}
                   {product.stock !== undefined && (
                     <div>
-                      <p className="text-[9px] uppercase tracking-[0.22em] text-amber-600 mb-1">Availability</p>
+                      <p className="text-[9px] uppercase tracking-[0.22em] text-amber-800 mb-1">Availability</p>
                       <p className={`text-[12px] ${product.stock > 0 ? "text-green-600" : "text-red-400"}`}>
                         {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
                       </p>
@@ -346,7 +346,7 @@ export default function ProductDetail({ category }) {
           {/* In The Box */}
           {product.box_contents && (
             <div className="mt-10 max-w-2xl">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-3">In The Box</p>
+              <p className="text-[10px] uppercase tracking-[0.25em] text-amber-800 mb-3">In The Box</p>
               <p className="text-[13px] text-gray-500 leading-relaxed">{product.box_contents}</p>
             </div>
           )}
@@ -357,7 +357,7 @@ export default function ProductDetail({ category }) {
       <div className="px-12 py-8 border-t border-gray-100">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-gray-400 hover:text-black transition"
+          className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-gray-600 hover:text-black transition"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           Back to {category}

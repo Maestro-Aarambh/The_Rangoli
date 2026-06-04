@@ -1,15 +1,5 @@
 import mongoose from 'mongoose';
 import Faucet from '../models/faucet.model.js';
-import {
-  uploadManyImages,
-  deleteManyImages,
-  extractPublicId,
-} from '../services/cloudinary.service.js';
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const getBuffersFromFiles  = (files = []) => files.map((f) => f.buffer);
-const getPublicIdsFromUrls = (urls  = []) => urls.map(extractPublicId).filter(Boolean);
 
 // ─── GET /faucets/filters ─────────────────────────────────────────────────────
 
@@ -79,15 +69,26 @@ export const getAllFaucets = async (req, res, next) => {
       if (req.query.maxHeight) query['attributes.height_in'].$lte = parseFloat(req.query.maxHeight);
     }
 
-    const faucets = await Faucet.find(query).select(
-      'name sku brand price mountingType images collectionname category useCaseCategory'
-    );
+    // ─── Pagination ───────────────────────────────────────────────────────
+    const page  = Math.max(1, parseInt(req.query.page)  || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 16));
+    const skip  = (page - 1) * limit;
+
+    const [faucets, total] = await Promise.all([
+      Faucet.find(query)
+        .select('name sku brand price mountingType images collectionname category useCaseCategory')
+        .skip(skip)
+        .limit(limit),
+      Faucet.countDocuments(query),
+    ]);
 
     res.status(200).json({
-      message:        'Faucets fetched successfully',
-      count:          faucets.length,
-      filtersApplied: query,
-      data:           faucets,
+      message:    'Faucets fetched successfully',
+      data:       faucets,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
     });
   } catch (error) {
     next(error);
@@ -108,85 +109,6 @@ export const getFaucetById = async (req, res, next) => {
     if (!faucet) return res.status(404).json({ message: 'Faucet not found' });
 
     res.status(200).json({ message: 'Faucet fetched successfully', data: faucet });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// ─── POST /faucets ────────────────────────────────────────────────────────────
-
-export const createFaucet = async (req, res, next) => {
-  try {
-    const uploadResults = await uploadManyImages(
-      getBuffersFromFiles(req.files || []),
-      { folder: 'products/faucets' }
-    );
-
-    const faucet = await Faucet.create({
-      ...req.body,
-      images: uploadResults.map((r) => r.url),
-    });
-
-    res.status(201).json({ message: 'Faucet created successfully', data: faucet });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// ─── PATCH /faucets/:id ───────────────────────────────────────────────────────
-
-export const updateFaucet = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: 'Invalid faucet ID' });
-    }
-
-    const existing = await Faucet.findById(id);
-    if (!existing) return res.status(404).json({ message: 'Faucet not found' });
-
-    let imageUrls = existing.images;
-
-    const files = req.files || [];
-    if (files.length > 0) {
-      await deleteManyImages(getPublicIdsFromUrls(existing.images));
-      const uploadResults = await uploadManyImages(
-        getBuffersFromFiles(files),
-        { folder: 'products/faucets' }
-      );
-      imageUrls = uploadResults.map((r) => r.url);
-    }
-
-    const updated = await Faucet.findByIdAndUpdate(
-      id,
-      { ...req.body, images: imageUrls },
-      { new: true, runValidators: true }
-    );
-
-    res.status(200).json({ message: 'Faucet updated successfully', data: updated });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// ─── DELETE /faucets/:id ──────────────────────────────────────────────────────
-
-export const deleteFaucet = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: 'Invalid faucet ID' });
-    }
-
-    const faucet = await Faucet.findById(id);
-    if (!faucet) return res.status(404).json({ message: 'Faucet not found' });
-
-    await deleteManyImages(getPublicIdsFromUrls(faucet.images));
-    await faucet.deleteOne();
-
-    res.status(200).json({ message: 'Faucet deleted successfully' });
   } catch (error) {
     next(error);
   }

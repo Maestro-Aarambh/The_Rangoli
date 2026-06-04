@@ -134,7 +134,7 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
           animate={{ y: hovered ? "0%" : "100%" }}
           transition={{ duration: 0.22, ease: "easeOut" }}
           disabled
-          className="absolute bottom-0 left-0 right-0 bg-white text-gray-300 text-[9px] uppercase tracking-[0.25em] py-2.5 cursor-not-allowed"
+          className="absolute bottom-0 left-0 right-0 bg-white text-gray-500 text-[9px] uppercase tracking-[0.25em] py-2.5 cursor-not-allowed"
         >
           Coming Soon
         </motion.button>
@@ -148,7 +148,7 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
             >
               {name}
             </h3>
-            <span className="text-[12px] text-amber-400 font-normal shrink-0 ml-2 mb-0.5">
+            <span className="text-[12px] text-amber-700 font-normal shrink-0 ml-2 mb-0.5">
               ₹{price?.toLocaleString("en-IN")}
             </span>
           </div>
@@ -157,7 +157,7 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
 
       {/* ── Below-image metadata ─────────────────────────────────────────── */}
       <div className="pt-2 pb-3">
-        <p className="text-[9px] uppercase tracking-[0.2em] text-amber-600">
+        <p className="text-[9px] uppercase tracking-[0.2em] text-amber-800">
           {brand}{subtitle ? ` · ${subtitle}` : ""}
         </p>
       </div>

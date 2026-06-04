@@ -6,7 +6,7 @@ function VisitGallery() {
         {/* Left — Info */}
         <div className="w-1/2 bg-white px-14 py-16 flex flex-col justify-center">
 
-          <p className="text-[10px] uppercase tracking-[0.3em] text-amber-600 mb-3">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-amber-800 mb-3">
             Lucknow Flagship Studio
           </p>
 
@@ -19,7 +19,7 @@ function VisitGallery() {
 
           {/* Address */}
           <div className="mb-7">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-amber-600 mb-2">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-amber-800 mb-2">
               Curation Address
             </p>
             <p className="text-[13px] text-gray-600 leading-relaxed">
@@ -31,7 +31,7 @@ function VisitGallery() {
           {/* Hours & Hotline */}
           <div className="flex gap-12 mb-10">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-amber-600 mb-2">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-amber-800 mb-2">
                 Operating Hours
               </p>
               <p className="text-[13px] text-gray-600 leading-relaxed">
@@ -39,7 +39,7 @@ function VisitGallery() {
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-amber-600 mb-2">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-amber-800 mb-2">
                 Direct Hotline
               </p>
               <p className="text-[13px] text-gray-600 leading-relaxed">

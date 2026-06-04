@@ -17,7 +17,7 @@ function ChatBubble() {
       {/* Online indicator dot */}
       <span
         aria-hidden="true"
-        className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"
+        className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-700"
       />
     </button>
   );

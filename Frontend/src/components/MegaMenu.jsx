@@ -66,7 +66,7 @@ function MegaMenu({ open }) {
     >
       {/* ── Categories column ──────────────────────────────────────────── */}
       <div className="flex-1">
-        <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-4">
+        <p className="text-[10px] uppercase tracking-[0.25em] text-amber-800 mb-4">
           Categories
         </p>
         <ul className="flex flex-col gap-3 list-none p-0 m-0">
@@ -87,7 +87,7 @@ function MegaMenu({ open }) {
 
       {/* ── Featured column ────────────────────────────────────────────── */}
       <div className="flex-1">
-        <p className="text-[10px] uppercase tracking-[0.25em] text-amber-600 mb-4">
+        <p className="text-[10px] uppercase tracking-[0.25em] text-amber-800 mb-4">
           Featured
         </p>
         <ul className="flex flex-col gap-3 list-none p-0 m-0">

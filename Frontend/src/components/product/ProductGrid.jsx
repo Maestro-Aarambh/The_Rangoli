@@ -1,40 +1,14 @@
 /**
- * src/components/product/ProductGrid.jsx  — Full category listing layout
+ * src/components/product/ProductGrid.jsx
  *
  * Reused by Faucets.jsx, Basins.jsx, and Showers.jsx.
- * Renders a hero strip, sidebar filters, and a responsive 4-column grid.
- *
- * ── shadcn/ui components used ──────────────────────────────────────────────
- *   <Select> / <SelectTrigger> / <SelectContent> / <SelectItem>
- *     → Replaces the raw <select> element in the sort bar.
- *       Provides accessible keyboard navigation, animated dropdown,
- *       and consistent styling with the design system.
- *
- *   toast() (via useToast)
- *     → Cart notification via shadcn <Toaster> in App.jsx.
- *
- * Navigation:
- *   Refetches on location.key (browser back). Grid uses plain conditional
- *   render — not AnimatePresence mode="wait" (breaks after history back).
- *
- * Props:
- *   category        string   — display name e.g. "Faucets"
- *   filterConfig    array    — from config/faucetFilters.js etc.
- *   fetchFn         fn       — (filters) => Promise<product[]|{products,total}>
- *   heroDescription string   — subtitle under the heading
- *   detailPath      string   — base path e.g. "/faucets" for card navigation
- *   cardSubtitle    fn?      — (product) => string shown under brand on card
- *                              defaults to p.mountingType
- *
- * Data flow:
- *   activeFilters + sort → load() → fetchFn() → setProducts() → render grid
+ * Renders a hero strip, sidebar filters, sort bar, product grid, and pagination.
  */
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 
-// shadcn/ui — accessible sort dropdown
 import {
   Select,
   SelectContent,
@@ -43,14 +17,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-// shadcn/ui — cart notification toast
-import { useToast } from "@/components/ui/use-toast";
-
-// Local components
-import SidebarFilters      from "./SidebarFilters";
-import ProductCard         from "./ProductCard";
-import ProductCardSkeleton from "./ProductCardSkeleton";
-import { getFilters }      from "@/api/products";
+import { useToast }           from "@/components/ui/use-toast";
+import SidebarFilters         from "./SidebarFilters";
+import ProductCard            from "./ProductCard";
+import ProductCardSkeleton    from "./ProductCardSkeleton";
+import Pagination             from "./Pagination";
+import { getFilters }         from "@/api/products";
 
 // ── Sort options ──────────────────────────────────────────────────────────
 const SORTS = [
@@ -70,94 +42,83 @@ function ProductGrid({
   detailPath,
   cardSubtitle,
 }) {
-  // ── State ────────────────────────────────────────────────────────────────
   const [products,      setProducts]      = useState([]);
   const [loading,       setLoading]       = useState(true);
   const [activeFilters, setActiveFilters] = useState({});
   const [sort,          setSort]          = useState("latest");
   const [total,         setTotal]         = useState(0);
+  const [totalPages,    setTotalPages]    = useState(1);
+  const [currentPage,   setCurrentPage]   = useState(1);
   const [filterOptions, setFilterOptions] = useState({});
 
-  const { toast } = useToast();
-  const location = useLocation();
-  const loadIdRef = useRef(0);
+  const { toast }  = useToast();
+  const location   = useLocation();
+  const loadIdRef  = useRef(0);
 
-  // ── Fetch dynamic filter options from backend ─────────────────────────
+  // ── Fetch filter options ──────────────────────────────────────────────
   useEffect(() => {
     getFilters(apiCategory)
       .then(setFilterOptions)
       .catch(err => console.error(`[ProductGrid] failed to load filters:`, err));
   }, [apiCategory]);
 
-  // ── Data fetching ─────────────────────────────────────────────────────────
-  const load = useCallback(async (filters, sortVal) => {
+  // ── Data fetching ─────────────────────────────────────────────────────
+  const load = useCallback(async (filters, sortVal, page) => {
     const requestId = ++loadIdRef.current;
     setLoading(true);
 
     try {
-      const data = await fetchFn({ ...filters, sort: sortVal });
+      const data = await fetchFn({ ...filters, sort: sortVal }, page);
 
       if (requestId !== loadIdRef.current) return;
 
-      if (Array.isArray(data)) {
-        setProducts(data);
-        setTotal(data.length);
-      } else {
-        setProducts(data.products || []);
-        setTotal(data.total || 0);
-      }
+      setProducts(data.data   || []);
+      setTotal(data.total     || 0);
+      setTotalPages(data.totalPages || 1);
     } catch (err) {
       if (requestId !== loadIdRef.current) return;
       console.error(`[ProductGrid:${category}] fetch failed:`, err);
       setProducts([]);
     } finally {
-      if (requestId === loadIdRef.current) {
-        setLoading(false);
-      }
+      if (requestId === loadIdRef.current) setLoading(false);
     }
   }, [fetchFn, category]);
 
-  // Refetch when filters/sort change, and when user returns via browser back
-  // (location.key changes per history entry even if the path is the same).
+  // Refetch when filters/sort/page change, or browser back
   useEffect(() => {
-    load(activeFilters, sort);
-  }, [activeFilters, sort, load, location.key]);
+    load(activeFilters, sort, currentPage);
+  }, [activeFilters, sort, currentPage, load, location.key]);
 
-  // ── Handlers ──────────────────────────────────────────────────────────────
-
+  // ── Handlers ──────────────────────────────────────────────────────────
   const handleFilterChange = (updated) => {
-    console.log(`[ProductGrid:${category}] filters updated:`, updated);
     setActiveFilters(updated);
+    setCurrentPage(1); // reset to page 1 on filter change
   };
 
   const handleSortChange = (value) => {
-    console.log(`[ProductGrid:${category}] sort changed to "${value}"`);
     setSort(value);
+    setCurrentPage(1); // reset to page 1 on sort change
   };
 
-  const handleAddToCart = (product) => {
-    toast({
-      title:       `${product.name} added to cart`,
-      description: product.brand
-        ? `${product.brand} · ₹${product.price?.toLocaleString("en-IN")}`
-        : undefined,
-    });
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const getSubtitle = cardSubtitle || ((p) => p.mountingType || "");
 
-  // ── Render ─────────────────────────────────────────────────────────────────
+  // ── Render ─────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-white">
 
-      {/* ── Hero strip ────────────────────────────────────────────────────── */}
-      <section className="pt-32 pb-10 px-12 border-b border-gray-100">
+      {/* Hero strip */}
+      <section className="pt-24 pb-10 px-12 border-b border-gray-100">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <p className="text-[10px] uppercase tracking-[0.35em] text-amber-600 mb-3">
+          <p className="text-[10px] uppercase tracking-[0.35em] text-amber-800 mb-3">
             The Rangoli · Collection
           </p>
           <h1
@@ -174,7 +135,7 @@ function ProductGrid({
         </motion.div>
       </section>
 
-      {/* ── Body: sidebar + product grid ──────────────────────────────────── */}
+      {/* Body: sidebar + grid */}
       <div className="flex px-12 py-10 gap-0">
 
         <SidebarFilters
@@ -193,20 +154,20 @@ function ProductGrid({
           onChange={handleFilterChange}
         />
 
-        {/* Right column — sort bar + grid */}
+        {/* Right column */}
         <div className="flex-1 min-w-0">
 
-          {/* ── Sort / result count bar ──────────────────────────────────── */}
+          {/* Sort / result count bar */}
           <div className="flex items-center justify-between mb-6">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gray-400">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-gray-600">
               {loading
                 ? "Loading…"
-                : `Showing ${products.length}${total > products.length ? ` of ${total}` : ""} designs`
+                : `Showing ${products.length} of ${total} designs`
               }
             </p>
 
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-gray-400">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-gray-600">
                 Sort by
               </span>
               <Select value={sort} onValueChange={handleSortChange}>
@@ -228,11 +189,10 @@ function ProductGrid({
             </div>
           </div>
 
-          {/* ── Product grid (no AnimatePresence mode="wait" — it can leave the
-              grid stuck at opacity:0 after browser back; see framer-motion) ── */}
+          {/* Product grid */}
           {loading ? (
             <div className="grid grid-cols-4 gap-x-4 gap-y-8">
-              {Array.from({ length: 8 }).map((_, i) => (
+              {Array.from({ length: 16 }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
               ))}
             </div>
@@ -245,20 +205,32 @@ function ProductGrid({
                   image={product.images?.[0]}
                   subtitle={getSubtitle(product)}
                   detailPath={detailPath}
-                  onAddToCart={handleAddToCart}
+                  onAddToCart={(p) => toast({
+                    title: `${p.name} added to cart`,
+                    description: p.brand
+                      ? `${p.brand} · ₹${p.price?.toLocaleString("en-IN")}`
+                      : undefined,
+                  })}
                 />
               ))}
             </div>
           ) : (
             <div className="py-32 text-center">
-              <p className="text-[11px] uppercase tracking-[0.3em] text-gray-300">
+              <p className="text-[11px] uppercase tracking-[0.3em] text-gray-500">
                 No products match your selection
               </p>
-              <p className="text-[12px] text-gray-400 mt-3">
+              <p className="text-[12px] text-gray-600 mt-3">
                 Try adjusting the filters
               </p>
             </div>
           )}
+
+          {/* Pagination */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
 
         </div>
       </div>

@@ -69,7 +69,7 @@ function SidebarFilters({ filterConfig, activeFilters, onChange }) {
 
       {/* ── Filter header + Clear all ────────────────────────────────────── */}
       <div className="flex items-center justify-between mb-4">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-gray-400">
+        <p className="text-[10px] uppercase tracking-[0.3em] text-gray-600">
           Filters
         </p>
 
@@ -81,7 +81,7 @@ function SidebarFilters({ filterConfig, activeFilters, onChange }) {
             variant="ghost"
             size="sm"
             onClick={clear}
-            className="h-auto p-0 text-[9px] uppercase tracking-[0.2em] text-amber-600 hover:text-black hover:bg-transparent"
+            className="h-auto p-0 text-[9px] uppercase tracking-[0.2em] text-amber-800 hover:text-black hover:bg-transparent"
           >
             Clear all
           </Button>
@@ -158,7 +158,7 @@ function CheckboxFilter({ options, value, onUpdate }) {
               className={[
                 "w-3.5 h-3.5 border flex items-center justify-center transition shrink-0",
                 value.includes(option)
-                  ? "border-amber-600 bg-amber-600"           // selected
+                  ? "border-amber-800 bg-amber-800"           // selected
                   : "border-gray-300 group-hover:border-gray-600", // hover
               ].join(" ")}
             >
@@ -176,7 +176,7 @@ function CheckboxFilter({ options, value, onUpdate }) {
               className={[
                 "text-[12px] tracking-wide transition",
                 value.includes(option)
-                  ? "text-amber-600"
+                  ? "text-amber-800"
                   : "text-gray-600 group-hover:text-black",
               ].join(" ")}
             >
@@ -211,7 +211,7 @@ function PillFilter({ options, value, onUpdate }) {
           className={[
             "text-[10px] uppercase tracking-[0.15em] px-3 py-1.5 border transition",
             value.includes(option)
-              ? "border-amber-600 text-amber-600"
+              ? "border-amber-800 text-amber-800"
               : "border-gray-200 text-gray-500 hover:border-gray-500 hover:text-black",
           ].join(" ")}
         >
@@ -237,13 +237,13 @@ function ToggleFilter({ label, value, onUpdate }) {
       aria-pressed={value}  // accessible pressed state
     >
       {/* Toggle track */}
-      <div className={`relative w-9 h-5 rounded-full transition-colors duration-200 ${value ? "bg-amber-600" : "bg-gray-200"}`}>
+      <div className={`relative w-9 h-5 rounded-full transition-colors duration-200 ${value ? "bg-amber-800" : "bg-gray-200"}`}>
         {/* Toggle thumb — slides right when active */}
         <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-200 ${value ? "left-4.5" : "left-0.5"}`} />
       </div>
 
       {/* Label */}
-      <span className={`text-[12px] tracking-wide transition ${value ? "text-amber-600" : "text-gray-500 group-hover:text-black"}`}>
+      <span className={`text-[12px] tracking-wide transition ${value ? "text-amber-800" : "text-gray-500 group-hover:text-black"}`}>
         {label}
       </span>
     </button>
@@ -257,7 +257,7 @@ function ToggleFilter({ label, value, onUpdate }) {
  * Local state (localMax) tracks the slider position for immediate feedback;
  * onUpdate propagates the committed value to ProductGrid.
  *
- * Accent colour set via Tailwind's accent-amber-600 utility.
+ * Accent colour set via Tailwind's accent-amber-900 utility.
  */
 function RangeFilter({ min, max, value, onUpdate }) {
   const [localMax, setLocalMax] = useState(value[1]);
@@ -277,12 +277,12 @@ function RangeFilter({ min, max, value, onUpdate }) {
         step={500}
         value={localMax}
         onChange={handleChange}
-        className="w-full accent-amber-600 cursor-pointer"
+        className="w-full accent-amber-900 cursor-pointer"
         aria-label="Maximum price"
       />
       {/* Min / Max labels */}
       <div className="flex justify-between mt-2">
-        <span className="text-[11px] text-gray-400">₹{min.toLocaleString("en-IN")}</span>
+        <span className="text-[11px] text-gray-600">₹{min.toLocaleString("en-IN")}</span>
         <span className="text-[11px] text-gray-600">
           {localMax >= max
             ? `₹${max.toLocaleString("en-IN")}+`  // show "+" when at ceiling
