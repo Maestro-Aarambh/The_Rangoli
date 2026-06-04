@@ -1,53 +1,57 @@
 /**
- * faucetFilters — filter config for the Faucets listing page.
+ * faucetFilters — filter structure for the Faucets listing page.
  *
- * Each object describes one filter block in the sidebar.
- * SidebarFilters reads this and renders the right UI automatically.
- *
- * field: "mountingType"          → top-level schema field
- * field: "attributes.finish"     → inside attributes[] array (backend handles the query)
+ * No hardcoded options or min/max values here.
+ * Options are fetched from GET /api/faucets/filters and merged in
+ * by ProductGrid before being passed to SidebarFilters.
  */
 export const faucetFilters = [
   {
-    id: "mountingType",
+    id:    "mountingType",
     label: "Mounting Type",
-    type: "checkbox",
+    type:  "checkbox",
     field: "mountingType",
-    options: ["Wall Mounted", "Deck Mounted", "Floor Mounted", "Concealed"],
   },
   {
-    id: "finish",
+    id:    "brand",
+    label: "Brand",
+    type:  "checkbox",
+    field: "brand",
+  },
+  {
+    id:    "collectionname",
+    label: "Collection",
+    type:  "checkbox",
+    field: "collectionname",
+  },
+  {
+    id:    "finish",
     label: "Finish",
-    type: "checkbox",
+    type:  "checkbox",
     field: "attributes.finish",
-    options: ["Chrome", "Matte Black", "Brushed Gold", "Brushed Nickel", "Rose Gold"],
   },
   {
-    id: "handle_type",
+    id:    "handle_type",
     label: "Handle Type",
-    type: "pill",
+    type:  "pill",
     field: "attributes.handle_type",
-    options: ["Single Lever", "Dual Handle", "Knob", "Sensor"],
   },
   {
-    id: "material",
+    id:    "material",
     label: "Material",
-    type: "checkbox",
+    type:  "checkbox",
     field: "attributes.material",
-    options: ["Brass", "Stainless Steel", "Zinc Alloy"],
   },
   {
-    id: "isMixture",
+    id:    "isMixture",
     label: "Mixer Only",
-    type: "toggle",
+    type:  "toggle",
     field: "isMixture",
   },
   {
-    id: "price",
+    id:    "price",
     label: "Price",
-    type: "range",
+    type:  "range",
     field: "price",
-    min: 0,
-    max: 100000,
   },
 ];

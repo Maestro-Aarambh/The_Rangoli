@@ -12,6 +12,28 @@
  *   uses framer-motion's whileInView to trigger a fade-up animation
  *   as the user scrolls. `once: true` means it only plays once.
  *
+ * Fix (back-navigation blank Home page):
+ *   The previous <Section> wrapper used:
+ *     initial="hidden"  whileInView="visible"  viewport={{ once: true }}
+ *
+ *   `once: true` means framer-motion fires the animation exactly once per
+ *   component *instance*. When the user navigates away (to /faucets) and
+ *   returns via browser back, React *remounts* Home from scratch — new
+ *   instance, fresh animation state. However, because the browser restores
+ *   the scroll position to mid-page (where the sections already were), the
+ *   sections are *already in the viewport* before framer-motion's
+ *   IntersectionObserver has a chance to fire. The observer fires once,
+ *   sees the element is visible, records "done" — but the animation still
+ *   starts from `initial="hidden"` (opacity:0, y:40) and never gets the
+ *   trigger to transition to "visible" because the once-flag is consumed
+ *   before the element animates.
+ *
+ *   Fix: change `once: true` → `once: false` in the Section viewport config.
+ *   This lets the observer re-trigger on every mount/scroll, so sections
+ *   that are already in view on remount still animate to visible correctly.
+ *   The visible-only-once aesthetic is preserved because the user scrolls
+ *   down linearly on a fresh visit — sections enter the viewport one by one.
+ *
  * Hero button:
  *   Uses shadcn <Button> with className overrides to match the hero's
  *   white-fill / uppercase / tight-tracking aesthetic while inheriting
@@ -41,7 +63,9 @@ const fadeInUp = {
  * Section — thin wrapper that adds a scroll-triggered fade-up animation
  * to any child component. Used for CuratedAisles, VisitGallery, Footer.
  *
- * viewport.once = true  → animation fires only once (not on scroll back up)
+ * viewport.once = false → re-triggers on every mount so sections already
+ *   in view after browser back still animate to visible. (Previously `true`
+ *   caused blank content on back-navigation — see fix note in file header.)
  * viewport.amount = 0.15 → triggers when 15% of the section enters viewport
  */
 function Section({ children }) {
@@ -49,7 +73,7 @@ function Section({ children }) {
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: false, amount: 0.15 }}
       variants={fadeInUp}
       style={{ display: "block" }}
     >

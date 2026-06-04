@@ -1,28 +1,4 @@
-/**
- * src/components/ChatBubble.jsx  — Floating chat / help button
- *
- * Fixed bottom-right widget present on all pages.
- * Clicking it would open a support chat or help dialog (not yet implemented).
- *
- * ── shadcn/ui components used ───────────────────────────────────────────────
- *   <Button> (size="icon")
- *     → Replaces the raw <div> acting as a button.
- *       Properly uses a <button> element for accessibility (keyboard focus,
- *       Enter/Space activation, screen reader role).
- *
- * Yellow dot:
- *   Indicates unread messages or online status.
- *   Positioned absolutely in the top-right corner of the button.
- *   Rendered as a plain <div> (decorative) with aria-hidden.
- *
- * TODO:
- *   - Wire onClick to open a chat dialog / Intercom / Crisp widget.
- *   - Add unread count badge when message state is available.
- *   - Add Tooltip from shadcn/ui: "Chat with us"
- */
-
-import { MessageCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MessageSquare } from "lucide-react";
 
 function ChatBubble() {
   const handleClick = () => {
@@ -31,21 +7,19 @@ function ChatBubble() {
   };
 
   return (
-    <Button
-      size="icon"
+    <button
       onClick={handleClick}
       aria-label="Open chat support"
-      className="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-white border border-black text-gray-700 shadow-lg hover:opacity-80 hover:bg-white transition relative"
+      className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-none bg-black text-white shadow-lg hover:bg-gray-800 transition flex items-center justify-center"
     >
-      {/* Chat icon — Lucide replaces inline SVG */}
-      <MessageCircle className="w-5 h-5" strokeWidth={1.8} />
+      <MessageSquare className="w-5 h-5" strokeWidth={1.8} />
 
-      {/* Unread / online indicator dot — decorative, hidden from screen readers */}
+      {/* Online indicator dot */}
       <span
         aria-hidden="true"
-        className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-yellow-400 border-2 border-white"
+        className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"
       />
-    </Button>
+    </button>
   );
 }
 

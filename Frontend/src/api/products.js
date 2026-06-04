@@ -1,9 +1,5 @@
-const BASE = "http://localhost:5000/api";
+const BASE = "http://localhost:3000/api";
 
-/**
- * Build a clean query string from a filters object.
- * Skips empty arrays, null, undefined, empty strings.
- */
 function buildQuery(filters = {}) {
   const params = new URLSearchParams();
 
@@ -11,7 +7,6 @@ function buildQuery(filters = {}) {
     if (value === undefined || value === null || value === "") return;
     if (Array.isArray(value)) {
       if (value.length === 0) return;
-      // send arrays as repeated params: ?finish=Chrome&finish=Black
       value.forEach(v => params.append(key, v));
     } else {
       params.set(key, value);
@@ -23,35 +18,45 @@ function buildQuery(filters = {}) {
 
 /**
  * Get products for a category with optional filters.
- *
- * Usage:
- *   getProducts("faucets", { finish: ["Chrome"], sort: "price_asc" })
- *   → GET /api/products/faucets?finish=Chrome&sort=price_asc
- *
- * Returns: { products: [], total: N }  or  []  depending on your backend
+ * category: "faucets" | "basins" | "showers"
  */
 export async function getProducts(category, filters = {}) {
-  const query = buildQuery(filters);
-  const url = `${BASE}/products/${category}${query ? `?${query}` : ""}`;
+  // Extract price range from filters and map to minPrice/maxPrice
+  const { price, ...rest } = filters;
+  const mapped = { ...rest };
+  if (Array.isArray(price)) {
+    if (price[0] !== undefined) mapped.minPrice = price[0];
+    if (price[1] !== undefined) mapped.maxPrice = price[1];
+  }
+
+  const query = buildQuery(mapped);
+  const url = `${BASE}/${category}${query ? `?${query}` : ""}`;
 
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch ${category}: ${res.status}`);
-  return res.json();
+  const json = await res.json();
+  // backend returns { data: [...] }
+  return Array.isArray(json) ? json : (json.data ?? json);
 }
 
 /**
- * Get a single product by id within a category.
- *
- * Usage:
- *   getProductById("faucets", "64abc123")
- *   → GET /api/products/faucets/64abc123
- *
- * Returns: full product document
+ * Get a single product by id.
  */
 export async function getProductById(category, id) {
-  const url = `${BASE}/products/${category}/${id}`;
-
+  const url = `${BASE}/${category}/${id}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Product not found: ${res.status}`);
+  const json = await res.json();
+  return json.data ?? json;
+}
+
+/**
+ * Get dynamic filter options for a category from the backend.
+ * Returns e.g. { mountingType: [...], finish: [...], price: { min, max } }
+ */
+export async function getFilters(category) {
+  const url = `${BASE}/${category}/filters`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch filters for ${category}: ${res.status}`);
   return res.json();
 }

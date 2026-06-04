@@ -31,6 +31,23 @@
  *   - Wishlist click → stops propagation (no navigation)
  *   - Cart click → stops propagation + calls onAddToCart → shadcn toast fires
  *
+ * Fix (back-navigation blank screen):
+ *   Removed the `layout` prop from the root <motion.div>. The `layout` prop
+ *   caused framer-motion to hold cards at opacity:0 after browser back because
+ *   its layout-measurement state from the previous render (navigating away to
+ *   the detail page) was never cleaned up — there was no <AnimatePresence>
+ *   wrapper to signal exits. The grid is a fixed 4-column CSS grid so cards
+ *   never change position; `layout` provided no visual benefit and was the
+ *   sole cause of the blank listing after history.back().
+ *
+ * Fix (image sharpness):
+ *   The full-card gradient overlay (inset-0) was sitting over the entire image
+ *   making the product look soft/washed out. Replaced with a bottom-only
+ *   gradient (bottom 40%) so the product itself is fully clear, and only the
+ *   text area at the bottom has a dark scrim for legibility.
+ *   Also added p-5 padding to the image so the product has breathing room
+ *   inside the square card without being clipped.
+ *
  * Debug:
  *   - handleClick logs navigation target in DEV mode
  *   - handleCart logs product name + id in DEV mode
@@ -62,7 +79,7 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
    * Calls onAddToCart → ProductGrid.handleAddToCart → shadcn toast.
    */
   const handleCart = (e) => {
-    e.stopPropagation(); // prevent card click / navigation
+    e.stopPropagation();
     if (import.meta.env.DEV) {
       console.log(`[ProductCard] add to cart — name="${name}" id="${_id}"`);
     }
@@ -71,7 +88,7 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
 
   return (
     <motion.div
-      layout
+      // NOTE: `layout` prop intentionally omitted — see fix note in file header.
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
@@ -82,64 +99,56 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
       onClick={handleClick}
     >
       {/* ── Image container ─────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden bg-gray-50 aspect-3/4">
+      <div className="relative overflow-hidden bg-white aspect-square">
 
-        {/* Product image — zooms on hover */}
+        {/* Product image — padded so product has breathing room, zooms on hover */}
         <img
           src={image || "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=800&auto=format&fit=crop"}
           alt={name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+          className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105 p-5"
         />
 
-        {/* Bottom gradient — ensures text legibility over image */}
-        <div className="absolute inset-0 bg-linear-to-t from-black/65 via-black/5 to-transparent" />
+        {/* Bottom-only gradient — only covers text area, product stays sharp */}
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/75 to-transparent" />
 
-        {/* ── shadcn Badge (replaces raw <div> tag) ─────────────────────
-            Previously: <div className="absolute top-3 left-3 bg-black text-white...">
-            Now: <Badge> with custom className to keep the same visual.
-            variant="secondary" → uses --secondary token (overridden to black). */}
         {tag && (
           <Badge
-            className="absolute top-3 left-3 bg-black text-white text-[9px] uppercase tracking-[0.22em] rounded-none px-2.5 py-1 border-0 hover:bg-black"
+            className="absolute top-2 left-2 bg-black text-white text-[9px] uppercase tracking-[0.22em] rounded-none px-2 py-0.5 border-0 hover:bg-black"
           >
             {tag}
           </Badge>
         )}
 
-        {/* ── shadcn Button (ghost + icon) — wishlist heart ─────────────
-            Previously: raw <button className="absolute top-3 right-3...">
-            Now: <Button variant="ghost" size="icon"> with Lucide Heart icon.
-            Benefits: proper focus ring, accessible button role, consistent hover. */}
         <Button
           variant="ghost"
           size="icon"
-          onClick={(e) => e.stopPropagation()} // prevent card navigation
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 hover:bg-white transition-opacity duration-200 p-0"
+          onClick={(e) => e.stopPropagation()}
+          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 hover:bg-white transition-opacity duration-200 p-0"
         >
-          <Heart className="w-3.5 h-3.5 text-gray-600" />
+          <Heart className="w-3 h-3 text-gray-600" />
         </Button>
 
-        {/* ── Add to Cart — slides up on hover ─────────────────────────── */}
+        {/* ── Add to Cart — disabled until cart is implemented ────────── */}
         <motion.button
           initial={{ y: "100%" }}
           animate={{ y: hovered ? "0%" : "100%" }}
           transition={{ duration: 0.22, ease: "easeOut" }}
-          onClick={handleCart}
-          className="absolute bottom-0 left-0 right-0 bg-white text-black text-[10px] uppercase tracking-[0.25em] py-3.5 hover:bg-gray-100 transition-colors"
+          disabled
+          className="absolute bottom-0 left-0 right-0 bg-white text-gray-300 text-[9px] uppercase tracking-[0.25em] py-2.5 cursor-not-allowed"
         >
-          Add to Cart
+          Coming Soon
         </motion.button>
 
-        {/* ── Name + Price overlay — above the cart button ─────────────── */}
-        <div className="absolute bottom-0 left-0 right-0 px-4 pb-12 pt-6">
+        {/* ── Name + Price overlay ─────────────────────────────────────── */}
+        <div className="absolute bottom-0 left-0 right-0 px-3 pb-9 pt-4">
           <div className="flex items-end justify-between">
             <h3
-              className="text-[20px] font-normal text-white leading-tight max-w-[70%]"
+              className="text-[15px] font-normal text-white leading-tight max-w-[70%]"
               style={{ fontFamily: "'Playfair Display', serif" }}
             >
               {name}
             </h3>
-            <span className="text-[14px] text-amber-400 font-normal shrink-0 ml-2 mb-0.5">
+            <span className="text-[12px] text-amber-400 font-normal shrink-0 ml-2 mb-0.5">
               ₹{price?.toLocaleString("en-IN")}
             </span>
           </div>
@@ -147,8 +156,8 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
       </div>
 
       {/* ── Below-image metadata ─────────────────────────────────────────── */}
-      <div className="pt-3 pb-5">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-amber-600">
+      <div className="pt-2 pb-3">
+        <p className="text-[9px] uppercase tracking-[0.2em] text-amber-600">
           {brand}{subtitle ? ` · ${subtitle}` : ""}
         </p>
       </div>

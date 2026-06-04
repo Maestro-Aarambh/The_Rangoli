@@ -1,0 +1,6812 @@
+[
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T2365A5",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 10600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2365A5.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T2346A5",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 10600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2346A5.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T2376A5",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 10600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2376A5.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T2301A5",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Quattro Collection.",
+    "price": 5400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2301A5.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T2307A5",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Quattro Collection.",
+    "price": 5400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2307A5.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T2327A5",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter designed for compatible concealed diverter systems.",
+    "price": 4300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2327A5.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T2328A5",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter designed for compatible concealed diverter systems.",
+    "price": 4300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2328A5.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T2385A5",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter designed for compatible concealed diverter systems.",
+    "price": 4300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2385A5.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T2306A5",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock for compatible concealed systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2306A5.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T2311A5",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock for compatible concealed systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2311A5.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T2365A4",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2365A4.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T2346A4",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2346A4.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T2376A4",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2376A4.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T2301A4",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Quattro Collection.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2301A4.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T2307A4",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Quattro Collection.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2307A4.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T2385A4",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter designed for compatible concealed diverter systems.",
+    "price": 3600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2385A4.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T2306A4",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock for compatible concealed systems.",
+    "price": 3750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2306A4.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T2311A4",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock for compatible concealed systems.",
+    "price": 3750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2311A4.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G5814A5",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5814A5.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G5846A5",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5846A5.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G5876A5",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5876A5.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G5801A5",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 3400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5801A5.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G5864A5",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 3400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5864A5.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G5807A5",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 3400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5807A5.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G5884A5",
+    "brand": "Parryware",
+    "description": "Wall Spout for compatible concealed systems.",
+    "price": 3250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5884A5.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G5828A5",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Praseo Collection.",
+    "price": 4150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5828A5.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G5814A4",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 6750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5814A4.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G5846A4",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 6750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5846A4.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G5876A4",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 6750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5876A4.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G5801A4",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 2850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5801A4.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G5864A4",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 2850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5864A4.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G5807A4",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 2850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5807A4.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G5827A4",
+    "brand": "Parryware",
+    "description": "Wall Spout for compatible concealed systems.",
+    "price": 2700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5827A4.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G5886A4",
+    "brand": "Parryware",
+    "description": "Wall Spout for compatible concealed systems.",
+    "price": 2700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5886A4.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G5884A4",
+    "brand": "Parryware",
+    "description": "Wall Spout for compatible concealed systems.",
+    "price": 2700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5884A4.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G5828A4",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Praseo Collection.",
+    "price": 3450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5828A4.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G58147C",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58147C.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G58467C",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58467C.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "G58767C",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58767C.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G58017C",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58017C.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G58647C",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58647C.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock Tall Body",
+    "sku": "G58077C",
+    "brand": "Parryware",
+    "description": "Pillar Cock Tall Body from the Praseo Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58077C.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G58277C",
+    "brand": "Parryware",
+    "description": "Wall Spout for compatible concealed systems.",
+    "price": 2350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58277C.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G58867C",
+    "brand": "Parryware",
+    "description": "Wall Spout for compatible concealed systems.",
+    "price": 2350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58867C.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G58847C",
+    "brand": "Parryware",
+    "description": "Wall Spout for compatible concealed systems.",
+    "price": 2350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58847C.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G58287C",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Praseo Collection.",
+    "price": 3000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58287C.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G50527C",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G50527C.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G50537C",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G50537C.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G58517C",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G58517C.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T1A14A1",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 7800,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A14A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T1A46A1",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 7800,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A46A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mount Basin Mixer UT",
+    "sku": "T1A76A1",
+    "brand": "Parryware",
+    "description": "Wall Mount Basin Mixer UT for compatible concealed basin mixer systems.",
+    "price": 7800,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A76A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T1A01A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Calysta Collection.",
+    "price": 4150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A01A1.png"
+    ],
+    "collectionname": "Calysta Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T1A64A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Calysta Collection.",
+    "price": 4150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A64A1.png"
+    ],
+    "collectionname": "Calysta Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T1A07A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Calysta Collection.",
+    "price": 4150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A07A1.png"
+    ],
+    "collectionname": "Calysta Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T1A86A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter designed for compatible concealed diverter systems.",
+    "price": 3650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A86A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "T1A06A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Calysta Collection.",
+    "price": 4650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A06A1.png"
+    ],
+    "collectionname": "Calysta Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "T1A43A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Calysta Collection.",
+    "price": 4650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1A43A1.png"
+    ],
+    "collectionname": "Calysta Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T2365A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Quattro Collection.",
+    "price": 5900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2365A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T2346A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Quattro Collection.",
+    "price": 5900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2346A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T2347A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Quattro Collection.",
+    "price": 5900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2347A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T2376A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock for compatible concealed systems.",
+    "price": 4700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2376A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T2301A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock for compatible concealed systems.",
+    "price": 4700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2301A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T2364A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock for compatible concealed systems.",
+    "price": 4700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2364A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "T2303A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock for compatible concealed systems.",
+    "price": 3350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2303A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "T2307A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock for compatible concealed systems.",
+    "price": 3350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2307A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T2316A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Quattro Collection.",
+    "price": 9150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2316A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T2317A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Quattro Collection.",
+    "price": 9150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2317A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T2328A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Quattro Collection.",
+    "price": 2500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2328A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "T2335A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Quattro Collection.",
+    "price": 6450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2335A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "T2321A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Quattro Collection.",
+    "price": 6450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2321A1.png"
+    ],
+    "collectionname": "Quattro Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G3314A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3314A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G0663A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0663A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G0676A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0676A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Tap Upper Trim",
+    "sku": "G3302A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Tap Upper Trim for compatible concealed systems.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3302A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mounted Tap Upper Trim",
+    "sku": "G3342A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Tap Upper Trim for compatible concealed systems.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3342A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mounted Tap Upper Trim",
+    "sku": "G2797A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Tap Upper Trim for compatible concealed systems.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2797A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mounted Tap Upper Trim",
+    "sku": "G3396A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Tap Upper Trim for compatible concealed systems.",
+    "price": 2600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3396A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G3303A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Agate Pro Collection.",
+    "price": 3650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3303A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G3307A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Agate Pro Collection.",
+    "price": 3650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3307A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Deusch Mixer Upper Trim",
+    "sku": "G0654A1",
+    "brand": "Parryware",
+    "description": "Deusch Mixer Upper Trim designed for compatible concealed mixer systems.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0654A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Deusch Mixer Upper Trim",
+    "sku": "G3316A1",
+    "brand": "Parryware",
+    "description": "Deusch Mixer Upper Trim designed for compatible concealed mixer systems.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3316A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Deusch Mixer Upper Trim",
+    "sku": "G061AA1",
+    "brand": "Parryware",
+    "description": "Deusch Mixer Upper Trim designed for compatible concealed mixer systems.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G061AA1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G3317A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Agate Pro Collection.",
+    "price": 10300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3317A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G0627A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Agate Pro Collection.",
+    "price": 10300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0627A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G0628A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Agate Pro Collection.",
+    "price": 10300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0628A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Wall Mounted)",
+    "sku": "G3336A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Wall Mounted) from the Agate Pro Collection.",
+    "price": 6450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3336A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Wall Mounted)",
+    "sku": "G3335A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Wall Mounted) from the Agate Pro Collection.",
+    "price": 6450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3335A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Wall Mounted)",
+    "sku": "G061XA1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Wall Mounted) from the Agate Pro Collection.",
+    "price": 6450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G061XA1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Wall Mounted)",
+    "sku": "G3321A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Wall Mounted) from the Agate Pro Collection.",
+    "price": 3400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3321A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Wall Mounted)",
+    "sku": "G3345A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Wall Mounted) from the Agate Pro Collection.",
+    "price": 3400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3345A1.png"
+    ],
+    "collectionname": "Agate Pro Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G3602A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Agate Pro Max Collection.",
+    "price": 2300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3602A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G3642A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Agate Pro Max Collection.",
+    "price": 2300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3642A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G3607A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Agate Pro Max Collection.",
+    "price": 2300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3607A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G3616A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Agate Pro Max Collection.",
+    "price": 5100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3616A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G3617A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Agate Pro Max Collection.",
+    "price": 5100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3617A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G3635A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Agate Pro Max Collection.",
+    "price": 5650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3635A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G3621A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Agate Pro Max Collection.",
+    "price": 5650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3621A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G3604A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Agate Pro Max Collection.",
+    "price": 2100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3604A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G3634A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Agate Pro Max Collection.",
+    "price": 2100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3634A1.png"
+    ],
+    "collectionname": "Agate Pro Max Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G3165A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 5300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3165A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G3163A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 5300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3163A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G3176A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 5300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3176A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G3102A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Crust Collection.",
+    "price": 2500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3102A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G3164A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Crust Collection.",
+    "price": 2500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3164A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G3103A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Crust Collection.",
+    "price": 2500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3103A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G3153A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Crust Collection.",
+    "price": 1750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3153A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Wall Mixer 2 in 1",
+    "sku": "G311AA1",
+    "brand": "Parryware",
+    "description": "Single Lever Wall Mixer 2 in 1 designed for compatible concealed mixer systems.",
+    "price": 1600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G311AA1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G3127A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Crust Collection.",
+    "price": 1900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3127A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G3128A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Crust Collection.",
+    "price": 1900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3128A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G3121A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Crust Collection.",
+    "price": 3750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3121A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G3145A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Crust Collection.",
+    "price": 3750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3145A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G3120A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Crust Collection.",
+    "price": 3750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3120A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Two-Way Bib Cock with Two Knobs",
+    "sku": "G3104A1",
+    "brand": "Parryware",
+    "description": "Two-Way Bib Cock with Two Knobs from the Crust Collection.",
+    "price": 2300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3104A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "handle_configuration": "Two Knobs"
+    }
+  },
+  {
+    "name": "Two-Way Bib Cock with Two Knobs",
+    "sku": "G3167A1",
+    "brand": "Parryware",
+    "description": "Two-Way Bib Cock with Two Knobs from the Crust Collection.",
+    "price": 2300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3167A1.png"
+    ],
+    "collectionname": "Crust Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "handle_configuration": "Two Knobs"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G5053A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5053A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G3151A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3151A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G5414A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5414A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G5446A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5446A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G5476A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5476A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Tap Upper Trim",
+    "sku": "G5496A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Tap Upper Trim for compatible concealed systems.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5496A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Angle Valve",
+    "sku": "G5407A1",
+    "brand": "Parryware",
+    "description": "Angle Valve for compatible concealed systems.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5407A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "isMixture": false
+  },
+  {
+    "name": "Concealed Diverter Upper Trim",
+    "sku": "G5051A1",
+    "brand": "Parryware",
+    "description": "Concealed Diverter Upper Trim designed for compatible concealed diverter systems.",
+    "price": 2050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5051A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Concealed Diverter Upper Trim",
+    "sku": "G5486A1",
+    "brand": "Parryware",
+    "description": "Concealed Diverter Upper Trim designed for compatible concealed diverter systems.",
+    "price": 2050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5486A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Concealed Diverter Upper Trim",
+    "sku": "G5484A1",
+    "brand": "Parryware",
+    "description": "Concealed Diverter Upper Trim designed for compatible concealed diverter systems.",
+    "price": 2050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5484A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Concealed Diverter Upper Trim",
+    "sku": "G5450A1",
+    "brand": "Parryware",
+    "description": "Concealed Diverter Upper Trim designed for compatible concealed diverter systems.",
+    "price": 2050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5450A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G5416A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Cardinal Collection.",
+    "price": 8200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5416A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G5417A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Cardinal Collection.",
+    "price": 8200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5417A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G5427A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Cardinal Collection.",
+    "price": 8200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5427A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G542BA1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Cardinal Collection.",
+    "price": 2650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G542BA1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Wall Mounted)",
+    "sku": "G5421A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Wall Mounted) from the Cardinal Collection.",
+    "price": 2650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5421A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Wall Mounted)",
+    "sku": "G5435A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Wall Mounted) from the Cardinal Collection.",
+    "price": 2650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5435A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G5406A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Cardinal Collection.",
+    "price": 1900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5406A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G5434A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Cardinal Collection.",
+    "price": 1900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5434A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G5443A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Cardinal Collection.",
+    "price": 1900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5443A1.png"
+    ],
+    "collectionname": "Cardinal Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T5065A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Uno Collection.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5065A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T5063A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Uno Collection.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5063A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T5015A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Uno Collection.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5015A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T5046A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Uno Collection.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5046A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G5001A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Uno Collection.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5001A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5002A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Uno Collection.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5002A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5003A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Uno Collection.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5003A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5001A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Uno Collection.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5001A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5042A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Uno Collection.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5042A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Angle Valve",
+    "sku": "T5007A1",
+    "brand": "Parryware",
+    "description": "Angle Valve from the Uno Collection.",
+    "price": 1350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5007A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false
+  },
+  {
+    "name": "Angle Valve",
+    "sku": "G5007A1",
+    "brand": "Parryware",
+    "description": "Angle Valve from the Uno Collection.",
+    "price": 1350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5007A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mixer Non Telephonic",
+    "sku": "T5017A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer Non Telephonic from the Uno Collection.",
+    "price": 5500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5017A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mixer Non Telephonic",
+    "sku": "T5041A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer Non Telephonic from the Uno Collection.",
+    "price": 5500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5041A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "T5035A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Uno Collection.",
+    "price": 5050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5035A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "T5021A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Uno Collection.",
+    "price": 5050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5021A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T5004A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Uno Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5004A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T5006A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Uno Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5006A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T501ZA1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Uno Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T501ZA1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "G5004A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Uno Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5004A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "G5006A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Uno Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5006A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T5043A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Uno Collection.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5043A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T5027A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Uno Collection.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5027A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T5028A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Uno Collection.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5028A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G5043A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Uno Collection.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5043A1.png"
+    ],
+    "collectionname": "Uno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G5714A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Aqua Collection.",
+    "price": 4750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5714A1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G572AA1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Aqua Collection.",
+    "price": 4750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G572AA1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G5746A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Aqua Collection.",
+    "price": 4750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5746A1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Mezzo Pillar Cock",
+    "sku": "G5722A1",
+    "brand": "Parryware",
+    "description": "Mezzo Pillar Cock for compatible concealed systems.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5722A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Mezzo",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Mezzo Pillar Cock",
+    "sku": "G572BA1",
+    "brand": "Parryware",
+    "description": "Mezzo Pillar Cock for compatible concealed systems.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G572BA1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Mezzo",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G5702A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock for compatible concealed systems.",
+    "price": 4050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5702A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G5707A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock for compatible concealed systems.",
+    "price": 4050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5707A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Wall Mixer",
+    "sku": "G572EA1",
+    "brand": "Parryware",
+    "description": "Single Lever Wall Mixer from the Aqua Collection.",
+    "price": 8150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G572EA1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Wall Mixer",
+    "sku": "G572FA1",
+    "brand": "Parryware",
+    "description": "Single Lever Wall Mixer from the Aqua Collection.",
+    "price": 8150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G572FA1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Wall Mixer",
+    "sku": "G5754A1",
+    "brand": "Parryware",
+    "description": "Single Lever Wall Mixer from the Aqua Collection.",
+    "price": 8150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5754A1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G571AA1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter designed for compatible concealed diverter systems.",
+    "price": 1350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G571AA1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G5735A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Aqua Collection.",
+    "price": 4850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5735A1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G5721A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Aqua Collection.",
+    "price": 4850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5721A1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G571XA1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Aqua Collection.",
+    "price": 4850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G571XA1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Cock (Deck Mounted)",
+    "sku": "G5720A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Deck Mounted) from the Aqua Collection.",
+    "price": 5200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5720A1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Deck Mounted)",
+    "sku": "G571GA1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Deck Mounted) from the Aqua Collection.",
+    "price": 5200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G571GA1.png"
+    ],
+    "collectionname": "Aqua Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T4665A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Claret Collection.",
+    "price": 4700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4665A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T4663A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Claret Collection.",
+    "price": 4700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4663A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G5265A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Claret Collection.",
+    "price": 4700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5265A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T4646A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Claret Collection.",
+    "price": 4700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4646A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Center Hole Basin Mixer",
+    "sku": "G5277A1",
+    "brand": "Parryware",
+    "description": "Center Hole Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 3200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5277A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Center Hole Basin Mixer",
+    "sku": "G5276A1",
+    "brand": "Parryware",
+    "description": "Center Hole Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 3200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5276A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Tap Upper Trim",
+    "sku": "T4601A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Tap Upper Trim for compatible concealed systems.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4601A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mounted Basin Tap Upper Trim",
+    "sku": "G5201A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Tap Upper Trim for compatible concealed systems.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5201A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mounted Basin Tap Upper Trim",
+    "sku": "T4602A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Tap Upper Trim for compatible concealed systems.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4602A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mounted Basin Tap Upper Trim",
+    "sku": "T4642A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Tap Upper Trim for compatible concealed systems.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4642A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mounted Basin Tap Upper Trim",
+    "sku": "G5296A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Tap Upper Trim for compatible concealed systems.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5296A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": false
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "T4668A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Claret Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4668A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "T4607A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Claret Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4607A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G5207A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Claret Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5207A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Deusch Mixer Upper Trim",
+    "sku": "T4641A1",
+    "brand": "Parryware",
+    "description": "Deusch Mixer Upper Trim designed for compatible concealed mixer systems.",
+    "price": 1550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4641A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mixer with Crutch",
+    "sku": "T4617A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer with Crutch from the Claret Collection.",
+    "price": 8200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4617A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mixer with Crutch",
+    "sku": "G5219A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer with Crutch from the Claret Collection.",
+    "price": 8200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5219A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mixer with Crutch",
+    "sku": "T4628A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer with Crutch from the Claret Collection.",
+    "price": 8200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4628A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T4627A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Claret Collection.",
+    "price": 2500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4627A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "T4635A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Claret Collection.",
+    "price": 4950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4635A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G291XA1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Claret Collection.",
+    "price": 4950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G291XA1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G521GA1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Claret Collection.",
+    "price": 4950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G521GA1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G5221A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Claret Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5221A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G5223A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Claret Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5223A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G5237A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Claret Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5237A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "G5204A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Claret Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5204A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "G5234A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Claret Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5234A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "T4643A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Claret Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4643A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "G5243A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Claret Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5243A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Bib Cock with Nozzle",
+    "sku": "G5279A1",
+    "brand": "Parryware",
+    "description": "Bib Cock with Nozzle from the Claret Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5279A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Bib Cock with Nozzle",
+    "sku": "G5206A1",
+    "brand": "Parryware",
+    "description": "Bib Cock with Nozzle from the Claret Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5206A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Bib Cock with Nozzle",
+    "sku": "G5271A1",
+    "brand": "Parryware",
+    "description": "Bib Cock with Nozzle from the Claret Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5271A1.png"
+    ],
+    "collectionname": "Claret Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "T4611A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 1600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4611A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "T4612A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 1600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4612A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G5283A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 1600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5283A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Exposed Part of Flush Cock",
+    "sku": "T982CA1",
+    "brand": "Parryware",
+    "description": "Exposed Part of Flush Cock for compatible concealed systems.",
+    "price": 1150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T982CA1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G3815A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4800,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3815A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G3877A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4800,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3877A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G3876A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4800,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3876A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Centre Hole Basin Mixer",
+    "sku": "T0714A1",
+    "brand": "Parryware",
+    "description": "Centre Hole Basin Mixer from the Pluto Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T0714A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Centre Hole Basin Mixer",
+    "sku": "G3801A1",
+    "brand": "Parryware",
+    "description": "Centre Hole Basin Mixer from the Pluto Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3801A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Centre Hole Basin Mixer",
+    "sku": "T0742A1",
+    "brand": "Parryware",
+    "description": "Centre Hole Basin Mixer from the Pluto Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T0742A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G3896A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock for compatible concealed systems.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3896A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Dausch Mixer Upper Trim",
+    "sku": "G381AA1",
+    "brand": "Parryware",
+    "description": "Dausch Mixer Upper Trim designed for compatible concealed mixer systems.",
+    "price": 8150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G381AA1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G3835A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Pluto Collection.",
+    "price": 5500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3835A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Deck Mounted)",
+    "sku": "G3849A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Deck Mounted) from the Pluto Collection.",
+    "price": 5250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3849A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Deck Mounted)",
+    "sku": "G3837A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Deck Mounted) from the Pluto Collection.",
+    "price": 5250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3837A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Long Neck Bib Cock",
+    "sku": "G3804A1",
+    "brand": "Parryware",
+    "description": "Long Neck Bib Cock from the Pluto Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3804A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Neck",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Neck Bib Cock",
+    "sku": "G3834A1",
+    "brand": "Parryware",
+    "description": "Long Neck Bib Cock from the Pluto Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3834A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Neck",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Neck Bib Cock",
+    "sku": "G3871A1",
+    "brand": "Parryware",
+    "description": "Long Neck Bib Cock from the Pluto Collection.",
+    "price": 1450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G3871A1.png"
+    ],
+    "collectionname": "Pluto Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Neck",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T5865A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Pruno Collection.",
+    "price": 4600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5865A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T5846A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Pruno Collection.",
+    "price": 4600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5846A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T5814A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Pruno Collection.",
+    "price": 4600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5814A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5801A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Pruno Collection.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5801A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5842A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Pruno Collection.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5842A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5803A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Pruno Collection.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5803A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T5807A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Pruno Collection.",
+    "price": 1250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5807A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T5816A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Pruno Collection.",
+    "price": 6850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5816A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T5817A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Pruno Collection.",
+    "price": 6850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5817A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T5827A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Pruno Collection.",
+    "price": 6850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5827A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T5828A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Pruno Collection.",
+    "price": 2400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5828A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "T5835A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Pruno Collection.",
+    "price": 4750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5835A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "T5821A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Pruno Collection.",
+    "price": 4750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5821A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T5804A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Pruno Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5804A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T5834A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Pruno Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5834A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T5806A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Pruno Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T5806A1.png"
+    ],
+    "collectionname": "Pruno Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Mixer Upper Trim",
+    "sku": "G5814A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Mixer Upper Trim for compatible concealed basin mixer systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5814A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Mixer Upper Trim",
+    "sku": "G5846A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Mixer Upper Trim for compatible concealed basin mixer systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5846A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Mixer Upper Trim",
+    "sku": "G5876A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Mixer Upper Trim for compatible concealed basin mixer systems.",
+    "price": 4500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5876A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Centre Hole Basin Mixer",
+    "sku": "G5801A1",
+    "brand": "Parryware",
+    "description": "Centre Hole Basin Mixer from the Praseo Collection.",
+    "price": 4400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5801A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T131MA1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Praseo Collection.",
+    "price": 2150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T131MA1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T1342A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Praseo Collection.",
+    "price": 2150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1342A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "T1303A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Praseo Collection.",
+    "price": 2150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1303A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G5864A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Praseo Collection.",
+    "price": 2150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5864A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G5803A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Praseo Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5803A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "T1372A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Praseo Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1372A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G5807A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Praseo Collection.",
+    "price": 2450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5807A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T1354A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Praseo Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1354A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T1317A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Praseo Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1317A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G5841A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Praseo Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5841A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G5816A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Praseo Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5816A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G5817A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Praseo Collection.",
+    "price": 4450,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5817A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T1327A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Praseo Collection.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1327A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "T1328A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Praseo Collection.",
+    "price": 1650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1328A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G5835A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Praseo Collection.",
+    "price": 4950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5835A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G5821A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Praseo Collection.",
+    "price": 4950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5821A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G5823A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Praseo Collection.",
+    "price": 4950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5823A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T1370A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Praseo Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1370A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T1371A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Praseo Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1371A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T1381A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Praseo Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1381A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "G5804A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Praseo Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5804A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "G5806A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Praseo Collection.",
+    "price": 1400,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5806A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "G5834A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Praseo Collection.",
+    "price": 2250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5834A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "T1343A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Praseo Collection.",
+    "price": 2250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T1343A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "G5843A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Praseo Collection.",
+    "price": 2250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5843A1.png"
+    ],
+    "collectionname": "Praseo Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Exposed Part of Flush Cock",
+    "sku": "T9823A1",
+    "brand": "Parryware",
+    "description": "Exposed Part of Flush Cock for compatible concealed systems.",
+    "price": 1150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T9823A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Exposed Part of Flush Cock",
+    "sku": "T982PA1",
+    "brand": "Parryware",
+    "description": "Exposed Part of Flush Cock for compatible concealed systems.",
+    "price": 1150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T982PA1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G2714A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Alpha Collection.",
+    "price": 4000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2714A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G2765A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Alpha Collection.",
+    "price": 4000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2765A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G2746A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Alpha Collection.",
+    "price": 4000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2746A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G2777A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock for compatible concealed systems.",
+    "price": 3000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2777A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G2776A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock for compatible concealed systems.",
+    "price": 3000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2776A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G2742A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock for compatible concealed systems.",
+    "price": 3350,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2742A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G2703A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Alpha Collection.",
+    "price": 3300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2703A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G2707A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Alpha Collection.",
+    "price": 3300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2707A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Concealed Diverter Upper Trim",
+    "sku": "G2750A1",
+    "brand": "Parryware",
+    "description": "Concealed Diverter Upper Trim designed for compatible concealed diverter systems.",
+    "price": 1200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2750A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Concealed Diverter Upper Trim",
+    "sku": "G272KA1",
+    "brand": "Parryware",
+    "description": "Concealed Diverter Upper Trim designed for compatible concealed diverter systems.",
+    "price": 1200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G272KA1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Concealed Diverter Upper Trim",
+    "sku": "G2784A1",
+    "brand": "Parryware",
+    "description": "Concealed Diverter Upper Trim designed for compatible concealed diverter systems.",
+    "price": 1200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2784A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G272EA1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Alpha Collection.",
+    "price": 9300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G272EA1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G272FA1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Alpha Collection.",
+    "price": 9300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G272FA1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "G2754A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Alpha Collection.",
+    "price": 9300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2754A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Deusch Mixer Upper Trim",
+    "sku": "G2741A1",
+    "brand": "Parryware",
+    "description": "Deusch Mixer Upper Trim designed for compatible concealed mixer systems.",
+    "price": 5550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2741A1.png"
+    ],
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G2728A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Alpha Collection.",
+    "price": 2600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2728A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G2735A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Alpha Collection.",
+    "price": 6650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2735A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G271XA1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Alpha Collection.",
+    "price": 6650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G271XA1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G2745A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Alpha Collection.",
+    "price": 6650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2745A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G2721A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Alpha Collection.",
+    "price": 2750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2721A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G2749A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Alpha Collection.",
+    "price": 2750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2749A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G2738A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Alpha Collection.",
+    "price": 2750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2738A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Deck Mounted)",
+    "sku": "G2737A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Deck Mounted) from the Alpha Collection.",
+    "price": 5150,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2737A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "G2780A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Alpha Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2780A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "G2771A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Alpha Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2771A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "G2734A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Alpha Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2734A1.png"
+    ],
+    "collectionname": "Alpha Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T7214A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Espirion Collection.",
+    "price": 4100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7214A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T7246A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Espirion Collection.",
+    "price": 4100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7246A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "T7276A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7276A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Center Hole Basin Mixer",
+    "sku": "T7215A1",
+    "brand": "Parryware",
+    "description": "Center Hole Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7215A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Center Hole Basin Mixer",
+    "sku": "T7201A1",
+    "brand": "Parryware",
+    "description": "Center Hole Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7201A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Center Hole Basin Mixer",
+    "sku": "T7264A1",
+    "brand": "Parryware",
+    "description": "Center Hole Basin Mixer for compatible concealed basin mixer systems.",
+    "price": 4600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7264A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Center Hole Basin Mixer",
+    "sku": "T7203A1",
+    "brand": "Parryware",
+    "description": "Center Hole Basin Mixer from the Espirion Collection.",
+    "price": 2700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7203A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Center Hole Basin Mixer",
+    "sku": "T7207A1",
+    "brand": "Parryware",
+    "description": "Center Hole Basin Mixer from the Espirion Collection.",
+    "price": 2700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7207A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T7216A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Espirion Collection.",
+    "price": 6550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7216A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T7217A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Espirion Collection.",
+    "price": 6550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7217A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T7227A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Espirion Collection.",
+    "price": 6550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7227A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Wall Mixer 2-in-1",
+    "sku": "T7228A1",
+    "brand": "Parryware",
+    "description": "Wall Mixer 2-in-1 from the Espirion Collection.",
+    "price": 2250,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7228A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "T7235A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Espirion Collection.",
+    "price": 4750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7235A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "T7221A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Espirion Collection.",
+    "price": 4750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7221A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T7204A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Espirion Collection.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7204A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T7206A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Espirion Collection.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7206A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Long Body Bib Cock",
+    "sku": "T7234A1",
+    "brand": "Parryware",
+    "description": "Long Body Bib Cock from the Espirion Collection.",
+    "price": 1500,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T7234A1.png"
+    ],
+    "collectionname": "Espirion Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "body_type": "Long Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G0214A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Jade Collection.",
+    "price": 5050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0214A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G0202A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Jade Collection.",
+    "price": 5050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0202A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G0268A1",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Jade Collection.",
+    "price": 5050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0268A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Swan Neck Pillar Cock",
+    "sku": "G0268A",
+    "brand": "Parryware",
+    "description": "Swan Neck Pillar Cock from the Jade Collection.",
+    "price": 5200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0268A.png"
+    ],
+    "collectionname": "Jade Collection",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Swan Neck",
+      "handle_type": "Knob",
+      "spout_design": "Swan Neck"
+    }
+  },
+  {
+    "name": "Angle Valve",
+    "sku": "G0253A1",
+    "brand": "Parryware",
+    "description": "Angle Valve from the Jade Collection.",
+    "price": 1550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0253A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Mixer with Crutch",
+    "sku": "G022EA1",
+    "brand": "Parryware",
+    "description": "Wall Mixer with Crutch from the Jade Collection.",
+    "price": 8550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G022EA1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mixer with Crutch",
+    "sku": "G022FA1",
+    "brand": "Parryware",
+    "description": "Wall Mixer with Crutch from the Jade Collection.",
+    "price": 8550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G022FA1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mixer with Crutch",
+    "sku": "G022GA1",
+    "brand": "Parryware",
+    "description": "Wall Mixer with Crutch from the Jade Collection.",
+    "price": 8550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G022GA1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G0235A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Jade Collection.",
+    "price": 3000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0235A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G0221A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Jade Collection.",
+    "price": 3000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0221A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Sink Mixer (Wall Mounted)",
+    "sku": "G0238A1",
+    "brand": "Parryware",
+    "description": "Sink Mixer (Wall Mounted) from the Jade Collection.",
+    "price": 3000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0238A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G0204A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Jade Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0204A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G0205A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Jade Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0205A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G021ZA1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Jade Collection.",
+    "price": 1700,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G021ZA1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Bib Cock with Nozzle",
+    "sku": "G0279A1",
+    "brand": "Parryware",
+    "description": "Bib Cock with Nozzle from the Jade Collection.",
+    "price": 1750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0279A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Bib Cock with Nozzle",
+    "sku": "G0206A1",
+    "brand": "Parryware",
+    "description": "Bib Cock with Nozzle from the Jade Collection.",
+    "price": 1750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0206A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Bib Cock with Nozzle",
+    "sku": "G0269A1",
+    "brand": "Parryware",
+    "description": "Bib Cock with Nozzle from the Jade Collection.",
+    "price": 1750,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0269A1.png"
+    ],
+    "collectionname": "Jade Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "T9824A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T9824A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G0251A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G0251A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G541UA1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the .",
+    "price": 8050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G541UA1.png"
+    ],
+    "collectionname": "",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G541PA1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the .",
+    "price": 8050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G541PA1.png"
+    ],
+    "collectionname": "",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T4703A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the .",
+    "price": 9300,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4703A1.png"
+    ],
+    "collectionname": "",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G2030A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Lapis Collection.",
+    "price": 2950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2030A1.png"
+    ],
+    "collectionname": "Lapis Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G2056A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Lapis Collection.",
+    "price": 2950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2056A1.png"
+    ],
+    "collectionname": "Lapis Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G2013A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Lapis Collection.",
+    "price": 2950,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2013A1.png"
+    ],
+    "collectionname": "Lapis Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T4414A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Lapis Collection.",
+    "price": 5600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4414A1.png"
+    ],
+    "collectionname": "Lapis Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T4404A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Lapis Collection.",
+    "price": 5600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4404A1.png"
+    ],
+    "collectionname": "Lapis Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "T4402A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock from the Lapis Collection.",
+    "price": 5600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T4402A1.png"
+    ],
+    "collectionname": "Lapis Collection",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G572XA1",
+    "brand": "Parryware",
+    "description": "Wall Spout from the .",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G572XA1.png"
+    ],
+    "collectionname": "",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G572YA1",
+    "brand": "Parryware",
+    "description": "Wall Spout from the .",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G572YA1.png"
+    ],
+    "collectionname": "",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "T2327A1",
+    "brand": "Parryware",
+    "description": "Wall Spout from the .",
+    "price": 2100,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\T2327A1.png"
+    ],
+    "collectionname": "",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Wall Spout",
+    "sku": "G5428A1",
+    "brand": "Parryware",
+    "description": "Wall Spout from the .",
+    "price": 2650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G5428A1.png"
+    ],
+    "collectionname": "",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G2365A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock for compatible concealed systems.",
+    "price": 5200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2365A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Pillar Cock",
+    "sku": "G2376A1",
+    "brand": "Parryware",
+    "description": "Pillar Cock for compatible concealed systems.",
+    "price": 5200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2376A1.png"
+    ],
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Angle Valve",
+    "sku": "G2350A1",
+    "brand": "Parryware",
+    "description": "Angle Valve for compatible concealed systems.",
+    "price": 2050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2350A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "isMixture": false
+  },
+  {
+    "name": "Angle Valve",
+    "sku": "G2386A1",
+    "brand": "Parryware",
+    "description": "Angle Valve for compatible concealed systems.",
+    "price": 2050,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2386A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "isMixture": false
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G2384A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter designed for compatible concealed diverter systems.",
+    "price": 2200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2384A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G2304A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Limited Time Collection.",
+    "price": 3900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2304A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G2321A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Limited Time Collection.",
+    "price": 3900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2321A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Two Way Bib Cock",
+    "sku": "G2381A1",
+    "brand": "Parryware",
+    "description": "Two Way Bib Cock from the Limited Time Collection.",
+    "price": 3900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2381A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob",
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G2379A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2525,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2379A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G2351A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 2525,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G2351A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G4814A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Limited Time Collection.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4814A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G4863A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Limited Time Collection.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4863A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Basin Mixer",
+    "sku": "G4846A1",
+    "brand": "Parryware",
+    "description": "Single Lever Basin Mixer from the Limited Time Collection.",
+    "price": 4900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4846A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Basin",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Mixer Upper Trim",
+    "sku": "G4802A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Mixer Upper Trim for compatible concealed basin mixer systems.",
+    "price": 2600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4802A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Mixer Upper Trim",
+    "sku": "G4868A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Mixer Upper Trim for compatible concealed basin mixer systems.",
+    "price": 2600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4868A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Wall Mounted Basin Mixer Upper Trim",
+    "sku": "G4876A1",
+    "brand": "Parryware",
+    "description": "Wall Mounted Basin Mixer Upper Trim for compatible concealed basin mixer systems.",
+    "price": 2600,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4876A1.png"
+    ],
+    "useCaseCategory": "Basin",
+    "mountingType": "Concealed",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Knob",
+      "handle_configuration": "Dual Handle"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G4864A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Limited Time Collection.",
+    "price": 4200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4864A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G4803A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Limited Time Collection.",
+    "price": 4200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4803A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Tall Body Pillar Cock",
+    "sku": "G4807A1",
+    "brand": "Parryware",
+    "description": "Tall Body Pillar Cock from the Limited Time Collection.",
+    "price": 4200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4807A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "isMixture": false,
+    "attributes": {
+      "body_type": "Tall Body",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Wall Mixer",
+    "sku": "G4896A1",
+    "brand": "Parryware",
+    "description": "Single Lever Wall Mixer designed for compatible concealed mixer systems.",
+    "price": 2650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4896A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Wall Mixer",
+    "sku": "G4854A1",
+    "brand": "Parryware",
+    "description": "Single Lever Wall Mixer designed for compatible concealed mixer systems.",
+    "price": 2650,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4854A1.png"
+    ],
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G4817A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Limited Time Collection.",
+    "price": 9200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4817A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G4827A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Limited Time Collection.",
+    "price": 9200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4827A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Wall Spout With Diverter",
+    "sku": "G4828A1",
+    "brand": "Parryware",
+    "description": "Wall Spout With Diverter from the Limited Time Collection.",
+    "price": 9200,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4828A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Bath",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Wall Spout",
+      "diverter_ways": "Diverter"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G4836A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Limited Time Collection.",
+    "price": 6550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4836A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G4835A1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Limited Time Collection.",
+    "price": 6550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4835A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Sink Cock (Wall Mounted)",
+    "sku": "G481XA1",
+    "brand": "Parryware",
+    "description": "Sink Cock (Wall Mounted) from the Limited Time Collection.",
+    "price": 6550,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G481XA1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Kitchen",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Sink Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Deck Mounted)",
+    "sku": "G4820A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Deck Mounted) from the Limited Time Collection.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4820A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Deck Mounted)",
+    "sku": "G4837A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Deck Mounted) from the Limited Time Collection.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4837A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Single Lever Sink Mixer (Deck Mounted)",
+    "sku": "G4849A1",
+    "brand": "Parryware",
+    "description": "Single Lever Sink Mixer (Deck Mounted) from the Limited Time Collection.",
+    "price": 5850,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4849A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Kitchen",
+    "isMixture": true,
+    "attributes": {
+      "handle_type": "Lever",
+      "handle_configuration": "Single Handle"
+    }
+  },
+  {
+    "name": "Two Way Angle Valve",
+    "sku": "G4880A1",
+    "brand": "Parryware",
+    "description": "Two Way Angle Valve from the Limited Time Collection.",
+    "price": 2000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4880A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Utility",
+    "isMixture": false,
+    "attributes": {
+      "diverter_ways": "2 Way"
+    }
+  },
+  {
+    "name": "Bib Cock",
+    "sku": "G4834A1",
+    "brand": "Parryware",
+    "description": "Bib Cock from the Limited Time Collection.",
+    "price": 2000,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4834A1.png"
+    ],
+    "collectionname": "Limited Time Collection",
+    "useCaseCategory": "Utility",
+    "mountingType": "Wall Mounted",
+    "isMixture": false,
+    "attributes": {
+      "spout_type": "Bib Cock",
+      "handle_type": "Knob"
+    }
+  },
+  {
+    "name": "Concealed Stop Cock Upper Trim",
+    "sku": "G4883A1",
+    "brand": "Parryware",
+    "description": "Concealed Stop Cock Upper Trim designed for compatible concealed stop cock systems.",
+    "price": 900,
+    "category": "Faucets",
+    "images": [
+      "E:\\final_project\\parryware_sku_images\\G4883A1.png"
+    ],
+    "useCaseCategory": "Utility",
+    "mountingType": "Concealed",
+    "isMixture": false,
+    "attributes": {
+      "handle_type": "Knob"
+    }
+  }
+]

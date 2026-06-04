@@ -2,7 +2,7 @@
  * src/components/product/ProductGrid.jsx  — Full category listing layout
  *
  * Reused by Faucets.jsx, Basins.jsx, and Showers.jsx.
- * Renders a hero strip, sidebar filters, and a responsive 3-column grid.
+ * Renders a hero strip, sidebar filters, and a responsive 4-column grid.
  *
  * ── shadcn/ui components used ──────────────────────────────────────────────
  *   <Select> / <SelectTrigger> / <SelectContent> / <SelectItem>
@@ -11,9 +11,11 @@
  *       and consistent styling with the design system.
  *
  *   toast() (via useToast)
- *     → Replaces the hand-rolled cart toast (motion.div + AnimatePresence).
- *       shadcn/ui toast renders in <Toaster> at the app root — no local
- *       state or AnimatePresence needed here.
+ *     → Cart notification via shadcn <Toaster> in App.jsx.
+ *
+ * Navigation:
+ *   Refetches on location.key (browser back). Grid uses plain conditional
+ *   render — not AnimatePresence mode="wait" (breaks after history back).
  *
  * Props:
  *   category        string   — display name e.g. "Faucets"
@@ -26,16 +28,11 @@
  *
  * Data flow:
  *   activeFilters + sort → load() → fetchFn() → setProducts() → render grid
- *
- * Debug tips:
- *   - Filter changes: logged by SidebarFilters (each onChange call)
- *   - Sort changes: logged below on handleSortChange
- *   - Fetch errors: logged to console.error in the load() catch block
- *   - Cart events: shadcn toast fires; check <Toaster> is mounted in App.jsx
  */
 
-import { useState, useEffect, useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 
 // shadcn/ui — accessible sort dropdown
 import {
@@ -53,6 +50,7 @@ import { useToast } from "@/components/ui/use-toast";
 import SidebarFilters      from "./SidebarFilters";
 import ProductCard         from "./ProductCard";
 import ProductCardSkeleton from "./ProductCardSkeleton";
+import { getFilters }      from "@/api/products";
 
 // ── Sort options ──────────────────────────────────────────────────────────
 const SORTS = [
@@ -65,6 +63,7 @@ const SORTS = [
 // ── Component ─────────────────────────────────────────────────────────────
 function ProductGrid({
   category,
+  apiCategory,
   filterConfig,
   fetchFn,
   heroDescription,
@@ -77,86 +76,74 @@ function ProductGrid({
   const [activeFilters, setActiveFilters] = useState({});
   const [sort,          setSort]          = useState("latest");
   const [total,         setTotal]         = useState(0);
+  const [filterOptions, setFilterOptions] = useState({});
 
-  // shadcn toast hook — replaces cartToast state + AnimatePresence block
   const { toast } = useToast();
+  const location = useLocation();
+  const loadIdRef = useRef(0);
+
+  // ── Fetch dynamic filter options from backend ─────────────────────────
+  useEffect(() => {
+    getFilters(apiCategory)
+      .then(setFilterOptions)
+      .catch(err => console.error(`[ProductGrid] failed to load filters:`, err));
+  }, [apiCategory]);
 
   // ── Data fetching ─────────────────────────────────────────────────────────
-  /**
-   * load() — fetches products for current filter + sort combination.
-   * Wrapped in useCallback so it's stable across renders; only recreated
-   * when fetchFn changes (i.e. when the page category changes).
-   *
-   * API response accepted in two shapes:
-   *   { products: [], total: N }   — paginated backend
-   *   []                           — flat array
-   */
   const load = useCallback(async (filters, sortVal) => {
-    console.log(`[ProductGrid:${category}] fetching — sort="${sortVal}" filters=`, filters);
+    const requestId = ++loadIdRef.current;
     setLoading(true);
 
     try {
       const data = await fetchFn({ ...filters, sort: sortVal });
 
+      if (requestId !== loadIdRef.current) return;
+
       if (Array.isArray(data)) {
-        // Flat array response
         setProducts(data);
         setTotal(data.length);
       } else {
-        // Paginated response
         setProducts(data.products || []);
         setTotal(data.total || 0);
       }
     } catch (err) {
-      // Log full error for debugging; clear products so UI shows empty state
+      if (requestId !== loadIdRef.current) return;
       console.error(`[ProductGrid:${category}] fetch failed:`, err);
       setProducts([]);
     } finally {
-      setLoading(false);
+      if (requestId === loadIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [fetchFn, category]);
 
-  // Re-fetch whenever filters or sort changes
+  // Refetch when filters/sort change, and when user returns via browser back
+  // (location.key changes per history entry even if the path is the same).
   useEffect(() => {
     load(activeFilters, sort);
-  }, [activeFilters, sort, load]);
+  }, [activeFilters, sort, load, location.key]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
-  /** Called by SidebarFilters when any filter value changes */
   const handleFilterChange = (updated) => {
     console.log(`[ProductGrid:${category}] filters updated:`, updated);
     setActiveFilters(updated);
   };
 
-  /**
-   * Sort change handler.
-   * shadcn <Select> calls onValueChange with the new string value directly
-   * (no synthetic event — no need for e.target.value).
-   */
   const handleSortChange = (value) => {
     console.log(`[ProductGrid:${category}] sort changed to "${value}"`);
     setSort(value);
   };
 
-  /**
-   * handleAddToCart — fires shadcn toast instead of managing local toast state.
-   *
-   * Previously: setCartToast(product) + setTimeout + AnimatePresence.
-   * Now: one toast() call; <Toaster> in App.jsx handles all rendering.
-   */
   const handleAddToCart = (product) => {
-    console.log(`[ProductGrid] add to cart:`, product.name, product._id);
-
     toast({
       title:       `${product.name} added to cart`,
-      description: product.brand ? `${product.brand} · ₹${product.price?.toLocaleString("en-IN")}` : undefined,
+      description: product.brand
+        ? `${product.brand} · ₹${product.price?.toLocaleString("en-IN")}`
+        : undefined,
     });
-
-
   };
 
-  /** Returns the subtitle string shown under brand on each ProductCard */
   const getSubtitle = cardSubtitle || ((p) => p.mountingType || "");
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -170,20 +157,15 @@ function ProductGrid({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
         >
-          {/* Breadcrumb label */}
           <p className="text-[10px] uppercase tracking-[0.35em] text-amber-600 mb-3">
             The Rangoli · Collection
           </p>
-
-          {/* Category heading */}
           <h1
             className="text-[52px] font-normal text-black leading-none"
             style={{ fontFamily: "'Playfair Display', serif" }}
           >
             {category}
           </h1>
-
-          {/* Optional subtitle */}
           {heroDescription && (
             <p className="text-[13px] text-gray-500 mt-3 max-w-lg leading-relaxed">
               {heroDescription}
@@ -195,9 +177,18 @@ function ProductGrid({
       {/* ── Body: sidebar + product grid ──────────────────────────────────── */}
       <div className="flex px-12 py-10 gap-0">
 
-        {/* Sidebar — generic filter panel driven by filterConfig */}
         <SidebarFilters
-          filterConfig={filterConfig}
+          filterConfig={filterConfig.map(f => {
+            if (f.type === "range") {
+              const min = filterOptions.price?.min ?? 0;
+              const max = filterOptions.price?.max ?? 0;
+              return { ...f, min, max };
+            }
+            if (filterOptions[f.id]) {
+              return { ...f, options: filterOptions[f.id] };
+            }
+            return { ...f, options: f.options ?? [] };
+          })}
           activeFilters={activeFilters}
           onChange={handleFilterChange}
         />
@@ -205,10 +196,8 @@ function ProductGrid({
         {/* Right column — sort bar + grid */}
         <div className="flex-1 min-w-0">
 
-          {/* ── Sort / result count bar ────────────────────────────────────── */}
-          <div className="flex items-center justify-between mb-8">
-
-            {/* Result count */}
+          {/* ── Sort / result count bar ──────────────────────────────────── */}
+          <div className="flex items-center justify-between mb-6">
             <p className="text-[11px] uppercase tracking-[0.2em] text-gray-400">
               {loading
                 ? "Loading…"
@@ -216,10 +205,6 @@ function ProductGrid({
               }
             </p>
 
-            {/* ── shadcn/ui Select (replaces raw <select>) ─────────────────
-                Previously: <select className="text-[10px]..."> ...options
-                Now:        Radix-backed, keyboard-accessible, animated.
-                The outer span preserves the original "Sort by" label style. */}
             <div className="flex items-center gap-2">
               <span className="text-[10px] uppercase tracking-[0.2em] text-gray-400">
                 Sort by
@@ -243,75 +228,41 @@ function ProductGrid({
             </div>
           </div>
 
-          {/* ── Product grid ─────────────────────────────────────────────── */}
-          <AnimatePresence mode="wait">
+          {/* ── Product grid (no AnimatePresence mode="wait" — it can leave the
+              grid stuck at opacity:0 after browser back; see framer-motion) ── */}
+          {loading ? (
+            <div className="grid grid-cols-4 gap-x-4 gap-y-8">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : products.length > 0 ? (
+            <div className="grid grid-cols-4 gap-x-4 gap-y-8">
+              {products.map((product) => (
+                <ProductCard
+                  key={product._id}
+                  {...product}
+                  image={product.images?.[0]}
+                  subtitle={getSubtitle(product)}
+                  detailPath={detailPath}
+                  onAddToCart={handleAddToCart}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="py-32 text-center">
+              <p className="text-[11px] uppercase tracking-[0.3em] text-gray-300">
+                No products match your selection
+              </p>
+              <p className="text-[12px] text-gray-400 mt-3">
+                Try adjusting the filters
+              </p>
+            </div>
+          )}
 
-            {/* Loading state — 6 skeleton cards */}
-            {loading ? (
-              <motion.div
-                key="skeletons"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="grid grid-cols-3 gap-x-6 gap-y-10"
-              >
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <ProductCardSkeleton key={i} />
-                ))}
-              </motion.div>
+        </div>
+      </div>
 
-            ) : products.length > 0 ? (
-
-              /* Loaded — staggered product card grid */
-              <motion.div
-                key="products"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="grid grid-cols-3 gap-x-6 gap-y-10"
-              >
-                {products.map((product, i) => (
-                  <motion.div
-                    key={product._id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: i * 0.05 }}
-                  >
-                    <ProductCard
-                      {...product}
-                      image={product.images?.[0]}        // use first image as thumbnail
-                      subtitle={getSubtitle(product)}    // brand sub-label
-                      detailPath={detailPath}            // e.g. "/faucets"
-                      onAddToCart={handleAddToCart}      // triggers shadcn toast
-                    />
-                  </motion.div>
-                ))}
-              </motion.div>
-
-            ) : (
-
-              /* Empty state — no products match filters */
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="py-32 text-center"
-              >
-                <p className="text-[11px] uppercase tracking-[0.3em] text-gray-300">
-                  No products match your selection
-                </p>
-                <p className="text-[12px] text-gray-400 mt-3">
-                  Try adjusting the filters
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-        </div>{/* /right column */}
-      </div>{/* /body */}
-
-      {/* Note: Cart toast is now handled globally by <Toaster> in App.jsx.
-          No local AnimatePresence or cartToast state needed here. */}
     </div>
   );
 }
