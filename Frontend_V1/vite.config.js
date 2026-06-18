@@ -1,0 +1,40 @@
+/**
+ * vite.config.js
+ *
+ * Vite build configuration for The Rangoli frontend.
+ *
+ * Plugins:
+ *  - @vitejs/plugin-react  → Babel-based React fast-refresh + JSX transform
+ *  - @tailwindcss/vite     → Tailwind v4 first-party Vite plugin
+ *                            (replaces postcss + tailwind.config.js approach)
+ *
+ * Path alias:
+ *  - "@" maps to "./src"
+ *    Required by shadcn/ui — all component imports use "@/components/ui/..."
+ *    so Vite needs to resolve "@" → the src directory at build time.
+ *
+ * Note: shadcn/ui components live at src/components/ui/ and are imported
+ * throughout the app as "@/components/ui/<component>".
+ */
+
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// __dirname equivalent in ESM
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  plugins: [
+    react(),        // React fast-refresh + JSX transform
+    tailwindcss(),  // Tailwind v4 — reads CSS @import "tailwindcss" directly
+  ],
+  resolve: {
+    alias: {
+      // "@" → "./src"  (needed for shadcn/ui component paths)
+      "@": path.resolve(__dirname, "./src"),
+    },
+  },
+});
