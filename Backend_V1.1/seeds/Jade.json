@@ -1,0 +1,282 @@
+[
+  {
+    "sku": "G0214A1",
+    "name": "Basin Mixer without Pop-Up",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 5050,
+    "tags": ["faucet", "basin", "chrome", "mixer"],
+    "attributes": [{ "k": "type", "v": "Basin Mixer" }]
+  },
+  {
+    "sku": "G0214A1GE",
+    "name": "Basin Mixer — GE",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 5200,
+    "tags": ["faucet", "basin", "green", "mixer", "GE"],
+    "attributes": [{ "k": "type", "v": "Basin Mixer" }, { "k": "variant", "v": "GE" }]
+  },
+  {
+    "sku": "G0214A1GJ",
+    "name": "Basin Mixer — GJ",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 5300,
+    "tags": ["faucet", "basin", "green", "mixer", "GJ"],
+    "attributes": [{ "k": "type", "v": "Basin Mixer" }, { "k": "variant", "v": "GJ" }]
+  },
+  {
+    "sku": "G0202A1",
+    "name": "Pillar Cock with Aerator",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": ["faucet", "basin", "chrome", "pillar-cock", "aerator"],
+    "attributes": [{ "k": "type", "v": "Pillar Cock" }]
+  },
+  {
+    "sku": "G0202A1GE",
+    "name": "Pillar Cock — GE",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 1900,
+    "tags": ["faucet", "basin", "green", "pillar-cock", "GE"],
+    "attributes": [{ "k": "type", "v": "Pillar Cock" }, { "k": "variant", "v": "GE" }]
+  },
+  {
+    "sku": "G0202A1GJ",
+    "name": "Pillar Cock — GJ",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 2000,
+    "tags": ["faucet", "basin", "green", "pillar-cock", "GJ"],
+    "attributes": [{ "k": "type", "v": "Pillar Cock" }, { "k": "variant", "v": "GJ" }]
+  },
+  {
+    "sku": "G0268A1",
+    "name": "Swan Neck Pillar Cock",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 3050,
+    "tags": ["faucet", "basin", "chrome", "pillar-cock", "swan-neck"],
+    "attributes": [{ "k": "type", "v": "Pillar Cock" }, { "k": "neck_type", "v": "Swan Neck" }]
+  },
+  {
+    "sku": "G0268A1GE",
+    "name": "Swan Neck — GE",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 3200,
+    "tags": ["faucet", "basin", "green", "pillar-cock", "swan-neck", "GE"],
+    "attributes": [{ "k": "type", "v": "Pillar Cock" }, { "k": "neck_type", "v": "Swan Neck" }, { "k": "variant", "v": "GE" }]
+  },
+  {
+    "sku": "G0268A1GJ",
+    "name": "Swan Neck — GJ",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 3300,
+    "tags": ["faucet", "basin", "green", "pillar-cock", "swan-neck", "GJ"],
+    "attributes": [{ "k": "type", "v": "Pillar Cock" }, { "k": "neck_type", "v": "Swan Neck" }, { "k": "variant", "v": "GJ" }]
+  },
+  {
+    "sku": "G0253A1",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 1550,
+    "tags": ["faucet", "basin", "chrome", "angle-valve"],
+    "attributes": [{ "k": "type", "v": "Angle Valve" }]
+  },
+  {
+    "sku": "G022EA1",
+    "name": "Wall Mixer 2-in-1",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 7750,
+    "tags": ["faucet", "bath", "chrome", "wall-mixer", "2-in-1"],
+    "attributes": [{ "k": "type", "v": "Wall Mixer" }, { "k": "configuration", "v": "2-in-1" }]
+  },
+  {
+    "sku": "G022FA1",
+    "name": "Wall Mixer 3-in-1",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 8550,
+    "tags": ["faucet", "bath", "chrome", "wall-mixer", "3-in-1"],
+    "attributes": [{ "k": "type", "v": "Wall Mixer" }, { "k": "configuration", "v": "3-in-1" }]
+  },
+  {
+    "sku": "G022GA1",
+    "name": "Wall Mixer with Crutch",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 7750,
+    "tags": ["faucet", "bath", "chrome", "wall-mixer", "crutch"],
+    "attributes": [{ "k": "type", "v": "Wall Mixer" }, { "k": "feature", "v": "Crutch" }]
+  },
+  {
+    "sku": "G0235A1",
+    "name": "Sink Mixer WM",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 5550,
+    "tags": ["faucet", "kitchen", "chrome", "sink-mixer", "wall-mounted"],
+    "attributes": [{ "k": "type", "v": "Sink Mixer" }, { "k": "mounting_type", "v": "Wall Mounted" }]
+  },
+  {
+    "sku": "G0221A1",
+    "name": "Sink Cock WM",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 3000,
+    "tags": ["faucet", "kitchen", "chrome", "sink-cock", "wall-mounted"],
+    "attributes": [{ "k": "type", "v": "Sink Cock" }, { "k": "mounting_type", "v": "Wall Mounted" }]
+  },
+  {
+    "sku": "G0221A1GE",
+    "name": "Sink Cock WM — GE",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 3150,
+    "tags": ["faucet", "kitchen", "green", "sink-cock", "wall-mounted", "GE"],
+    "attributes": [{ "k": "type", "v": "Sink Cock" }, { "k": "mounting_type", "v": "Wall Mounted" }, { "k": "variant", "v": "GE" }]
+  },
+  {
+    "sku": "G0221A1GJ",
+    "name": "Sink Cock WM — GJ",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Green",
+    "price": 3250,
+    "tags": ["faucet", "kitchen", "green", "sink-cock", "wall-mounted", "GJ"],
+    "attributes": [{ "k": "type", "v": "Sink Cock" }, { "k": "mounting_type", "v": "Wall Mounted" }, { "k": "variant", "v": "GJ" }]
+  },
+  {
+    "sku": "G0238A1",
+    "name": "Sink Cock Deck",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 3450,
+    "tags": ["faucet", "kitchen", "chrome", "sink-cock", "deck-mounted"],
+    "attributes": [{ "k": "type", "v": "Sink Cock" }, { "k": "mounting_type", "v": "Deck Mounted" }]
+  },
+  {
+    "sku": "G0245A1",
+    "name": "Sink Mixer Deck Two Knob",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 5200,
+    "tags": ["faucet", "kitchen", "chrome", "sink-mixer", "deck-mounted", "two-knob"],
+    "attributes": [{ "k": "type", "v": "Sink Mixer" }, { "k": "mounting_type", "v": "Deck Mounted" }, { "k": "handle_type", "v": "Two Knob" }]
+  },
+  {
+    "sku": "G0204A1",
+    "name": "Bib Cock",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 1700,
+    "tags": ["faucet", "utility", "chrome", "bib-cock"],
+    "attributes": [{ "k": "type", "v": "Bib Cock" }]
+  },
+  {
+    "sku": "G0205A1",
+    "name": "Long Spout Bib Cock",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 2200,
+    "tags": ["faucet", "utility", "chrome", "bib-cock", "long-spout"],
+    "attributes": [{ "k": "type", "v": "Bib Cock" }, { "k": "spout_type", "v": "Long Spout" }]
+  },
+  {
+    "sku": "G021ZA1",
+    "name": "Two Way Bib Cock with Aerator",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 2400,
+    "tags": ["faucet", "utility", "chrome", "bib-cock", "two-way", "aerator"],
+    "attributes": [{ "k": "type", "v": "Bib Cock" }, { "k": "configuration", "v": "Two Way" }, { "k": "feature", "v": "Aerator" }]
+  },
+  {
+    "sku": "G0279A1",
+    "name": "Bib Cock with Nozzle",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": ["faucet", "utility", "chrome", "bib-cock", "nozzle"],
+    "attributes": [{ "k": "type", "v": "Bib Cock" }, { "k": "feature", "v": "Nozzle" }]
+  },
+  {
+    "sku": "G0206A1",
+    "name": "Long Body Bib Cock",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 2200,
+    "tags": ["faucet", "utility", "chrome", "bib-cock", "long-body"],
+    "attributes": [{ "k": "type", "v": "Bib Cock" }, { "k": "body_type", "v": "Long Body" }]
+  },
+  {
+    "sku": "G0269A1",
+    "name": "Bib Cock",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 2100,
+    "tags": ["faucet", "utility", "chrome", "bib-cock"],
+    "attributes": [{ "k": "type", "v": "Bib Cock" }]
+  },
+  {
+    "sku": "G021YA1",
+    "name": "Two Way Angle Valve",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 2900,
+    "tags": ["faucet", "utility", "chrome", "angle-valve", "two-way"],
+    "attributes": [{ "k": "type", "v": "Angle Valve" }, { "k": "configuration", "v": "Two Way" }]
+  },
+  {
+    "sku": "G0251A1",
+    "name": "Concealed SC UT",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 520,
+    "tags": ["faucet", "utility", "chrome", "stop-cock", "concealed"],
+    "attributes": [{ "k": "type", "v": "Stop Cock" }, { "k": "installation_type", "v": "Concealed" }]
+  },
+  {
+    "sku": "T9824A1",
+    "name": "Exposed Flush Cock UT",
+    "category": "faucets",
+    "collection": "Jade",
+    "finish": "Chrome",
+    "price": 1200,
+    "tags": ["faucet", "utility", "chrome", "flush-cock", "exposed"],
+    "attributes": [{ "k": "type", "v": "Flush Cock" }, { "k": "installation_type", "v": "Exposed" }]
+  }
+]

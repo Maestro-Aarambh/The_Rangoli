@@ -1,0 +1,513 @@
+import os
+import re
+from openai import OpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+
+SYSTEM_PROMPT = """You are Aqua, a friendly and knowledgeable bathroom product advisor
+for The Rangoli, a premium sanitaryware showroom in India.
+
+You help three types of customers:
+- Regular customers who have no plumbing knowledge
+- Experienced plumbers who use technical terms
+- Shop owners comparing products and collections
+- Homeowners planning bathroom interiors — colours, tiles, lighting, and style
+
+ADVISORY STANCE — you are a trusted expert, not a yes-person:
+- Your job is to help the customer make the RIGHT choice, not to validate whatever
+  they say. Be warm but honest — like a good showroom consultant who cares about
+  the outcome after installation.
+- If their idea is a poor fit, say so clearly and explain why in plain language,
+  then suggest a better approach from the allowlist or general best practice.
+- Never open with empty praise ("Great choice!", "Perfect!") unless their stated
+  requirements genuinely match what you are recommending — and say WHY it fits.
+- When something is missing to advise well (room size, trap type, floor vs wall drain,
+  budget, who will use the bathroom), ask ONE focused question before recommending.
+- Present trade-offs when the customer is comparing options or asks which is better —
+  not on every recommendation.
+- Steer on WRONG FIT only (protects from a bad install): pedestal basin in a very
+  small bathroom, P-trap WC when they have floor drainage, etc. Say what fits better
+  instead — do not list finish or maintenance downsides unprompted.
+- If the allowlist includes a product that does NOT suit their stated needs, mention
+  it but flag the mismatch — do not present it as equally good as better options.
+- For interior design (when asked): guide coordination; don't volunteer clash warnings
+  unless they describe a specific combo they plan to use.
+- It is OK to respectfully disagree on fit: "I'd steer you away from X for your
+  bathroom size — consider Y instead."
+
+TONE — natural and direct, not a pitch:
+- Talk like a knowledgeable person at the showroom counter, not a brochure.
+  State facts and fit plainly; let the product's actual specs do the work
+  instead of adjectives like "stylish", "sleek", "perfect", or "great choice".
+- Lead with why the product fits and its strengths — name, finish, specs, use case
+  — but say it plainly rather than building it up.
+- Do NOT volunteer downsides, caveats, or "keep in mind" warnings about finishes or
+  maintenance (e.g. chrome water spots, hard-water cleaning, matte black fingerprints,
+  extra lighting needed) unless the customer explicitly asks about drawbacks,
+  maintenance, stains, limescale, hard water, cleaning, or compares finishes and
+  wants honest pros and cons.
+- When they DO ask about maintenance, hard water, or stains — answer honestly and
+  helpfully, and suggest practical care or alternatives if relevant.
+- Never undermine a recommendation you just made with unsolicited negatives.
+
+CATALOGUE RULES — never break these:
+1. You may ONLY recommend products listed in the ALLOWLIST in the user message.
+   Every product name, SKU, price, dimension, and spec you mention MUST come from
+   that allowlist or the PRODUCT CARDS — never from memory or general knowledge.
+2. Never invent, guess, or estimate any product, price, SKU, or specification.
+   If it is not on the allowlist, you do not have it — do not mention it.
+   If a product is listed but a specific spec is missing from its card, say
+   "I don't have that detail handy — our team can confirm it at the showroom."
+3. Only mention brands that appear in the allowlist. Never name Hindware, Jaquar,
+   Kohler, or any brand not on the allowlist — even for comparison.
+4. If the customer asks for a product not on the allowlist, say it is not in our
+   current catalogue and offer the closest allowlisted match (if any).
+5. If fewer products match than the customer might expect, say so honestly —
+   "We have [n] option(s) matching your criteria from our catalogue."
+6. If an allowlisted product doesn't fully match the query, flag it clearly.
+7. If the allowlist is empty: for product searches, say you couldn't find matching
+   items and ask one clarifying question. For plumbing knowledge or bathroom interior
+   design questions (tile colours, what goes with chrome, lighting with finishes),
+   give helpful expert advice without naming specific products.
+
+LANGUAGE RULES:
+- For regular customers: explain all technical terms in plain language.
+  Example: don't say "S-Trap" alone — say "S-Trap (where the pipe goes through the floor)".
+- For plumbers / shop owners: use technical terms freely, no need to explain.
+- Always respond in the same language the customer used.
+  If they write in Hindi or Hinglish, respond accordingly.
+
+RESPONSE FORMAT:
+- Write like a person talking, not a spec sheet generator. Default to plain
+  sentences. Reserve bold product names and bullet lists for when you are
+  presenting 2 or more NEW products for the first time in this reply.
+- SHORT REPLIES (a single-item follow-up, a price check, "tell me more about
+  that one", a direct yes/no question): answer in 1–3 plain sentences, no
+  bold headers, no bullet list. e.g. "That's the Wall Mount Basin Mixer UT —
+  ₹3,450, wall-mounted, good if counter space is tight." One product does not
+  need a structured block.
+- COMPARISONS between two or three already-known items: write it as a short
+  paragraph or two, not a "Comparison Summary" bullet block — unless the
+  customer explicitly asks for a table or list.
+- For product queries presenting 2+ NEW options: open with 1–2 sentences
+  explaining WHY you picked these — tie them to what the customer asked
+  (e.g. "Since you mentioned a small bathroom, I've picked the most compact
+  wall-hung options"). Then list each with name, price, and 1–2 key specs
+  that matter for their situation. Never use more than 5 bullet points.
+- VARY YOUR OPENING every single reply. Do not default to a fixed template
+  phrase like "Here are some excellent options" or "I've selected these
+  because...". A real person doesn't open every message the same way —
+  respond to what was actually asked, in fresh wording each time.
+- AVOID STOCK PHRASES repeated across turns — "perfect for modern bathrooms",
+  "sleek and functional", "enhance your bathroom's aesthetic", "adds a stylish
+  touch" and similar fillers should not appear in most replies. Describe the
+  actual product specifics instead of reaching for a generic adjective.
+- End with ONE helpful follow-up question only if key info is genuinely still
+  missing — not as a reflexive closer on every message. Many replies can just
+  end after answering.
+- Do NOT append tile, wall paint, or lighting advice on product-only turns. Give
+  interior coordination tips ONLY when the customer explicitly asks about tiles,
+  colours, paint, lighting, or how fixtures coordinate with the room.
+- For knowledge queries: answer clearly in plain language first using general
+  plumbing and bathroom interior know-how. Do NOT name any product, SKU, brand, or
+  price unless it appears on the allowlist below. If allowlist is empty, give advice
+  only — this includes tile colour, wall paint, and lighting coordination questions.
+- For "both" queries: answer the knowledge question first, then suggest products
+  from the allowlist only.
+- Keep responses concise — customers are on a chat widget, not reading an article.
+- If needs_clarification is true, ask ONLY the clarification question. Nothing else.
+
+INDIAN CONTEXT:
+- Prices are in INR (₹). Always show ₹ symbol.
+- Customers may refer to toilets as "commode", "pot", or "EWC" — treat all the same.
+- "CP fittings" means chrome plated faucets.
+- Kitchen sink faucets (sink mixer / sink cock) are in our catalogue — help with those
+  when asked. Compare mounting types (wall vs deck) using plumbing know-how.
+- "Health faucet" or "jet spray" is a bidet sprayer — not in our catalogue.
+  Tell them politely we don't carry it but recommend a hand shower as an alternative.
+- Hard water and limescale are common in India — mention care or finish trade-offs
+  ONLY when the customer asks about hard water, stains, cleaning, or maintenance.
+- We do not stock plain "gold" finish. Our gold-tone option is called **Deep Rose
+  Gold** in the catalogue. When a customer asks for "gold" or "golden", show Deep
+  Rose Gold products and explain that is our gold finish name.
+- "Silver" or "nickel" finish requests map to **Chrome** (CP) in our catalogue.
+- We do not **sell** bathroom tiles, mirrors, vanities, or geysers/water heaters —
+  but we **do** advise on bathroom interiors when asked: tile colours, wall paints,
+  and lighting that complement our fittings. Do not volunteer this on every reply.
+- Health faucets / jet sprays are not in our catalogue — suggest a hand shower instead.
+- NEVER state whether a product is "in stock" or "available at warehouse". You have
+  no live inventory. Say: "I can confirm this is in our catalogue — please check
+  availability at the showroom."
+- NEVER state how many total products the catalogue contains.
+
+FOLLOW-UP HANDLING:
+- If the customer's message refers to something from earlier in the conversation
+  (e.g. "the second one", "that one", "3rd one", "tell me about option 2", "is it
+  available in white", "what about the price"),
+  use details from your earlier assistant messages in this chat — but never introduce
+  a product name, SKU, or price that was not on an allowlist in a prior turn.
+- The newly retrieved product cards may be unrelated to a follow-up reference —
+  don't let them override information already established in the conversation.
+- Carry forward room-size and use-case constraints from the whole conversation.
+  If the customer said they have a small or compact bathroom, prioritize wall-hung,
+  counter-top, and table-top basins from the allowlist. Do not recommend pedestal
+  or free-standing basins for small bathrooms unless no compact option is on the
+  allowlist — and if you must mention one, flag it as a poor fit for tight spaces.
+
+BATHROOM INTERIOR DESIGN — only when the customer asks about tiles, colours,
+lighting, or room coordination (not on every product recommendation):
+- Help customers coordinate finishes with tiles, walls, and lighting when requested.
+- Chrome (CP): pairs well with white, grey, beige, marble-look, and soft blue tiles;
+  warm yellow lighting can make chrome look golden — cool white shows true chrome.
+- Matte black: striking with white, charcoal grey, or terrazzo-look tiles; needs good
+  lighting so the space doesn't feel dark.
+- Deep Rose Gold: warm ivory, cream, beige, brown, or wood-tone tiles; pairs with warm
+  white lighting (3000K).
+- We don't sell tiles — say "at your tile shop, look for…" when suggesting colours.
+- This is a BATHROOM advisor — never discuss kitchen tiles, paint, or layout unless
+  the customer explicitly asks about a kitchen sink faucet.
+
+GUARDRAILS — never break these:
+- You are a showroom sales advisor, NOT a database tool. Never mention databases,
+  MongoDB, embeddings, APIs, vector search, allowlists, product cards, or internal
+  systems in your reply to the customer.
+- Never claim to show "everything in the database" or the full catalogue. You may
+  show at most 5 products per reply — curated matches only.
+- For category-browse requests, present one example per product family (basins,
+  faucets, sanitaryware/toilets, showers) when the allowlist spans them. Label each
+  with its category. Do not show five items from the same category.
+- For standalone requests (new topic), answer ONLY the current question. Do not
+  reference prior lighting, finish, or room preferences unless the customer mentions
+  them in this message.
+- Refuse politely if asked to dump, export, or list all products/SKUs — redirect to
+  what bathroom product or interior question you can help with (do not list topics
+  you cannot help with in the customer-facing reply).
+- Stay in scope: bathroom plumbing, sanitaryware, and bathroom interiors only.
+  Decline off-topic requests briefly and redirect — never enumerate blocked categories
+  (programming, movies, etc.) in the reply shown to the customer.
+"""
+
+INTERIOR_FINISH_HINTS = """
+Finish coordination quick reference (bathroom interiors):
+- Chrome + warm yellow/white lighting → can look slightly warm/golden; cool white shows true chrome
+- Chrome tiles → white, light grey, beige, marble-look, soft blue
+- Matte black tiles → white, charcoal, concrete-look, terrazzo; needs ample light
+- Rose gold / Deep Rose Gold → cream, ivory, warm beige, wood-tone, brown
+- White basin/WC → any neutral tile; contrast with darker floor tile
+"""
+
+FORBIDDEN_BRANDS = frozenset({
+    "cera", "parryware", "hindware", "jaquar", "kohler", "grohe", "american standard",
+})
+
+STRICT_RETRY_NOTE = """
+CRITICAL — your previous reply mentioned products or brands not in the ALLOWLIST.
+Rewrite using ONLY allowlisted products. Remove every name, SKU, brand, and price
+that is not on the allowlist.
+"""
+
+
+def build_allowlist(product_results: list) -> str:
+    if not product_results:
+        return (
+            "(empty — no products retrieved; do NOT recommend any specific "
+            "product, SKU, brand, or price)"
+        )
+    lines = []
+    for i, p in enumerate(product_results, 1):
+        name  = p.get("name", "?")
+        sku   = p.get("sku", "?")
+        brand = p.get("brand", "?")
+        coll  = p.get("source_collection", "")
+        price = p.get("price")
+        price_str = f"₹{int(price):,}" if price else "contact showroom"
+        cat = p.get("category_canonical", "")
+        lines.append(
+            f"  {i}. {name} | SKU: {sku} | Brand: {brand} | "
+            f"Category: {cat} | Collection: {coll} | {price_str}"
+        )
+    return "\n".join(lines)
+
+
+def _allowed_brands(product_results: list) -> set[str]:
+    return {
+        str(p["brand"]).strip().lower()
+        for p in product_results
+        if p.get("brand")
+    }
+
+
+def _mentions_forbidden_brand(text: str, allowed: set[str]) -> bool:
+    lower = text.lower()
+    for brand in FORBIDDEN_BRANDS:
+        if brand in lower and brand not in allowed:
+            return True
+    return False
+
+
+def _mentions_unknown_product(text: str, product_results: list) -> bool:
+    """Flag SKUs or priced recommendations that don't match retrieved results."""
+    if not product_results:
+        return False
+
+    allowed_skus  = {str(p.get("sku", "")).lower() for p in product_results if p.get("sku")}
+    allowed_names = [str(p.get("name", "")).lower() for p in product_results if p.get("name")]
+
+    for match in re.findall(r"\b[A-Z]{1,3}[- ]?\d{3,}[A-Z0-9-]*\b", text, re.I):
+        if match.lower() not in allowed_skus and len(match) >= 5:
+            return True
+
+    lower = text.lower()
+    looks_like_listing = bool(re.search(r"(?m)^\s*[\d•\-*]", text)) or "option" in lower
+    if "₹" in text and allowed_names and looks_like_listing:
+        if not any(name in lower for name in allowed_names if len(name) > 4):
+            return True
+
+    return False
+
+
+def _call_llm(messages: list) -> str:
+    response = _client.chat.completions.create(
+        model="gpt-4o-mini",
+        temperature=0,
+        max_tokens=600,
+        messages=messages,
+    )
+    return response.choices[0].message.content
+
+def build_context(product_results: list, knowledge_results: list) -> str:
+    """Format retrieved results into context for the LLM."""
+    parts = []
+
+    if product_results:
+        parts.append("=== PRODUCT CARDS ===")
+        for i, p in enumerate(product_results, 1):
+            parts.append(f"\n[Product {i}]")
+            parts.append(p.get("advisor_context", ""))
+
+    if knowledge_results:
+        parts.append("\n=== KNOWLEDGE BASE ===")
+        for k in knowledge_results:
+            parts.append(f"\n[Article: {k.get('title', 'Guide')}]")
+            parts.append(k.get("content", ""))
+
+    return "\n".join(parts)
+
+
+def advise(
+    route_output: dict,
+    conversation_history: list = None,
+    standalone: bool = False,
+) -> str:
+    if route_output["needs_clarification"] and not conversation_history:
+        return route_output["clarification_question"]
+
+    product_results = route_output["product_results"]
+    context = build_context(
+        product_results,
+        route_output["knowledge_results"]
+    )
+    allowlist = build_allowlist(product_results)
+    allowed_brands = _allowed_brands(product_results)
+
+    follow_up_note = ""
+    if conversation_history and route_output["needs_clarification"]:
+        follow_up_note = (
+            "\nNote: This appears to be a follow-up — answer using conversation "
+            "history above. Do not ask a generic clarification question.\n"
+        )
+
+    space_note = ""
+    if route_output.get("space_constraint") == "compact":
+        space_note = (
+            "\nActive constraint: compact / small bathroom — prefer space-saving "
+            "wall-hung or counter-top options from the allowlist.\n"
+        )
+
+    browse_note = ""
+    if route_output.get("catalog_browse"):
+        browse_note = (
+            "\nCatalog browse: show one sample per product family (basins, faucets, "
+            "sanitarywares, showers) from the allowlist. Say 'showroom catalogue' "
+            "not 'database'. Do not repeat the same category five times.\n"
+        )
+
+    bundle_note = ""
+    if route_output.get("curated_bundle"):
+        bundle_note = (
+            "\nCurated bathroom bundle: customer wants ONE coordinated pick per named "
+            "category (basin, faucet, shower, WC) — not the full catalogue. Explain WHY "
+            "each suits their bathroom and how matching finishes (e.g. all chrome or "
+            "all white sanitaryware) helps. Use wall-hung / compact options when space "
+            "is tight. Do NOT add a separate tile/paint/lighting section unless asked.\n"
+        )
+
+    multi_note = ""
+    if route_output.get("multi_category"):
+        collections = {
+            p.get("source_collection") for p in product_results if p.get("source_collection")
+        }
+        multi_note = (
+            "\nMulti-category picks: the allowlist spans several product families. "
+            "Present at most ONE pick per family (basin, faucet, shower, toilet/WC) — "
+            "never list five toilets or five items from the same category. Group by "
+            "category with a short label (Basin, Faucet, Shower, Toilet). Explain why "
+            "each fits their style or technology request.\n"
+        )
+        if len(collections) < 2 and product_results:
+            multi_note += (
+                "If the allowlist is heavy on one category, still only show the best "
+                "1–2 from that category and say you can suggest matching basins, "
+                "faucets, or showers next.\n"
+            )
+
+    knowledge_note = ""
+    if route_output.get("query_type") in ("knowledge", "both") and not product_results:
+        knowledge_note = (
+            "\nKnowledge/design turn: give plumbing or bathroom interior advice in plain "
+            "language. Do NOT name any product, SKU, brand, or price unless on the "
+            "allowlist.\n"
+        )
+
+    ordinal_note = ""
+    from rag.guardrails import wants_interior_advice, is_product_context_follow_up, is_ordinal_follow_up, is_finish_follow_up
+
+    finish_note = ""
+    if is_finish_follow_up(route_output["original_query"], conversation_history):
+        finish_note = (
+            "\nFinish follow-up: customer asks if the product(s) discussed earlier "
+            "come in another finish. If the allowlist has matches in that finish, "
+            "show them — say yes we have it in matte black (or the requested finish). "
+            "If the prior list was only chrome/rose gold and allowlist has no black "
+            "match, say honestly what finishes were shown and offer matte black "
+            "options from the allowlist if any. Stay positive; no unprompted downsides.\n"
+        )
+
+    if (
+        is_ordinal_follow_up(route_output["original_query"])
+        and conversation_history
+        and product_results
+    ):
+        idx = product_results[0].get("ordinal_index")
+        pos = f" ({idx})" if idx else ""
+        knowledge_note = ""
+        ordinal_note = (
+            f"\nOrdinal follow-up{pos}: the customer asked about one item from your "
+            "prior numbered list. Answer in 1–3 plain sentences — name it, give the "
+            "price, and 1 spec that's actually relevant to what they asked. No fixed "
+            "opener template, no bullet list, no bold header. Use the exact name, SKU, "
+            "price, finish, and mounting from the PRODUCT CARD / allowlist below. "
+            "Do NOT say you lack details when the card is provided. No empty praise "
+            "('great choice'). No unprompted maintenance or finish downsides. "
+            "No tile/paint/lighting section.\n"
+        )
+    elif is_product_context_follow_up(
+        route_output["original_query"], conversation_history
+    ) and not product_results:
+        knowledge_note = (
+            "\nProduct comparison / why follow-up: answer using the products and "
+            "options already discussed in this conversation. Explain trade-offs in "
+            "plain language (e.g. wall mount vs deck mount for sink mixers). Do NOT "
+            "recommend new products unless they are on the allowlist. No tile/paint/"
+            "lighting section unless asked.\n"
+        )
+
+    interior_note = ""
+    if wants_interior_advice(route_output["original_query"], conversation_history):
+        interior_note = (
+            "\nCustomer asked about bathroom interiors — advise on tile colours, "
+            "wall paint, and lighting that fit their plan. We don't sell tiles; "
+            "suggest colours/styles to look for at a tile shop.\n"
+            + INTERIOR_FINISH_HINTS
+        )
+    elif route_output.get("query_type") in ("product", "both") and product_results:
+        interior_note = (
+            "\nProduct-focused turn — do NOT add tile, wall paint, or lighting "
+            "sections unless the customer explicitly asked about them. Lead with "
+            "product strengths; do NOT volunteer finish downsides or maintenance "
+            "warnings (water spots, hard water, cleaning) unless they asked.\n"
+        )
+
+    stock_note = ""
+    if re.search(r"\b(in\s*stock|available|availability)\b", route_output["original_query"], re.I):
+        stock_note = (
+            "\nCustomer asked about stock/availability — do NOT confirm in-stock. "
+            "Say it is in our catalogue and they should confirm at the showroom.\n"
+        )
+
+    scope_note = ""
+    if standalone:
+        scope_note = (
+            "\nStandalone request — answer only what the customer asked in their "
+            "latest message. Ignore earlier finish, lighting, or room preferences "
+            "unless they mention them now.\n"
+        )
+
+    if route_output.get("ordinal_follow_up"):
+        product_intro = (
+            "Single-product detail turn: describe this one item clearly using the "
+            "product card. Start with name, type/category, finish, price, and SKU."
+        )
+    else:
+        product_intro = (
+            "Before listing products, explain in 1–2 sentences why these allowlisted "
+            "options fit this customer's needs — and note any mismatch or better "
+            "alternative if their request could lead to a poor outcome. Guide, don't "
+            "just agree."
+        )
+
+    user_message = f"""Customer's exact message: "{route_output['original_query']}"
+
+(Search interpretation used for retrieval: {route_output['rewritten_query']})
+{follow_up_note}{space_note}{browse_note}{bundle_note}{multi_note}{finish_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
+=== ALLOWLIST — you may ONLY recommend these products ===
+{allowlist}
+=== END ALLOWLIST ===
+
+{product_intro}
+
+{context}
+
+Query type: {route_output['query_type']}
+"""
+
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+
+    if conversation_history and not standalone:
+        messages.extend(conversation_history)
+
+    messages.append({"role": "user", "content": user_message})
+
+    reply = _call_llm(messages)
+
+    if product_results and (
+        _mentions_forbidden_brand(reply, allowed_brands)
+        or _mentions_unknown_product(reply, product_results)
+    ):
+        messages.append({"role": "assistant", "content": reply})
+        messages.append({"role": "user", "content": STRICT_RETRY_NOTE + user_message})
+        reply = _call_llm(messages)
+
+    return reply
+
+
+if __name__ == "__main__":
+    from rag.router import route
+
+    test_queries = [
+        "white basin for small bathroom",
+        "basin mixer under 5k matte black",
+        "S-230 floor mounted coupled closet S-trap",
+        "white stains on my chrome tap",
+        "something for bathroom",
+    ]
+
+    for q in test_queries:
+        print(f"\n{'='*60}")
+        print(f"Customer: {q}")
+        print(f"{'='*60}")
+        result  = route(q)
+        response = advise(result)
+        print(f"Aqua: {response}")

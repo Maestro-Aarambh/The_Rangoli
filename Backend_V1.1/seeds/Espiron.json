@@ -1,0 +1,524 @@
+[
+  {
+    "sku": "T7214A1",
+    "name": "Single Lever Basin Mixer",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 4100,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "single-lever"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      }
+    ]
+  },
+  {
+    "sku": "T7246A1",
+    "name": "Tall Body Basin Mixer",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 6300,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "T7276A1",
+    "name": "Wall Mount Basin Mixer UT",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 2600,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "wall-mount"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "T7215A1",
+    "name": "Centre Hole Basin Mixer",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 4600,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "centre-hole"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Centre Hole"
+      }
+    ]
+  },
+  {
+    "sku": "T7201A1",
+    "name": "Pillar Cock",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1900,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      }
+    ]
+  },
+  {
+    "sku": "T7264A1",
+    "name": "Tall Body Pillar Cock",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 3200,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "T7203A1",
+    "name": "Swan Neck Pillar Cock",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 2700,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "swan-neck"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "neck_type",
+        "v": "Swan Neck"
+      }
+    ]
+  },
+  {
+    "sku": "T7207A1",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1250,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "angle-valve"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      }
+    ]
+  },
+  {
+    "sku": "T7250A1",
+    "name": "Concealed Diverter UT",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1300,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  },
+  {
+    "sku": "T7285A1",
+    "name": "Ultra High Flow Diverter UT",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1300,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "high-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "flow_type",
+        "v": "Ultra High Flow"
+      }
+    ]
+  },
+  {
+    "sku": "T7284A1",
+    "name": "3-Inlet Diverter UT",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1700,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "3-inlet"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "inlet_type",
+        "v": "3-Inlet"
+      }
+    ]
+  },
+  {
+    "sku": "T7216A1",
+    "name": "Wall Mixer 2-in-1",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 6550,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "2-in-1"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "2-in-1"
+      }
+    ]
+  },
+  {
+    "sku": "T7217A1",
+    "name": "Wall Mixer 3-in-1",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 7200,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "3-in-1"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "3-in-1"
+      }
+    ]
+  },
+  {
+    "sku": "T7227A1",
+    "name": "Wall Spout",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1550,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout"
+      }
+    ]
+  },
+  {
+    "sku": "T7228A1",
+    "name": "Wall Spout with Diverter",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 2250,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout",
+      "diverter"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout with Diverter"
+      }
+    ]
+  },
+  {
+    "sku": "T7235A1",
+    "name": "Sink Mixer WM",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 4750,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-mixer",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "T7221A1",
+    "name": "Sink Cock WM",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 2400,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-cock",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Cock"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "T7204A1",
+    "name": "Bib Cock",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1500,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      }
+    ]
+  },
+  {
+    "sku": "T7206A1",
+    "name": "Long Body Bib Cock",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "long-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Long Body"
+      }
+    ]
+  },
+  {
+    "sku": "T7234A1",
+    "name": "Two Way Bib Cock",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 2150,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "T7243A1",
+    "name": "Two Way Angle Valve",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 2150,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "angle-valve",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "T7213A1",
+    "name": "Concealed SC UT",
+    "category": "faucets",
+    "collection": "Espirion",
+    "finish": "Chrome",
+    "price": 420,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  }
+]

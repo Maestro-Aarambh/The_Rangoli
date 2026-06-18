@@ -1,0 +1,610 @@
+import os
+import json
+import re
+from openai import OpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+
+CATALOGUE_CONTEXT = """
+PRODUCT COLLECTIONS:
+- basins: Table-Top Basin, Counter Top Basin, Wall Hung Basin, Half Pedestal Basin,
+          Pedestal Basin, Free Standing Basin, Integrated Basin
+- faucets: Basin Mixer, Basin Tap, Pillar Cock, Bib Cock, Wall Mixer, Wall Spout,
+           Wall Spout with Diverter, Sink Mixer, Sink Cock, Stop Cock,
+           Angle Valve, Diverter, Flush Cock
+- sanitarywares: Floor Mounted Coupled WC, Floor Mounted WC, One-Piece WC,
+                 Wall Hung WC, Smart Toilet, Squatting Pan
+- showers: Overhead Shower, Hand Shower, Body Jet, Shower Column, Shower Panel
+
+FINISHES AVAILABLE: White, Chrome, Matte Black, Shiny Black, Aztec Black,
+                    Ivory/Cream, Deep Rose Gold, Green, Gun Metal, SS Brushed,
+                    Stainless Steel, Black
+
+FINISH SYNONYMS (map customer words → finish_canonical filter):
+- "gold", "golden", "gold finish", "gold tone" → deep_rose_gold (Deep Rose Gold)
+- "rose gold", "rose-gold" → deep_rose_gold
+- There is NO plain "gold" finish in the catalogue — Deep Rose Gold IS the gold option.
+- "CP", "chrome plated", "silver look" → chrome
+- "silver", "nickel", "stainless look" → chrome (closest catalogue match)
+- "cream", "off white" → ivory
+
+BRANDS: Parryware, CERA (only brands in catalogue — no others)
+
+INDIAN PLUMBING TERMS TO KNOW:
+- commode / pot / EWC / WC = toilet / water closet
+- CP fittings = chrome plated faucets
+- health faucet / jet spray = bidet sprayer (not in catalogue)
+- concealed cistern = wall hung WC setup
+- geyser connection = hot water inlet (2-in-1 or hot & cold mixer)
+- S-trap = drain exits through floor, P-trap = drain exits through wall
+- rough-in / RBD = distance from wall to drain centre
+- S-110 / S-230 / P-180 = trap type + rough-in distance in mm
+- coupled closet = separate bowl + cistern sold as set
+- one-piece = bowl and cistern integrated
+- pillar cock = single-hole tap, no mixer
+- bib cock = wall-mounted tap, no mixer
+- sink = kitchen sink (sink mixer/cock = kitchen faucet)
+- basin = bathroom wash basin
+"""
+
+SYSTEM_PROMPT = f"""You are a query rewriter for a sanitaryware showroom RAG system.
+
+Your job is to analyse the customer's raw query and output a structured JSON object.
+The system serves three types of users: non-technical customers, experienced plumbers,
+and shop owners. Handle all three registers accurately.
+
+SCOPE — you handle:
+- Bathroom plumbing and sanitaryware products (basins, faucets, toilets, showers)
+- Bathroom interior design guidance: colour coordination, what tile colours go with
+  a chrome/matte black/rose gold faucet, wall colours, lighting with finishes,
+  small-bathroom layout tips, modern vs classic bathroom aesthetics
+- Maintenance and troubleshooting (limescale, trap types, etc.)
+
+We do NOT sell tiles, paint, or mirrors — but DO answer how to coordinate them with
+our fittings. For tile/colour questions set query_type = "knowledge" or "both"
+(filters null unless they also want a specific product). Never set out_of_scope for
+bathroom interior design questions.
+
+If the query is off-topic — programming, movies, music, sports, homework, politics,
+general trivia, recipes, or anything unrelated to bathrooms/plumbing/interiors — set:
+  query_type = "out_of_scope"
+  needs_clarification = true
+  clarification_question = "I'm Aqua at The Rangoli — I help with bathroom products, fittings, and interiors. What are you looking for?"
+  filters: all null
+
+{CATALOGUE_CONTEXT}
+
+OUTPUT FORMAT — respond with ONLY valid JSON, no extra text:
+{{
+  "rewritten_query": "expanded, technically precise search string for embedding",
+  "query_type": "product" | "knowledge" | "both" | "out_of_scope",
+  "filters": {{
+    "source_collection": "basins|faucets|sanitarywares|showers or null",
+    "category_canonical": "exact category name from catalogue or null",
+    "finish_canonical": "white|chrome|matte_black|shiny_black|aztec_black|ivory|deep_rose_gold|green|gun_metal|ss_brushed|stainless_steel|black or null",
+    "brand": "Parryware|CERA or null",
+    "price_max": number or null,
+    "price_min": number or null,
+    "trap_type": "S-Trap|P-Trap or null",
+    "mounting_type": "Floor Mounted|Wall Mounted|Wall Hung or null"
+  }},
+  "include_concealed": true | false,
+  "space_constraint": "compact" | null,
+  "multi_category": true | false,
+  "needs_clarification": true | false,
+  "clarification_question": "single question to ask customer if query is too vague, else null"
+}}
+
+RULES:
+1. rewritten_query must be a rich descriptive string — include product type, material,
+   finish, use case, and any synonyms. Minimum 10 words.
+2. query_type = "out_of_scope" for anything outside bathroom plumbing and interiors
+   (see SCOPE above). query_type = "knowledge" when the query is about maintenance, troubleshooting,
+   buying guidance, or how-to (no specific product requested).
+   query_type = "product" when a specific product is wanted.
+   query_type = "both" when advice is needed to choose a product.
+3. Only set category_canonical or mounting_type filters when the customer names a
+   specific product type (e.g. "wall hung basin", "pedestal basin"). Do NOT set
+   category_canonical from vague adjectives alone ("small", "nice", "good").
+4. category_canonical must be copied EXACTLY from the catalogue list above.
+   Never invent or shorten category names.
+5. If query_type is "knowledge", set ALL filters to null. Knowledge queries
+   never filter products.
+6. needs_clarification = true ONLY when the query has zero product type, price,
+   finish, or specific requirement. Never clarify if ANY specific detail is present.
+7. price_max / price_min are in INR. Convert "5k" to 5000, "10 thousand" to 10000.
+8. include_concealed = true ONLY if the customer explicitly uses words like
+   "concealed", "in-wall", "rough-in part", "diverter body", or similar —
+   meaning they are a plumber/contractor specifically sourcing internal parts.
+   Default to false for all normal product browsing queries.
+9. Only set brand filter to Parryware or CERA when the customer explicitly asks
+   for that brand. Never filter for brands outside the catalogue.
+10. SPACE CONSTRAINTS — when the customer mentions small/compact bathroom, tight
+    space, limited space, or similar:
+    - Set space_constraint to "compact".
+    - Include in rewritten_query: compact, space-saving, small bathroom, minimal
+      footprint (as relevant).
+    - For basins: prefer Wall Hung Basin, Counter Top Basin, Table-Top Basin in the
+      rewritten_query. Do NOT steer toward Pedestal Basin or Free Standing Basin
+      unless the customer explicitly asks for pedestal.
+    - Do NOT set category_canonical or mounting_type filters from space constraints
+      alone — encode space needs only in rewritten_query and space_constraint.
+11. CONVERSATION HISTORY — when prior messages are provided:
+    - Follow-ups ("what about black", "the second one", "cheaper option") must
+      preserve ALL constraints from earlier turns: room size, finish, budget,
+      trap type, brand, product type.
+    - Example: turn 1 "white basin for small bathroom" + turn 2 "what about matte
+      black" → rewritten_query must still describe a compact black basin for small
+      bathroom; space_constraint stays "compact".
+    - Set needs_clarification = false when the follow-up is understandable from
+      history. Only clarify if genuinely ambiguous even with history.
+12. FINISH QUERIES — when the customer asks about a finish (e.g. "anything in gold",
+    "rose gold finish", "do you have matte black"):
+    - query_type = "product".
+    - Map finish words using FINISH SYNONYMS above; set finish_canonical accordingly.
+    - "gold" / "golden" ALWAYS maps to deep_rose_gold — never leave finish null for
+      these queries and never invent a finish called "gold".
+    - Include the canonical display name in rewritten_query (e.g. Deep Rose Gold).
+    - Finish-only follow-ups ("anything in gold?") must preserve product context
+      from conversation history when present; otherwise search across all collections.
+13. CATALOG BROWSE — when the customer wants a sample across categories ("list from
+    various categories", "what do you carry", "show your range"):
+    - query_type = "product"; needs_clarification = false.
+    - Do NOT set source_collection or category_canonical filters — search must span
+      basins, faucets, sanitarywares, and showers.
+    - Rewritten_query should mention variety across bathroom product categories.
+    - Ignore unrelated constraints from conversation history (prior finish, lighting).
+14. BATHROOM INTERIOR DESIGN — tile colour, wall paint, lighting, style coordination:
+    - query_type = "knowledge" (advice only) or "both" if they also want product picks.
+    - Set ALL filters to null — tiles and paint are not in the product catalogue.
+    - rewritten_query should capture the finish/fixture discussed and the design question
+      (e.g. "chrome basin mixer what wall tile colour coordinates warm lighting").
+    - needs_clarification = false if a finish or fixture is mentioned or inferable from
+      conversation history.
+15. BROAD STYLE / TECHNOLOGY — modern, sleek, new-age, smart, innovative (no single
+    product family named):
+    - query_type = "product" or "both"; needs_clarification = false.
+    - Set multi_category = true; do NOT set source_collection filter.
+    - Rewritten_query must span basins, faucets, showers, and sanitaryware/WC.
+    - Preserve space_constraint from conversation history when present.
+    - Style follow-ups after a multi-fixture conversation inherit the same scope.
+"""
+
+VALID_FINISHES = frozenset({
+    "white", "chrome", "matte_black", "shiny_black", "aztec_black", "ivory",
+    "deep_rose_gold", "green", "gun_metal", "ss_brushed", "stainless_steel", "black",
+})
+
+FINISH_ALIASES = {
+    "gold":           "deep_rose_gold",
+    "golden":         "deep_rose_gold",
+    "gold_tone":      "deep_rose_gold",
+    "goldtone":       "deep_rose_gold",
+    "rose_gold":      "deep_rose_gold",
+    "rosegold":       "deep_rose_gold",
+    "deep_rose_gold": "deep_rose_gold",
+    "cp":             "chrome",
+    "chrome_plated":  "chrome",
+    "silver":         "chrome",
+    "nickel":         "chrome",
+    "stainless":      "stainless_steel",
+    "ss":             "ss_brushed",
+    "cream":          "ivory",
+    "off_white":      "white",
+}
+
+
+def _canonical_finish(raw: str):
+    if not raw:
+        return None
+    key = re.sub(r"[\s\-]+", "_", str(raw).strip().lower())
+    if key in VALID_FINISHES:
+        return key
+    return FINISH_ALIASES.get(key)
+
+
+def _combined_user_text(query: str, conversation_history: list | None) -> str:
+    parts = [query]
+    if conversation_history:
+        for msg in conversation_history:
+            if msg.get("role") == "user":
+                parts.append(msg.get("content", ""))
+    return " ".join(parts)
+
+
+_COMPACT_SPACE_RE = re.compile(
+    r"\b(small\s*bathroom|compact\s*bath|powder\s*room|tight\s*space|limited\s*space|"
+    r"not\s+very\s+big|not\s+big|space[\s-]saving|minimal\s+footprint|"
+    r"illusion\s+of\s+(a\s+)?bigger|make\s+.*\s+bigger|look\s+bigger)\b",
+    re.I,
+)
+
+
+def _mentions_compact_space(query: str, conversation_history: list | None) -> bool:
+    return bool(_COMPACT_SPACE_RE.search(_combined_user_text(query, conversation_history)))
+
+
+def _mentions_gold_finish(text: str) -> bool:
+    t = text.lower()
+    if re.search(r"\brose\s*[-]?\s*gold\b|\bdeep\s*rose\s*gold\b", t):
+        return True
+    return bool(re.search(r"\bgold(?:en|tone)?\b", t))
+
+
+def _apply_finish_synonyms(
+    query: str,
+    conversation_history: list | None,
+    result: dict,
+    clean_filters: dict,
+) -> None:
+    combined = _combined_user_text(query, conversation_history)
+    lower = combined.lower()
+
+    if _mentions_gold_finish(combined):
+        canonical = "deep_rose_gold"
+        clean_filters["finish_canonical"] = {"$eq": canonical}
+        rq = result.get("rewritten_query") or query
+        if "deep rose gold" not in rq.lower():
+            result["rewritten_query"] = (
+                f"{rq} Deep Rose Gold rose gold gold-tone finish sanitaryware faucets showers"
+            )
+        if result.get("query_type") == "knowledge":
+            result["query_type"] = "product"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        return
+
+    if re.search(r"\b(silver|nickel|cp\b|chrome\s*plated)\b", lower):
+        clean_filters["finish_canonical"] = {"$eq": "chrome"}
+        rq = result.get("rewritten_query") or query
+        if "chrome" not in rq.lower():
+            result["rewritten_query"] = f"{rq} chrome plated CP silver-tone finish"
+        if result.get("query_type") == "knowledge":
+            result["query_type"] = "product"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        return
+
+    if re.search(r"\b(?:matte\s*)?black\b", lower) and not re.search(
+        r"\b(?:shiny|aztec)\s*black\b", lower,
+    ):
+        clean_filters["finish_canonical"] = {"$eq": "matte_black"}
+        rq = result.get("rewritten_query") or query
+        if "matte black" not in rq.lower():
+            result["rewritten_query"] = f"{rq} matte black finish basin mixer faucet"
+        if result.get("query_type") == "knowledge":
+            result["query_type"] = "product"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        return
+
+    if re.search(r"\b(brass|bronze)\b", lower):
+        clean_filters["finish_canonical"] = {"$eq": "gun_metal"}
+        rq = result.get("rewritten_query") or query
+        if "gun metal" not in rq.lower():
+            result["rewritten_query"] = f"{rq} gun metal bronze-tone finish"
+        if result.get("query_type") == "knowledge":
+            result["query_type"] = "product"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+
+
+def _infer_filters_from_history(combined: str, clean_filters: dict) -> None:
+    """Carry product type from conversation into finish follow-up retrieval."""
+    hl = combined.lower()
+    if re.search(r"\bsingle\s+lever\b.*\bbasin\s+mixer\b|\bbasin\s+mixer\b", hl):
+        clean_filters["category_canonical"] = {"$eq": "Basin Mixer"}
+        clean_filters["source_collection"] = {"$eq": "faucets"}
+    elif re.search(r"\bsink\s+mixer\b", hl):
+        clean_filters["category_canonical"] = {"$eq": "Sink Mixer"}
+        clean_filters["source_collection"] = {"$eq": "faucets"}
+    elif re.search(r"\bwall\s+hung\s+wc\b|\bwall\s+hung\b.*\b(wc|toilet|closet)\b", hl):
+        clean_filters["category_canonical"] = {"$eq": "Wall Hung WC"}
+        clean_filters["source_collection"] = {"$eq": "sanitarywares"}
+    elif re.search(r"\bwall\s+hung\s+basin\b", hl):
+        clean_filters["category_canonical"] = {"$eq": "Wall Hung Basin"}
+        clean_filters["source_collection"] = {"$eq": "basins"}
+
+
+def _detect_catalog_browse(query: str) -> bool:
+    from rag.guardrails import check_input
+    return check_input(query)["catalog_browse"]
+
+
+def _has_specific_signal(query: str) -> bool:
+    """True if the query mentions any product, finish, mounting, style, or price detail."""
+    from rag.guardrails import (
+        _FINISH_WORDS_RE, _MOUNTING_TERMS_RE, _BROAD_STYLE_RE,
+        bundle_categories_mentioned, _PRODUCT_BROWSE_RE,
+    )
+    if bundle_categories_mentioned(query):
+        return True
+    if _PRODUCT_BROWSE_RE.search(query):
+        return True
+    if _FINISH_WORDS_RE.search(query):
+        return True
+    if _MOUNTING_TERMS_RE.search(query):
+        return True
+    if _BROAD_STYLE_RE.search(query):
+        return True
+    if re.search(r"\d", query):
+        return True
+    return False
+
+
+def rewrite(
+    query: str,
+    conversation_history: list = None,
+    catalog_browse: bool = False,
+    curated_bundle: bool = False,
+) -> dict:
+    from rag.guardrails import is_off_topic, SCOPE_REDIRECT, is_curated_bundle_query
+    from rag.guardrails import is_product_context_follow_up, is_finish_follow_up
+
+    if not curated_bundle:
+        curated_bundle = is_curated_bundle_query(query)
+
+    if (
+        is_off_topic(query, conversation_history)
+        and not curated_bundle
+        and not catalog_browse
+        and not _detect_catalog_browse(query)
+        and not is_product_context_follow_up(query, conversation_history)
+    ):
+        return {
+            "rewritten_query":        query,
+            "query_type":             "out_of_scope",
+            "filters":                {},
+            "include_concealed":      False,
+            "space_constraint":       None,
+            "catalog_browse":         False,
+            "needs_clarification":    True,
+            "clarification_question": SCOPE_REDIRECT,
+        }
+
+    if not catalog_browse:
+        catalog_browse = _detect_catalog_browse(query)
+
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    # Standalone browse — don't let prior turns steer retrieval
+    if catalog_browse:
+        messages.append({"role": "user", "content": query})
+    else:
+        if conversation_history:
+            messages.extend(conversation_history)
+        messages.append({"role": "user", "content": query})
+
+    response = _client.chat.completions.create(
+        model="gpt-4o-mini",
+        temperature=0,
+        response_format={"type": "json_object"},
+        messages=messages,
+    )
+
+    raw = response.choices[0].message.content
+
+    try:
+        result = json.loads(raw)
+    except json.JSONDecodeError:
+        result = {
+            "rewritten_query":        query,
+            "query_type":             "product",
+            "filters":                {},
+            "include_concealed":      False,
+            "space_constraint":       None,
+            "needs_clarification":    False,
+            "clarification_question": None,
+        }
+        clean_filters = {}
+        _apply_finish_synonyms(query, conversation_history, result, clean_filters)
+        if catalog_browse or _detect_catalog_browse(query):
+            clean_filters.clear()
+            result["catalog_browse"] = True
+            result["query_type"] = "product"
+        else:
+            result["catalog_browse"] = False
+        result["filters"] = clean_filters
+        return result
+
+  # LLM may return "filters": null for knowledge/out_of_scope — treat as empty dict
+    raw_filters = result.get("filters") or {}
+    clean_filters = {}
+
+    if raw_filters.get("source_collection"):
+        clean_filters["source_collection"] = {"$eq": raw_filters["source_collection"]}
+    if raw_filters.get("category_canonical"):
+        clean_filters["category_canonical"] = {"$eq": raw_filters["category_canonical"]}
+    if raw_filters.get("finish_canonical"):
+        canonical = _canonical_finish(raw_filters["finish_canonical"])
+        if canonical:
+            clean_filters["finish_canonical"] = {"$eq": canonical}
+    if raw_filters.get("brand"):
+        clean_filters["brand"] = {"$eq": raw_filters["brand"]}
+    if raw_filters.get("trap_type"):
+        clean_filters["trap_type"] = {"$eq": raw_filters["trap_type"]}
+    if raw_filters.get("mounting_type"):
+        clean_filters["mounting_type"] = {"$eq": raw_filters["mounting_type"]}
+    if raw_filters.get("price_max") or raw_filters.get("price_min"):
+        price_filter = {}
+        if raw_filters.get("price_min"): price_filter["$gte"] = raw_filters["price_min"]
+        if raw_filters.get("price_max"): price_filter["$lte"] = raw_filters["price_max"]
+        clean_filters["price"] = price_filter
+
+    # Basins use category_canonical, not mounting_type — that filter zeroes out results
+    if clean_filters.get("source_collection") == {"$eq": "basins"}:
+        clean_filters.pop("mounting_type", None)
+
+    _apply_finish_synonyms(query, conversation_history, result, clean_filters)
+
+    if catalog_browse:
+        clean_filters.pop("source_collection", None)
+        clean_filters.pop("category_canonical", None)
+        result["query_type"] = "product"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["catalog_browse"] = True
+        result["curated_bundle"] = False
+    else:
+        result["catalog_browse"] = False
+        if not curated_bundle:
+            result["curated_bundle"] = False
+
+    from rag.guardrails import is_interior_design_query, is_design_follow_up
+
+    if is_interior_design_query(query) or is_design_follow_up(query, conversation_history):
+        clean_filters.clear()
+        if not curated_bundle:
+            result["query_type"] = "knowledge"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        rq = result.get("rewritten_query") or query
+        if "bathroom" not in rq.lower() and is_design_follow_up(query, conversation_history):
+            result["rewritten_query"] = (
+                f"{rq} bathroom interior design warm white lighting minimal sleek coordination"
+            )
+
+    if curated_bundle:
+        clean_filters.clear()
+        result["query_type"] = "both"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["curated_bundle"] = True
+        result["catalog_browse"] = False
+        rq = result.get("rewritten_query") or query
+        if _mentions_compact_space(query, conversation_history):
+            if "compact" not in rq.lower():
+                result["rewritten_query"] = (
+                    f"{rq} compact small bathroom space-saving coordinated matching finish "
+                    "wall hung basin faucet shower WC toilet illusion of bigger space"
+                )
+        elif "coordinat" not in rq.lower():
+            result["rewritten_query"] = (
+                f"{rq} coordinated matching bathroom suite basin faucet shower WC toilet"
+            )
+
+    from rag.guardrails import is_broad_style_query
+
+    if not curated_bundle and (
+        result.get("multi_category") or is_broad_style_query(query)
+    ):
+        clean_filters.clear()
+        result["multi_category"] = True
+        result["catalog_browse"] = False
+        if result.get("query_type") not in ("product", "both"):
+            result["query_type"] = "both"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        rq = result.get("rewritten_query") or query
+        if not re.search(r"\b(basin|faucet|shower|wc|toilet)\b", rq, re.I):
+            result["rewritten_query"] = (
+                f"{rq} modern contemporary basin faucet shower WC toilet sanitaryware "
+                "new age technology smart innovative"
+            )
+
+    result["filters"]           = clean_filters
+    result["include_concealed"] = result.get("include_concealed", False)
+    sc = result.get("space_constraint")
+    if sc != "compact" and _mentions_compact_space(query, conversation_history):
+        sc = "compact"
+    result["space_constraint"] = sc if sc == "compact" else None
+
+    if result.get("query_type") == "out_of_scope":
+        result["needs_clarification"] = True
+        from rag.guardrails import SCOPE_REDIRECT
+        result["clarification_question"] = SCOPE_REDIRECT
+
+    if is_finish_follow_up(query, conversation_history):
+        clean_filters.clear()
+        _apply_finish_synonyms(query, conversation_history, result, clean_filters)
+        combined = _combined_user_text(query, conversation_history)
+        _infer_filters_from_history(combined, clean_filters)
+        result["filters"] = clean_filters
+        result["query_type"] = "product"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["catalog_browse"] = False
+        result["curated_bundle"] = False
+        result["multi_category"] = False
+        result["finish_follow_up"] = True
+        rq = result.get("rewritten_query") or query
+        if "basin mixer" not in rq.lower() and "basin mixer" in combined.lower():
+            result["rewritten_query"] = f"single lever basin mixer {rq} Parryware"
+    elif is_product_context_follow_up(query, conversation_history):
+        from rag.guardrails import _KNOWLEDGE_FOLLOW_UP_RE, is_ordinal_follow_up
+        clean_filters.clear()
+        result["filters"] = clean_filters
+        result["query_type"] = "knowledge"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["catalog_browse"] = False
+        result["curated_bundle"] = False
+        result["multi_category"] = False
+        result["finish_follow_up"] = False
+        rq = result.get("rewritten_query") or query
+        if is_ordinal_follow_up(query):
+            result["rewritten_query"] = (
+                f"{rq} product details from prior numbered list in conversation"
+            )
+        elif not _KNOWLEDGE_FOLLOW_UP_RE.search(rq):
+            result["rewritten_query"] = (
+                f"{rq} plumbing product comparison buying guidance mounting trap finish"
+            )
+
+    # Concealed parts can be catalogued under a different source_collection than
+    # the query implies (diverter bodies live under "faucets" even when the
+    # customer says "for shower") — drop collection/category filters so vector
+    # search can find them by meaning instead of being blocked by them.
+    if result.get("include_concealed"):
+        clean_filters.pop("source_collection", None)
+        clean_filters.pop("category_canonical", None)
+        result["filters"] = clean_filters
+
+    # Final safety net — a fully generic query must not bypass clarification,
+    # no matter what the LLM or multi-category heuristics decided on their own.
+    if (
+        not curated_bundle
+        and not catalog_browse
+        and not result.get("finish_follow_up")
+        and not conversation_history
+        and result.get("query_type") != "knowledge"
+        and not is_product_context_follow_up(query, conversation_history)
+        and not is_design_follow_up(query, conversation_history)
+        and not _has_specific_signal(query)
+    ):
+        result["needs_clarification"]    = True
+        result["clarification_question"] = (
+            "What specific type of bathroom product are you looking for — "
+            "a basin, faucet, toilet, or shower?"
+        )
+        result["multi_category"] = False
+        result["catalog_browse"] = False
+        clean_filters.clear()
+        result["filters"] = clean_filters
+
+    return result
+
+
+if __name__ == "__main__":
+    test_queries = [
+        "white basin for small bathroom",
+        "S-230 floor mounted coupled closet S-trap",
+        "show me Agate Pro CP fittings",
+        "white stains appearing on my chrome tap",
+        "basin mixer under 5k matte black",
+        "something for bathroom",
+        "wall hung commode P-trap 180mm",
+        "concealed diverter body for shower",
+    ]
+
+    for q in test_queries:
+        print(f"\nQuery: '{q}'")
+        result = rewrite(q)
+        print(f"  type              : {result['query_type']}")
+        print(f"  rewritten         : {result['rewritten_query']}")
+        print(f"  filters           : {result['filters']}")
+        print(f"  include_concealed : {result['include_concealed']}")
+        print(f"  clarify?          : {result['needs_clarification']}")
+        if result['clarification_question']:
+            print(f"  question          : {result['clarification_question']}")

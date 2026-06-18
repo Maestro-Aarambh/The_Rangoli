@@ -1,0 +1,514 @@
+[
+  {
+    "sku": "T9652A1",
+    "name": "Ceiling Shower Zenith (400×250mm, 3-Flow)",
+    "category": "showers",
+    "collection": "Zenith",
+    "finish": "Chrome",
+    "price": 30050,
+    "tags": [
+      "shower",
+      "overhead",
+      "ceiling-shower",
+      "chrome",
+      "multi-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Ceiling Mounted"
+      },
+      {
+        "k": "size",
+        "v": "400×250mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      }
+    ]
+  },
+  {
+    "sku": "T9651A5",
+    "name": "LED Ceiling Rain Shower Horizon (700×380mm, 3-Flow)",
+    "category": "showers",
+    "collection": "Horizon",
+    "finish": "Shiny Black",
+    "price": 122000,
+    "tags": [
+      "shower",
+      "overhead",
+      "ceiling-shower",
+      "led-shower",
+      "shiny-black",
+      "black",
+      "rain-shower",
+      "multi-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Ceiling Mounted"
+      },
+      {
+        "k": "size",
+        "v": "700×380mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      },
+      {
+        "k": "features",
+        "v": "LED Illumination"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      }
+    ]
+  },
+  {
+    "sku": "T9651A4",
+    "name": "LED Ceiling Rain Shower Horizon (700×380mm, 3-Flow)",
+    "category": "showers",
+    "collection": "Horizon",
+    "finish": "Deep Rose Gold",
+    "price": 101500,
+    "tags": [
+      "shower",
+      "overhead",
+      "ceiling-shower",
+      "led-shower",
+      "deep-rose-gold",
+      "rose-gold",
+      "rain-shower",
+      "multi-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Ceiling Mounted"
+      },
+      {
+        "k": "size",
+        "v": "700×380mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      },
+      {
+        "k": "features",
+        "v": "LED Illumination"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      }
+    ]
+  },
+  {
+    "sku": "T96517C",
+    "name": "LED Ceiling Rain Shower Horizon (700×380mm, 3-Flow)",
+    "category": "showers",
+    "collection": "Horizon",
+    "finish": "Matte Black",
+    "price": 88000,
+    "tags": [
+      "shower",
+      "overhead",
+      "ceiling-shower",
+      "led-shower",
+      "matte-black",
+      "black",
+      "rain-shower",
+      "multi-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Ceiling Mounted"
+      },
+      {
+        "k": "size",
+        "v": "700×380mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      },
+      {
+        "k": "features",
+        "v": "LED Illumination"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      }
+    ]
+  },
+  {
+    "sku": "T9651A1",
+    "name": "LED Ceiling Rain Shower Horizon (700×380mm, 3-Flow)",
+    "category": "showers",
+    "collection": "Horizon",
+    "finish": "Chrome",
+    "price": 67600,
+    "tags": [
+      "shower",
+      "overhead",
+      "ceiling-shower",
+      "led-shower",
+      "chrome",
+      "rain-shower",
+      "multi-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Ceiling Mounted"
+      },
+      {
+        "k": "size",
+        "v": "700×380mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      },
+      {
+        "k": "features",
+        "v": "LED Illumination"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      }
+    ]
+  },
+  {
+    "sku": "T99067C",
+    "name": "Single Flow Square Shower 200mm + 450mm arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Matte Black",
+    "price": 11450,
+    "tags": [
+      "shower",
+      "overhead",
+      "matte-black",
+      "black",
+      "square",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "shape",
+        "v": "Square"
+      },
+      {
+        "k": "size",
+        "v": "200mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "450mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "Single Flow"
+      }
+    ]
+  },
+  {
+    "sku": "T99077C",
+    "name": "Single Flow Round Shower 200mm + 450mm arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Matte Black",
+    "price": 10400,
+    "tags": [
+      "shower",
+      "overhead",
+      "matte-black",
+      "black",
+      "round",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "shape",
+        "v": "Round"
+      },
+      {
+        "k": "size",
+        "v": "200mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "450mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "Single Flow"
+      }
+    ]
+  },
+  {
+    "sku": "T9906A4",
+    "name": "Single Flow Square Shower 200mm + 450mm arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 9550,
+    "tags": [
+      "shower",
+      "overhead",
+      "deep-rose-gold",
+      "rose-gold",
+      "square",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "shape",
+        "v": "Square"
+      },
+      {
+        "k": "size",
+        "v": "200mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "450mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "Single Flow"
+      }
+    ]
+  },
+  {
+    "sku": "T9907A4",
+    "name": "Single Flow Round Shower 200mm + 450mm arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 8750,
+    "tags": [
+      "shower",
+      "overhead",
+      "deep-rose-gold",
+      "rose-gold",
+      "round",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "shape",
+        "v": "Round"
+      },
+      {
+        "k": "size",
+        "v": "200mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "450mm"
+      },
+      {
+        "k": "flow_type",
+        "v": "Single Flow"
+      }
+    ]
+  },
+  {
+    "sku": "T9990A1",
+    "name": "SS Rain Square 400mm without arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 13550,
+    "tags": [
+      "shower",
+      "overhead",
+      "rain-shower",
+      "stainless-steel",
+      "square",
+      "without-arm"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "material",
+        "v": "Stainless Steel"
+      },
+      {
+        "k": "shape",
+        "v": "Square"
+      },
+      {
+        "k": "size",
+        "v": "400mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "Without Arm"
+      }
+    ]
+  },
+  {
+    "sku": "T9943A1",
+    "name": "SS Rain Square 300mm without arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 8800,
+    "tags": [
+      "shower",
+      "overhead",
+      "rain-shower",
+      "stainless-steel",
+      "square",
+      "without-arm"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "material",
+        "v": "Stainless Steel"
+      },
+      {
+        "k": "shape",
+        "v": "Square"
+      },
+      {
+        "k": "size",
+        "v": "300mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "Without Arm"
+      }
+    ]
+  },
+  {
+    "sku": "T9993A1",
+    "name": "SS Rain Round 300mm without arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 8500,
+    "tags": [
+      "shower",
+      "overhead",
+      "rain-shower",
+      "stainless-steel",
+      "round",
+      "without-arm"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "material",
+        "v": "Stainless Steel"
+      },
+      {
+        "k": "shape",
+        "v": "Round"
+      },
+      {
+        "k": "size",
+        "v": "300mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "Without Arm"
+      }
+    ]
+  },
+  {
+    "sku": "T9023A1",
+    "name": "SS Rain Round 300mm without arm",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 4800,
+    "tags": [
+      "shower",
+      "overhead",
+      "rain-shower",
+      "stainless-steel",
+      "round",
+      "without-arm"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Overhead Shower"
+      },
+      {
+        "k": "material",
+        "v": "Stainless Steel"
+      },
+      {
+        "k": "shape",
+        "v": "Round"
+      },
+      {
+        "k": "size",
+        "v": "300mm"
+      },
+      {
+        "k": "shower_arm",
+        "v": "Without Arm"
+      }
+    ]
+  }
+]

@@ -1,0 +1,119 @@
+import os
+import re
+import voyageai
+from pymongo import MongoClient
+from dotenv import load_dotenv
+
+load_dotenv()
+
+_vo  = voyageai.Client(api_key=os.environ["VOYAGE_API_KEY"])
+_col = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]["products"]
+
+INDEX_NAME = "products_vector_index"
+
+def _embed_query(text: str) -> list:
+    result = _vo.embed([text], model="voyage-4", input_type="query")
+    return result.embeddings[0]
+
+
+def retrieve(query, filters=None, top_k=5, candidates=50, include_concealed=False):
+    """
+    Run vector search against RangoliRAG.products.
+
+    include_concealed: if False (default), excludes internal mechanism parts
+                        (concealed diverter bodies, concealed mixer bodies etc.)
+                        Set True only when query explicitly asks for concealed parts.
+    """
+    vec = _embed_query(query)
+
+    combined_filters = dict(filters) if filters else {}
+
+    if not include_concealed:
+        combined_filters["is_concealed_part"] = {"$ne": True}
+
+    vector_search = {
+        "index":         INDEX_NAME,
+        "path":          "embedding",
+        "queryVector":   vec,
+        "numCandidates": candidates,
+        "limit":         top_k,
+    }
+    if combined_filters:
+        vector_search["filter"] = combined_filters
+
+    pipeline = [
+        {"$vectorSearch": vector_search},
+        {"$project": {
+            "_id":                1,
+            "sku":                1,
+            "name":               1,
+            "price":              1,
+            "images":             1,
+            "source_collection":  1,
+            "category_canonical": 1,
+            "finish_display":     1,
+            "brand":              1,
+            "advisor_context":    1,
+            "embedding_text":     1,
+            "score": {"$meta": "vectorSearchScore"},
+        }}
+    ]
+
+    return list(_col.aggregate(pipeline))
+
+
+def retrieve_for_reranking(query, filters=None, include_concealed=False):
+    return retrieve(
+        query,
+        filters=filters,
+        top_k=20,
+        candidates=200,
+        include_concealed=include_concealed,
+    )
+
+
+def fetch_product_by_sku(sku: str) -> dict | None:
+    """Load one product by SKU for ordinal follow-ups."""
+    if not sku:
+        return None
+    doc = _col.find_one(
+        {"sku": {"$regex": f"^{re.escape(sku)}$", "$options": "i"}},
+        {
+            "_id": 1,
+            "sku": 1,
+            "name": 1,
+            "price": 1,
+            "images": 1,
+            "source_collection": 1,
+            "category_canonical": 1,
+            "finish_display": 1,
+            "brand": 1,
+            "advisor_context": 1,
+        },
+    )
+    return doc
+
+
+if __name__ == "__main__":
+    print("Test 1 — open query:")
+    results = retrieve("white basin for small bathroom", top_k=5)
+    for r in results:
+        print(f"  [{r['source_collection']}] {r['name']} | {r['category_canonical']} | ₹{r.get('price','?')} | {r['score']:.4f}")
+
+    print("\nTest 2 — basin mixer matte black (should exclude concealed):")
+    results = retrieve(
+        "basin mixer matte black",
+        filters={"category_canonical": {"$eq": "Basin Mixer"}},
+        top_k=5
+    )
+    for r in results:
+        print(f"  [{r['source_collection']}] {r['name']} | {r['category_canonical']} | ₹{r.get('price','?')} | {r['score']:.4f}")
+
+    print("\nTest 3 — explicit concealed search:")
+    results = retrieve(
+        "concealed basin mixer body",
+        include_concealed=True,
+        top_k=5
+    )
+    for r in results:
+        print(f"  [{r['source_collection']}] {r['name']} | {r['category_canonical']} | ₹{r.get('price','?')} | {r['score']:.4f}")

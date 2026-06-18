@@ -1,0 +1,252 @@
+[
+  {
+    "sku": "C0293",
+    "name": "Niagara Floor Mounted Coupled Closet (S-230)",
+    "category": "sanitaryware",
+    "collection": "Niagara",
+    "finish": "White",
+    "price": 14900,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "floor-mounted",
+      "coupled-closet",
+      "niagara",
+      "set"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Floor Mounted Coupled Closet"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "S-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "S-230mm"
+      },
+      {
+        "k": "features",
+        "v": "Dual Flush Cistern"
+      },
+      {
+        "k": "closet_price",
+        "v": "6700"
+      },
+      {
+        "k": "cistern_price",
+        "v": "6700"
+      }
+    ]
+  },
+  {
+    "sku": "C022X",
+    "name": "Casa Floor Mounted Coupled Closet (S-110)",
+    "category": "sanitaryware",
+    "collection": "Casa",
+    "finish": "White",
+    "price": 10200,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "floor-mounted",
+      "coupled-closet",
+      "casa",
+      "set"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Floor Mounted Coupled Closet"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "S-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "S-110mm"
+      },
+      {
+        "k": "features",
+        "v": "Dual Flush Cistern"
+      },
+      {
+        "k": "closet_price",
+        "v": "6650"
+      },
+      {
+        "k": "cistern_price",
+        "v": "3550"
+      }
+    ]
+  },
+  {
+    "sku": "C0210",
+    "name": "Flair Floor Mounted Coupled Closet",
+    "category": "sanitaryware",
+    "collection": "Flair",
+    "finish": "White",
+    "price": 17250,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "floor-mounted",
+      "coupled-closet",
+      "flair",
+      "set"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Floor Mounted Coupled Closet"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "features",
+        "v": "Dual Flush Cistern"
+      },
+      {
+        "k": "closet_price",
+        "v": "8850"
+      },
+      {
+        "k": "cistern_price",
+        "v": "6800"
+      }
+    ]
+  },
+  {
+    "sku": "C0265",
+    "name": "Indus Floor Mounted Coupled Closet",
+    "category": "sanitaryware",
+    "collection": "Indus",
+    "finish": "White",
+    "price": 15000,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "floor-mounted",
+      "coupled-closet",
+      "indus",
+      "set"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Floor Mounted Coupled Closet"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "features",
+        "v": "Dual Flush Cistern"
+      },
+      {
+        "k": "closet_price",
+        "v": "7350"
+      },
+      {
+        "k": "cistern_price",
+        "v": "6350"
+      }
+    ]
+  },
+  {
+    "sku": "C022W",
+    "name": "Casa Floor Mounted Coupled Closet",
+    "category": "sanitaryware",
+    "collection": "Casa",
+    "finish": "White",
+    "price": 15000,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "floor-mounted",
+      "coupled-closet",
+      "casa",
+      "set"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Floor Mounted Coupled Closet"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "features",
+        "v": "Dual Flush Cistern"
+      },
+      {
+        "k": "closet_price",
+        "v": "9700"
+      },
+      {
+        "k": "cistern_price",
+        "v": "5300"
+      }
+    ]
+  },
+  {
+    "sku": "C022Y",
+    "name": "Casa Floor Mounted Coupled Closet",
+    "category": "sanitaryware",
+    "collection": "Casa",
+    "finish": "White",
+    "price": 15000,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "floor-mounted",
+      "coupled-closet",
+      "casa",
+      "set"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Floor Mounted Coupled Closet"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "features",
+        "v": "Dual Flush Cistern"
+      },
+      {
+        "k": "closet_price",
+        "v": "9700"
+      },
+      {
+        "k": "cistern_price",
+        "v": "5300"
+      }
+    ]
+  }
+]

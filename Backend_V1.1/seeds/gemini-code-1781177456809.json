@@ -1,0 +1,128 @@
+[
+  {
+    "sku": "T2365A5",
+    "name": "Single Lever Basin Mixer",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 10600,
+    "tags": ["faucet", "basin", "shiny-black", "black", "mixer", "single-lever"],
+    "attributes": [
+      { "k": "type", "v": "Basin Mixer" },
+      { "k": "handle_type", "v": "Single Lever" }
+    ]
+  },
+  {
+    "sku": "T2346A5",
+    "name": "Tall Body Basin Mixer",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 13950,
+    "tags": ["faucet", "basin", "shiny-black", "black", "mixer", "tall-body"],
+    "attributes": [
+      { "k": "type", "v": "Basin Mixer" },
+      { "k": "body_type", "v": "Tall Body" }
+    ]
+  },
+  {
+    "sku": "T2376A5",
+    "name": "Wall Mount Basin Mixer UT",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 8450,
+    "tags": ["faucet", "basin", "shiny-black", "black", "mixer", "wall-mount"],
+    "attributes": [
+      { "k": "type", "v": "Basin Mixer" },
+      { "k": "mounting_type", "v": "Wall Mount" }
+    ]
+  },
+  {
+    "sku": "T2301A5",
+    "name": "Pillar Cock",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 5400,
+    "tags": ["faucet", "basin", "shiny-black", "black", "pillar-cock"],
+    "attributes": [
+      { "k": "type", "v": "Pillar Cock" }
+    ]
+  },
+  {
+    "sku": "T2307A5",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 3350,
+    "tags": ["faucet", "basin", "shiny-black", "black", "angle-valve"],
+    "attributes": [
+      { "k": "type", "v": "Angle Valve" }
+    ]
+  },
+  {
+    "sku": "T2385A5",
+    "name": "Ultra High Flow Diverter UT",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 4300,
+    "tags": ["faucet", "bath", "shiny-black", "black", "diverter", "high-flow"],
+    "attributes": [
+      { "k": "type", "v": "Diverter" },
+      { "k": "flow_type", "v": "Ultra High Flow" }
+    ]
+  },
+  {
+    "sku": "T2327A5",
+    "name": "Wall Spout",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 3800,
+    "tags": ["faucet", "bath", "shiny-black", "black", "spout"],
+    "attributes": [
+      { "k": "type", "v": "Wall Spout" }
+    ]
+  },
+  {
+    "sku": "T2328A5",
+    "name": "Wall Spout with Diverter",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 4500,
+    "tags": ["faucet", "bath", "shiny-black", "black", "spout", "diverter"],
+    "attributes": [
+      { "k": "type", "v": "Wall Spout with Diverter" }
+    ]
+  },
+  {
+    "sku": "T2306A5",
+    "name": "Long Body Bib Cock",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 4500,
+    "tags": ["faucet", "utility", "shiny-black", "black", "bib-cock", "long-body"],
+    "attributes": [
+      { "k": "type", "v": "Bib Cock" },
+      { "k": "body_type", "v": "Long Body" }
+    ]
+  },
+  {
+    "sku": "T2311A5",
+    "name": "Concealed Stop Cock UT",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Shiny Black",
+    "price": 1900,
+    "tags": ["faucet", "utility", "shiny-black", "black", "stop-cock", "concealed"],
+    "attributes": [
+      { "k": "type", "v": "Stop Cock" },
+      { "k": "installation_type", "v": "Concealed" }
+    ]
+  }
+]
