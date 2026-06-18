@@ -35,6 +35,7 @@ const Faucets       = lazy(() => import("./pages/Faucets"));
 const Basins        = lazy(() => import("./pages/Basins"));
 const Showers       = lazy(() => import("./pages/Showers"));
 const Sanitaryware  = lazy(() => import("./pages/Sanitaryware"));
+const About         = lazy(() => import("./pages/About"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 
 function PageFallback() {
@@ -65,6 +66,7 @@ export default function App() {
         <Routes>
           {/* ── Home ──────────────────────────────────────────────────────── */}
           <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
 
           {/* ── Category listing pages ────────────────────────────────────── */}
           <Route path="/faucets" element={<Faucets />} />
