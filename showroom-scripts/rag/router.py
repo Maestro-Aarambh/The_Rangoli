@@ -11,7 +11,7 @@ from rag.guardrails import (
 
 from typing import Optional
 
-KNOWLEDGE_READY = False
+KNOWLEDGE_READY = True
 
 COMPACT_BASIN_PREFER = {"Wall Hung Basin", "Counter Top Basin", "Table-Top Basin"}
 COMPACT_BASIN_AVOID  = {"Pedestal Basin", "Half Pedestal Basin", "Free Standing Basin"}
@@ -209,7 +209,8 @@ def _fetch_curated_bundle(
 def _fetch_knowledge(rewritten_query: str) -> list[dict]:
     if not KNOWLEDGE_READY:
         return []
-    return []
+    from rag.knowledge_retriever import retrieve_knowledge
+    return retrieve_knowledge(rewritten_query, top_k=4)
 
 
 def route(

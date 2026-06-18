@@ -290,8 +290,8 @@ def build_context(product_results: list, knowledge_results: list) -> str:
     if knowledge_results:
         parts.append("\n=== KNOWLEDGE BASE ===")
         for k in knowledge_results:
-            parts.append(f"\n[Article: {k.get('title', 'Guide')}]")
-            parts.append(k.get("content", ""))
+            parts.append(f"\n[Article: {k.get('article_title', 'Guide')}]")
+            parts.append(k.get("text", ""))
 
     return "\n".join(parts)
 

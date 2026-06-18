@@ -47,6 +47,14 @@ INDIAN PLUMBING TERMS TO KNOW:
 - bib cock = wall-mounted tap, no mixer
 - sink = kitchen sink (sink mixer/cock = kitchen faucet)
 - basin = bathroom wash basin
+- concealed body / diverter body / stop cock body = the in-wall mechanism of a
+  tap or shower fitting, installed before tiling — NOT a complete visible tap.
+  Always in-scope plumbing terminology. A standalone question like "what is a
+  concealed body" or "what does concealed mean" is a legitimate knowledge
+  question about this exact concept — query_type = "knowledge", never
+  "out_of_scope".
+- UT / upper trim = the visible plate/handle that pairs with a concealed body
+  after the wall is finished
 """
 
 SYSTEM_PROMPT = f"""You are a query rewriter for a sanitaryware showroom RAG system.

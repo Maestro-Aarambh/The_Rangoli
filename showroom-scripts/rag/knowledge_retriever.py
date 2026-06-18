@@ -28,7 +28,10 @@ def _embed_query(text: str) -> list:
     return result.results[0].embeddings[0]
 
 
-def retrieve_knowledge(query: str, top_k: int = 3, candidates: int = 50) -> list[dict]:
+def retrieve_knowledge(query: str, top_k: int = 4, candidates: int = 15) -> list[dict]:
+    """Vector search the knowledge collection, then rerank for precision —
+    same Voyage rerank-2 step already used for products, since the failure
+    mode (right content found, wrong rank order) is identical here."""
     vec = _embed_query(query)
 
     pipeline = [
@@ -36,8 +39,8 @@ def retrieve_knowledge(query: str, top_k: int = 3, candidates: int = 50) -> list
             "index":         INDEX_NAME,
             "path":          "embedding",
             "queryVector":   vec,
-            "numCandidates": candidates,
-            "limit":         top_k,
+            "numCandidates": candidates * 10,
+            "limit":         candidates,
         }},
         {"$project": {
             "_id":            0,
@@ -50,7 +53,17 @@ def retrieve_knowledge(query: str, top_k: int = 3, candidates: int = 50) -> list
             "score": {"$meta": "vectorSearchScore"},
         }}
     ]
-    return list(_col.aggregate(pipeline))
+    raw_candidates = list(_col.aggregate(pipeline))
+    if not raw_candidates:
+        return []
+
+    # rag.reranker.rerank() reads "embedding_text" — map our "text" field
+    # into that key so we can reuse it without touching the shared module.
+    for c in raw_candidates:
+        c["embedding_text"] = c["text"]
+
+    from rag.reranker import rerank
+    return rerank(query, raw_candidates, top_k=top_k)
 
 
 if __name__ == "__main__":
