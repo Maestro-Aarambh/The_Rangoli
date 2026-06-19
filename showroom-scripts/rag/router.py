@@ -220,6 +220,34 @@ def route(
     catalog_browse: bool = False,
     curated_bundle: bool = False,
 ) -> dict:
+    import re as _re
+
+    # SKU fast-path — detect bare product codes BEFORE calling the rewriter.
+    # A query like "price of G58277C" has no product noun the rewriter
+    # recognises, so it would be classified as out_of_scope and return a
+    # redirect before the SKU lookup could ever run. Intercepting here means
+    # SKU queries are always handled, regardless of surrounding phrasing.
+    _sku_match = _re.search(r'\b([A-Z][A-Z0-9]{3,12})\b', query)
+    if _sku_match:
+        from rag.retriever import fetch_product_by_sku
+        _doc = fetch_product_by_sku(_sku_match.group(1).upper())
+        if _doc:
+            return {
+                "original_query":         query,
+                "needs_clarification":    False,
+                "clarification_question": None,
+                "query_type":             "product",
+                "rewritten_query":        query,
+                "space_constraint":       None,
+                "catalog_browse":         False,
+                "curated_bundle":         False,
+                "multi_category":         False,
+                "ordinal_follow_up":      False,
+                "product_results":        [_doc],
+                "knowledge_results":      [],
+                "detected_preferences":   {},
+            }
+
     rewriter_output = rewrite(
         query,
         conversation_history=conversation_history,
