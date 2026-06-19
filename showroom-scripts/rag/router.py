@@ -284,8 +284,39 @@ def route(
     q_type   = rewriter_output["query_type"]
     rq       = rewriter_output["rewritten_query"]
     filters  = rewriter_output["filters"]
-    include_concealed = rewriter_output.get("include_concealed", False)
-    space_constraint  = rewriter_output.get("space_constraint")
+    include_concealed  = rewriter_output.get("include_concealed", False)
+    space_constraint   = rewriter_output.get("space_constraint")
+    excluded_categories = rewriter_output.get("excluded_categories") or []
+
+    # Enforce finish preference from session profile in retrieval filters —
+    # if the customer stated matte black earlier, don't surface chrome products.
+    # Only apply if the rewriter didn't already set a finish filter.
+    if (
+        conversation_history
+        and not filters.get("finish_canonical")
+    ):
+        # Look for finish in the last few assistant turns' rewriter outputs
+        # via the session profile passed through the conversation context.
+        # This is a lightweight signal — we only apply it if very clear.
+        for msg in reversed(conversation_history or []):
+            if msg.get("role") == "user":
+                import re as _re2
+                _f = _re2.search(
+                    r'\b(matte.?black|chrome|shiny.?black|rose.?gold|gun.?metal|white)\b',
+                    msg.get("content", ""), _re2.I
+                )
+                if _f:
+                    _finish_map = {
+                        "matte black": "matte_black", "matteblack": "matte_black",
+                        "chrome": "chrome", "shiny black": "shiny_black",
+                        "shinyblack": "shiny_black", "rose gold": "deep_rose_gold",
+                        "gun metal": "gun_metal", "white": "white",
+                    }
+                    _key = _re2.sub(r'\s+', ' ', _f.group(0).lower().strip())
+                    _canonical = _finish_map.get(_key)
+                    if _canonical:
+                        filters["finish_canonical"] = {"$eq": _canonical}
+                    break
 
     product_results   = []
     knowledge_results  = []
