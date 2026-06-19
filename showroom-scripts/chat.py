@@ -6,8 +6,17 @@ from rag.router import route
 from rag.advisor import advise
 from rag.guardrails import check_input, trim_history
 
+def _merge_prefs(profile: dict, new_prefs: dict) -> dict:
+    """Accumulate preferences — never overwrite with null, allow explicit updates."""
+    merged = dict(profile)
+    for key, val in new_prefs.items():
+        if val and str(val).lower() not in ("null", "none", ""):
+            merged[key] = val
+    return merged
+
 def chat():
-    history = []
+    history        = []
+    session_profile = {}
 
     print("=" * 60)
     print("  Aqua — The Rangoli Bathroom Advisor")
@@ -31,7 +40,8 @@ def chat():
             break
 
         if user_input.lower() == "clear":
-            history = []
+            history         = []
+            session_profile = {}
             print("--- Conversation cleared ---\n")
             continue
 
@@ -50,27 +60,32 @@ def chat():
             history = trim_history(history)
             continue
 
-        # Get response
         print("Aqua: thinking...", end="\r")
         advise_history = [] if guard["standalone"] else history
+
         route_output = route(
             user_input,
             conversation_history=advise_history,
             catalog_browse=guard["catalog_browse"],
             curated_bundle=guard.get("curated_bundle", False),
         )
+
+        # Accumulate any preferences the rewriter detected this turn
+        new_prefs = route_output.get("detected_preferences", {})
+        if new_prefs:
+            session_profile = _merge_prefs(session_profile, new_prefs)
+
         response = advise(
             route_output,
             conversation_history=advise_history,
             standalone=guard["standalone"],
+            session_profile=session_profile if session_profile else None,
         )
 
-        # Clear the "thinking..." line
         print(" " * 30, end="\r")
         print(f"Aqua: {response}")
         print()
 
-        # Update memory
         history.append({"role": "user",      "content": user_input})
         history.append({"role": "assistant",  "content": response})
         history = trim_history(history)

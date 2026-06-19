@@ -44,11 +44,10 @@ def retrieve(query, filters=None, top_k=5, candidates=50, include_concealed=Fals
     pipeline = [
         {"$vectorSearch": vector_search},
         {"$project": {
-            "_id":                1,
+            "_id":                0,
             "sku":                1,
             "name":               1,
             "price":              1,
-            "images":             1,
             "source_collection":  1,
             "category_canonical": 1,
             "finish_display":     1,
@@ -79,11 +78,10 @@ def fetch_product_by_sku(sku: str) -> dict | None:
     doc = _col.find_one(
         {"sku": {"$regex": f"^{re.escape(sku)}$", "$options": "i"}},
         {
-            "_id": 1,
+            "_id": 0,
             "sku": 1,
             "name": 1,
             "price": 1,
-            "images": 1,
             "source_collection": 1,
             "category_canonical": 1,
             "finish_display": 1,

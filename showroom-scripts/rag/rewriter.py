@@ -102,7 +102,16 @@ OUTPUT FORMAT — respond with ONLY valid JSON, no extra text:
   "space_constraint": "compact" | null,
   "multi_category": true | false,
   "needs_clarification": true | false,
-  "clarification_question": "single question to ask customer if query is too vague, else null"
+  "clarification_question": "single question to ask customer if query is too vague, else null",
+  "detected_preferences": {{
+    "basin_type": "pedestal|half_pedestal|wall_hung|counter_top|free_standing|null",
+    "finish": "matte_black|chrome|white|shiny_black|rose_gold|gun_metal|null",
+    "budget_max": number_in_INR_or_null,
+    "mounting": "wall|deck|floor|null",
+    "style": "modern|traditional|minimalist|luxury|null",
+    "trap_type": "S-Trap|P-Trap|null",
+    "space": "small|large|null"
+  }}
 }}
 
 RULES:
@@ -513,6 +522,14 @@ def rewrite(
 
     result["filters"]           = clean_filters
     result["include_concealed"] = result.get("include_concealed", False)
+
+    # Extract preferences the customer revealed — passed to chat.py for
+    # accumulation into the session profile across turns.
+    raw_prefs = result.get("detected_preferences") or {}
+    result["detected_preferences"] = {
+        k: v for k, v in raw_prefs.items()
+        if v and str(v).lower() not in ("null", "none", "")
+    }
     sc = result.get("space_constraint")
     if sc != "compact" and _mentions_compact_space(query, conversation_history):
         sc = "compact"

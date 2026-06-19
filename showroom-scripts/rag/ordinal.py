@@ -58,7 +58,35 @@ def parse_ordinal_indices(query: str) -> list[int]:
     return sorted(indices)
 
 
-def _last_assistant_message(history: list | None) -> str:
+_SKU_MENTION_RE = re.compile(r"sku\*{0,2}:?\s*\*{0,2}\s*([A-Z][A-Z0-9]{3,12})", re.I)
+
+
+def find_last_mentioned_sku(history: list | None) -> Optional[str]:
+    """Scan backward through assistant turns for the most recently stated
+    SKU — used for pronoun follow-ups ('what was its price') where there's
+    no numbered list to resolve against, just a single product already
+    discussed in detail a few turns back."""
+    if not history:
+        return None
+    for msg in reversed(history):
+        if msg.get("role") != "assistant":
+            continue
+        m = _SKU_MENTION_RE.search(msg.get("content", ""))
+        if m:
+            return m.group(1).upper()
+    return None
+
+
+def resolve_referenced_product(history: list | None) -> Optional[dict]:
+    """Re-fetch the actual product card for whatever SKU was last mentioned
+    in conversation, so a pronoun follow-up ('its price', 'how to maintain
+    it') has grounded data instead of relying on the LLM to recall a number
+    from raw chat text."""
+    sku = find_last_mentioned_sku(history)
+    if not sku:
+        return None
+    from rag.retriever import fetch_product_by_sku
+    return fetch_product_by_sku(sku)
     if not history:
         return ""
     for msg in reversed(history):

@@ -6,6 +6,7 @@ from rag.guardrails import (
     bundle_categories_mentioned,
     should_diversify_products,
     is_ordinal_follow_up,
+    is_product_context_follow_up,
     _ALL_BUNDLE_COLLECTIONS,
 )
 
@@ -262,6 +263,7 @@ def route(
     knowledge_results  = []
     diversify = False
     ordinal_follow_up = False
+    reference_follow_up = False
 
     if is_ordinal_follow_up(query) and conversation_history:
         from rag.ordinal import resolve_ordinal_products
@@ -271,7 +273,30 @@ def route(
             q_type = "product"
             ordinal_follow_up = True
 
-    if not ordinal_follow_up and q_type in ("product", "both"):
+    import re as _re
+    _sku_match = _re.search(r'\b([A-Z][A-Z0-9]{3,12})\b', query)
+    if not ordinal_follow_up and _sku_match:
+        from rag.retriever import fetch_product_by_sku
+        _doc = fetch_product_by_sku(_sku_match.group(1).upper())
+        if _doc:
+            product_results     = [_doc]
+            q_type              = "product"
+            reference_follow_up = True
+
+    if (
+        not ordinal_follow_up
+        and not reference_follow_up
+        and is_product_context_follow_up(query, conversation_history)
+        and conversation_history
+    ):
+        from rag.ordinal import resolve_referenced_product
+        referenced = resolve_referenced_product(conversation_history)
+        if referenced:
+            product_results = [referenced]
+            q_type = "product"
+            reference_follow_up = True
+
+    if not ordinal_follow_up and not reference_follow_up and q_type in ("product", "both"):
         diversify = should_diversify_products(
             query, conversation_history, filters, rewriter_output,
         )

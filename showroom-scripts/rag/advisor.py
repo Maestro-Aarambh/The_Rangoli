@@ -271,11 +271,27 @@ def _mentions_unknown_product(text: str, product_results: list) -> bool:
 def _call_llm(messages: list) -> str:
     response = _client.chat.completions.create(
         model="gpt-4o-mini",
-        temperature=0,
-        max_tokens=600,
+        temperature=0.3,
+        max_tokens=900,
         messages=messages,
     )
     return response.choices[0].message.content
+
+
+def _dedup_response(text: str) -> str:
+    """Remove any paragraph or bullet block that appears more than once.
+    Guards against the retry-loop duplication where the model repeats the
+    same product block when it sees a partial prior response in context."""
+    seen = set()
+    lines = text.split("\n")
+    out = []
+    for line in lines:
+        key = line.strip()
+        if key and key in seen:
+            continue
+        seen.add(key)
+        out.append(line)
+    return "\n".join(out)
 
 def build_context(product_results: list, knowledge_results: list) -> str:
     """Format retrieved results into context for the LLM."""
@@ -300,6 +316,7 @@ def advise(
     route_output: dict,
     conversation_history: list = None,
     standalone: bool = False,
+    session_profile: dict = None,
 ) -> str:
     if route_output["needs_clarification"] and not conversation_history:
         return route_output["clarification_question"]
@@ -312,6 +329,36 @@ def advise(
     allowlist = build_allowlist(product_results)
     allowed_brands = _allowed_brands(product_results)
 
+    # Session profile — what we've learned about this customer across turns
+    profile_note = ""
+    if session_profile:
+        profile_lines = []
+        label_map = {
+            "basin_type":  "Basin type",
+            "finish":      "Finish preference",
+            "budget_max":  "Budget (max)",
+            "mounting":    "Mounting preference",
+            "style":       "Style preference",
+            "trap_type":   "Trap type",
+            "space":       "Bathroom size",
+        }
+        for key, label in label_map.items():
+            val = session_profile.get(key)
+            if val:
+                if key == "budget_max":
+                    profile_lines.append(f"{label}: ₹{val:,}")
+                else:
+                    profile_lines.append(f"{label}: {val}")
+        if profile_lines:
+            profile_note = (
+                "\n=== WHAT WE KNOW ABOUT THIS CUSTOMER ===\n"
+                + "\n".join(profile_lines)
+                + "\nUse this to filter or prioritise your answer — "
+                "a customer who said 'matte black' earlier shouldn't see chrome "
+                "options unless they now ask for chrome. A small bathroom customer "
+                "shouldn't see full-pedestal basins unless they now ask for one."
+                + "\n=== END CUSTOMER PROFILE ===\n"
+            )
     follow_up_note = ""
     if conversation_history and route_output["needs_clarification"]:
         follow_up_note = (
@@ -366,9 +413,16 @@ def advise(
     knowledge_note = ""
     if route_output.get("query_type") in ("knowledge", "both") and not product_results:
         knowledge_note = (
-            "\nKnowledge/design turn: give plumbing or bathroom interior advice in plain "
-            "language. Do NOT name any product, SKU, brand, or price unless on the "
-            "allowlist.\n"
+            "\nKnowledge/design turn: explain this like an experienced person at the "
+            "counter would, not a textbook or wiki entry. Specifically avoid:\n"
+            "  - Definitional openers ('X refers to...', 'X is a type of...')\n"
+            "  - Stiff connective phrases ('It's important to note that', 'This setup "
+            "allows for', 'is crucial', 'in order to', 'additionally')\n"
+            "  - Restating the whole retrieved article — pick the 2-3 things that "
+            "actually answer what they asked and say those plainly, in your own words.\n"
+            "Use contractions (it's, you'll, that's, don't). Short sentences are fine — "
+            "you don't need to build up to the point, just say it.\n"
+            "Do NOT name any product, SKU, brand, or price unless on the allowlist.\n"
         )
 
     ordinal_note = ""
@@ -461,7 +515,7 @@ def advise(
     user_message = f"""Customer's exact message: "{route_output['original_query']}"
 
 (Search interpretation used for retrieval: {route_output['rewritten_query']})
-{follow_up_note}{space_note}{browse_note}{bundle_note}{multi_note}{finish_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
+{profile_note}{follow_up_note}{space_note}{browse_note}{bundle_note}{multi_note}{finish_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
 === ALLOWLIST — you may ONLY recommend these products ===
 {allowlist}
 === END ALLOWLIST ===
@@ -480,15 +534,17 @@ Query type: {route_output['query_type']}
 
     messages.append({"role": "user", "content": user_message})
 
-    reply = _call_llm(messages)
+    reply = _dedup_response(_call_llm(messages))
 
     if product_results and (
         _mentions_forbidden_brand(reply, allowed_brands)
         or _mentions_unknown_product(reply, product_results)
     ):
+        # Retry with a minimal correction note — NOT the full user_message again,
+        # which caused duplication by putting the full product context in twice.
         messages.append({"role": "assistant", "content": reply})
-        messages.append({"role": "user", "content": STRICT_RETRY_NOTE + user_message})
-        reply = _call_llm(messages)
+        messages.append({"role": "user", "content": STRICT_RETRY_NOTE})
+        reply = _dedup_response(_call_llm(messages))
 
     return reply
 
