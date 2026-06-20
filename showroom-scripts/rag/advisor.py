@@ -422,6 +422,16 @@ def advise(
             "actually answer what they asked and say those plainly, in your own words.\n"
             "Use contractions (it's, you'll, that's, don't). Short sentences are fine — "
             "you don't need to build up to the point, just say it.\n"
+            "When answering buying guidance for a customer who hasn't used technical terms, "
+            "assume they are non-technical. For every plumbing concept mentioned:\n"
+            "  - Say what it is in one plain sentence first, THEN give the technical name in brackets\n"
+            "  - Give a 'look for this at home' instruction where possible — something they can "
+            "actually check without calling a plumber\n"
+            "  - Example of WRONG: 'Check the trap type — S-trap or P-trap depends on your plumbing'\n"
+            "  - Example of RIGHT: 'Look at the floor directly behind where your toilet sits. "
+            "If there's a pipe opening in the floor, that's an S-trap setup. If the floor is "
+            "clear and the pipe comes out of the wall instead, that's P-trap. You need to match "
+            "your new toilet to whichever your bathroom already has — they're not interchangeable.'\n"
             "Do NOT name any product, SKU, brand, or price unless on the allowlist.\n"
         )
 
@@ -437,6 +447,22 @@ def advise(
             "If the prior list was only chrome/rose gold and allowlist has no black "
             "match, say honestly what finishes were shown and offer matte black "
             "options from the allowlist if any. Stay positive; no unprompted downsides.\n"
+        )
+
+    mismatch_note = ""
+    if route_output.get("sku_mismatches"):
+        lines = [
+            f"  - They mentioned {m['attribute']} \"{m['requested']}\", but this exact "
+            f"SKU's actual {m['attribute']} is \"{m['actual']}\"."
+            for m in route_output["sku_mismatches"]
+        ]
+        mismatch_note = (
+            "\nSKU + mismatched detail: the customer named a specific SKU AND another "
+            "detail that doesn't match this exact product. Say plainly what this SKU "
+            "actually is on that point, then offer to find a matching alternative if "
+            "they want one. Do NOT silently present this SKU as if it matched what "
+            "they asked for, and do NOT invent an alternative SKU not on the allowlist.\n"
+            + "\n".join(lines) + "\n"
         )
 
     if (
@@ -499,7 +525,19 @@ def advise(
             "unless they mention them now.\n"
         )
 
-    if route_output.get("ordinal_follow_up"):
+    sku_lookup_note = ""
+    if route_output.get("single_product_lookup"):
+        sku_lookup_note = (
+            "\nDirect SKU/price lookup: customer named one specific SKU, nothing "
+            "more. Answer in 1–2 short sentences — name it, give the price, and "
+            "the finish/SKU if relevant. No fixed opener template, no bullet list, "
+            "no bold header, no marketing language ('great choice', 'modern touch', "
+            "'good option if you're looking for...'). No closing 'let me know if "
+            "you need anything else' line. If a mismatch is flagged above, lead "
+            "with that instead of the price.\n"
+        )
+
+    if route_output.get("ordinal_follow_up") or route_output.get("single_product_lookup"):
         product_intro = (
             "Single-product detail turn: describe this one item clearly using the "
             "product card. Start with name, type/category, finish, price, and SKU."
@@ -515,7 +553,7 @@ def advise(
     user_message = f"""Customer's exact message: "{route_output['original_query']}"
 
 (Search interpretation used for retrieval: {route_output['rewritten_query']})
-{profile_note}{follow_up_note}{space_note}{browse_note}{bundle_note}{multi_note}{finish_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
+{profile_note}{follow_up_note}{space_note}{browse_note}{bundle_note}{multi_note}{finish_note}{mismatch_note}{sku_lookup_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
 === ALLOWLIST — you may ONLY recommend these products ===
 {allowlist}
 === END ALLOWLIST ===

@@ -65,6 +65,11 @@ and shop owners. Handle all three registers accurately.
 
 SCOPE — you handle:
 - Bathroom plumbing and sanitaryware products (basins, faucets, toilets, showers)
+- A specific product/SKU code the customer names directly (e.g. "G58277C", "price of
+  C86747C", "do you have XJ4410") — this is ALWAYS in-scope, even with no other
+  recognisable product noun. Set query_type = "product", never "out_of_scope", for
+  these — a bare alphanumeric code next to a word like "price", "cost", "have", or
+  "available" is a SKU lookup, not an unrecognised/off-topic query.
 - Bathroom interior design guidance: colour coordination, what tile colours go with
   a chrome/matte black/rose gold faucet, wall colours, lighting with finishes,
   small-bathroom layout tips, modern vs classic bathroom aesthetics
@@ -111,17 +116,31 @@ OUTPUT FORMAT — respond with ONLY valid JSON, no extra text:
     "style": "modern|traditional|minimalist|luxury|null",
     "trap_type": "S-Trap|P-Trap|null",
     "space": "small|large|null"
-  }}
+  }},
+  "excluded_categories": []
 }}
 
 RULES:
 1. rewritten_query must be a rich descriptive string — include product type, material,
    finish, use case, and any synonyms. Minimum 10 words.
 2. query_type = "out_of_scope" for anything outside bathroom plumbing and interiors
-   (see SCOPE above). query_type = "knowledge" when the query is about maintenance, troubleshooting,
-   buying guidance, or how-to (no specific product requested).
+   (see SCOPE above). query_type = "knowledge" when the query is about maintenance,
+   troubleshooting, buying guidance, or how-to (no specific product requested).
+   Buying guidance triggers include: "what to check", "what are the requisites",
+   "what should I look for", "how to choose", "what factors", "what to consider",
+   "difference between", "which is better", "what does X mean", "explain X" — all
+   of these are knowledge queries even if a product category is mentioned.
    query_type = "product" when a specific product is wanted.
-   query_type = "both" when advice is needed to choose a product.
+   query_type = "both" when:
+   - advice is needed to choose a product, OR
+   - the query mentions hard water, limescale, stains, easy to clean, low maintenance,
+     won't show marks, fingerprints, tarnish — AND the customer also wants a product.
+   Examples that MUST be "both": "faucet that won't show stains", "hard water area
+   which finish", "matte black but worried about cleaning", "tap easy to clean".
+2a. When the customer says "I already have X" or "I have X" referring to a product
+    they own, output that product's source_collection in excluded_categories so the
+    advisor doesn't recommend it again. Example: "I already have a matte black basin"
+    → excluded_categories: ["basins"]
 3. Only set category_canonical or mounting_type filters when the customer names a
    specific product type (e.g. "wall hung basin", "pedestal basin"). Do NOT set
    category_canonical from vague adjectives alone ("small", "nice", "good").
@@ -530,6 +549,10 @@ def rewrite(
         k: v for k, v in raw_prefs.items()
         if v and str(v).lower() not in ("null", "none", "")
     }
+    result["excluded_categories"] = [
+        c for c in (result.get("excluded_categories") or [])
+        if c in ("basins", "faucets", "sanitarywares", "showers")
+    ]
     sc = result.get("space_constraint")
     if sc != "compact" and _mentions_compact_space(query, conversation_history):
         sc = "compact"

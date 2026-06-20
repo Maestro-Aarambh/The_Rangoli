@@ -1,3 +1,4 @@
+import re
 from rag.rewriter import rewrite
 from rag.retriever import retrieve_for_reranking
 from rag.reranker import rerank
@@ -13,6 +14,120 @@ from rag.guardrails import (
 from typing import Optional
 
 KNOWLEDGE_READY = True
+
+# ── Deterministic SKU detection (Spec 1: SKU dead-end fix) ────────────────────
+# Token must contain at least one digit — that's what distinguishes a SKU like
+# "G58277C" from an ordinary word like "price". Case-insensitive so a customer
+# typing "g58277c" still resolves (fetch_product_by_sku()'s DB lookup was
+# already case-insensitive; matching that here was its own small bug riding
+# along with the bigger ordering one).
+_SKU_TOKEN_RE = re.compile(r'\b[A-Za-z][A-Za-z0-9]{3,12}\b')
+
+
+def _find_sku_token(query: str) -> Optional[str]:
+    for m in _SKU_TOKEN_RE.finditer(query):
+        token = m.group(0)
+        if any(c.isdigit() for c in token):
+            return token
+    return None
+
+
+_MOUNTING_REQUEST_MAP = [
+    (re.compile(r"\bfloor[\s-]?mount(?:ed)?\b", re.I), "Floor Mounted"),
+    (re.compile(r"\bwall[\s-]?hung\b", re.I), "Wall Hung"),
+    (re.compile(r"\bwall[\s-]?mount(?:ed)?\b", re.I), "Wall Mounted"),
+    (re.compile(r"\bcounter[\s-]?top\b", re.I), "Counter Top"),
+]
+
+_PRICE_CEILING_RE = re.compile(
+    r"\b(?:under|below|less\s+than|up\s+to|max(?:imum)?)\s*(?:₹|rs\.?|inr)?\s*"
+    r"(\d+(?:,\d+)?)\s*(k|thousand|lakh)?\b", re.I,
+)
+
+
+def _extract_price_ceiling(query: str) -> Optional[int]:
+    """Best-effort: 'under 20k' / 'below ₹15,000' / 'up to 2 lakh' -> integer INR."""
+    m = _PRICE_CEILING_RE.search(query)
+    if not m:
+        return None
+    num = float(m.group(1).replace(",", ""))
+    unit = (m.group(2) or "").lower()
+    if unit in ("k", "thousand"):
+        num *= 1_000
+    elif unit == "lakh":
+        num *= 100_000
+    return int(num)
+
+
+def _infer_requested_mounting(query: str) -> Optional[str]:
+    for pattern, canonical in _MOUNTING_REQUEST_MAP:
+        if pattern.search(query):
+            return canonical
+    return None
+
+
+def _detect_sku_mismatches(query: str, doc: dict) -> list[dict]:
+    """
+    Customer named a SKU AND another detail (finish/category/mounting/price) in
+    the same message. A SKU uniquely identifies one exact product, so that other
+    detail is either confirmed or contradicted by the record — never just ignored.
+    Returns a list of {"attribute", "requested", "actual"} dicts; empty if no
+    extra detail was mentioned, or everything mentioned matches.
+
+    Deliberately narrow and heuristic (regex-based, no LLM call) so a SKU lookup
+    stays fast and deterministic. False negatives (a mismatch we don't catch) are
+    an acceptable cost here; the bar is "better than silently ignoring it", not
+    exhaustive parsing.
+    """
+    from rag.guardrails import _FINISH_WORDS_RE, _MOUNTING_TERMS_RE
+    from rag.rewriter import _canonical_finish
+
+    mismatches = []
+
+    # Finish
+    finish_match = _FINISH_WORDS_RE.search(query)
+    if finish_match:
+        requested = _canonical_finish(finish_match.group(0))
+        actual = doc.get("finish_canonical")
+        if requested and actual and requested != actual:
+            mismatches.append({
+                "attribute": "finish",
+                "requested": finish_match.group(0),
+                "actual":    doc.get("finish_display") or actual,
+            })
+
+    # Category / product family (basin vs faucet vs shower vs WC)
+    categories = bundle_categories_mentioned(query)
+    actual_collection = doc.get("source_collection")
+    if categories and actual_collection and actual_collection not in categories:
+        mismatches.append({
+            "attribute": "category",
+            "requested": categories[0],
+            "actual":    actual_collection,
+        })
+
+    # Mounting type
+    if _MOUNTING_TERMS_RE.search(query):
+        requested_mount = _infer_requested_mounting(query)
+        actual_mount = doc.get("mounting_type")
+        if requested_mount and actual_mount and requested_mount != actual_mount:
+            mismatches.append({
+                "attribute": "mounting",
+                "requested": requested_mount,
+                "actual":    actual_mount,
+            })
+
+    # Price ceiling named by the customer
+    price_max = _extract_price_ceiling(query)
+    actual_price = doc.get("price")
+    if price_max and actual_price and actual_price > price_max:
+        mismatches.append({
+            "attribute": "price",
+            "requested": f"under ₹{price_max:,}",
+            "actual":    f"₹{int(actual_price):,}",
+        })
+
+    return mismatches
 
 COMPACT_BASIN_PREFER = {"Wall Hung Basin", "Counter Top Basin", "Table-Top Basin"}
 COMPACT_BASIN_AVOID  = {"Pedestal Basin", "Half Pedestal Basin", "Free Standing Basin"}
@@ -220,17 +335,19 @@ def route(
     catalog_browse: bool = False,
     curated_bundle: bool = False,
 ) -> dict:
-    import re as _re
-
-    # SKU fast-path — detect bare product codes BEFORE calling the rewriter.
-    # A query like "price of G58277C" has no product noun the rewriter
-    # recognises, so it would be classified as out_of_scope and return a
-    # redirect before the SKU lookup could ever run. Intercepting here means
-    # SKU queries are always handled, regardless of surrounding phrasing.
-    _sku_match = _re.search(r'\b([A-Z][A-Z0-9]{3,12})\b', query)
-    if _sku_match:
+    # ── SKU short-circuit (Spec 1) — runs BEFORE the rewriter LLM call ────────
+    # Previously this check ran after rewrite(), so a query like "price of
+    # G58277C" — no recognizable product noun, nothing in the rewriter's
+    # prompt telling it a SKU code is in-scope — got classified out_of_scope
+    # by the LLM and route() returned the generic redirect before this code
+    # ever ran. Resolving it deterministically up front means a bare SKU
+    # lookup never depends on the LLM's classification at all, and skips an
+    # API call in the common case.
+    _is_ordinal = bool(conversation_history) and is_ordinal_follow_up(query)
+    _sku_token = None if _is_ordinal else _find_sku_token(query)
+    if _sku_token:
         from rag.retriever import fetch_product_by_sku
-        _doc = fetch_product_by_sku(_sku_match.group(1).upper())
+        _doc = fetch_product_by_sku(_sku_token.upper())
         if _doc:
             return {
                 "original_query":         query,
@@ -243,10 +360,15 @@ def route(
                 "curated_bundle":         False,
                 "multi_category":         False,
                 "ordinal_follow_up":      False,
+                "single_product_lookup":  True,
+                "sku_mismatches":         _detect_sku_mismatches(query, _doc),
                 "product_results":        [_doc],
                 "knowledge_results":      [],
-                "detected_preferences":   {},
             }
+        # SKU-shaped token but not found in DB — falls through to the normal
+        # flow below. Today that means the rewriter decides what happens next
+        # (often still a generic redirect). A dedicated "SKU not found, here
+        # are the nearest options" reply is intentionally a separate spec.
 
     rewriter_output = rewrite(
         query,
@@ -284,39 +406,9 @@ def route(
     q_type   = rewriter_output["query_type"]
     rq       = rewriter_output["rewritten_query"]
     filters  = rewriter_output["filters"]
-    include_concealed  = rewriter_output.get("include_concealed", False)
-    space_constraint   = rewriter_output.get("space_constraint")
-    excluded_categories = rewriter_output.get("excluded_categories") or []
-
-    # Enforce finish preference from session profile in retrieval filters —
-    # if the customer stated matte black earlier, don't surface chrome products.
-    # Only apply if the rewriter didn't already set a finish filter.
-    if (
-        conversation_history
-        and not filters.get("finish_canonical")
-    ):
-        # Look for finish in the last few assistant turns' rewriter outputs
-        # via the session profile passed through the conversation context.
-        # This is a lightweight signal — we only apply it if very clear.
-        for msg in reversed(conversation_history or []):
-            if msg.get("role") == "user":
-                import re as _re2
-                _f = _re2.search(
-                    r'\b(matte.?black|chrome|shiny.?black|rose.?gold|gun.?metal|white)\b',
-                    msg.get("content", ""), _re2.I
-                )
-                if _f:
-                    _finish_map = {
-                        "matte black": "matte_black", "matteblack": "matte_black",
-                        "chrome": "chrome", "shiny black": "shiny_black",
-                        "shinyblack": "shiny_black", "rose gold": "deep_rose_gold",
-                        "gun metal": "gun_metal", "white": "white",
-                    }
-                    _key = _re2.sub(r'\s+', ' ', _f.group(0).lower().strip())
-                    _canonical = _finish_map.get(_key)
-                    if _canonical:
-                        filters["finish_canonical"] = {"$eq": _canonical}
-                    break
+    include_concealed = rewriter_output.get("include_concealed", False)
+    space_constraint  = rewriter_output.get("space_constraint")
+    excluded_collections = set(rewriter_output.get("excluded_categories") or [])
 
     product_results   = []
     knowledge_results  = []
@@ -331,16 +423,6 @@ def route(
             product_results = resolved
             q_type = "product"
             ordinal_follow_up = True
-
-    import re as _re
-    _sku_match = _re.search(r'\b([A-Z][A-Z0-9]{3,12})\b', query)
-    if not ordinal_follow_up and _sku_match:
-        from rag.retriever import fetch_product_by_sku
-        _doc = fetch_product_by_sku(_sku_match.group(1).upper())
-        if _doc:
-            product_results     = [_doc]
-            q_type              = "product"
-            reference_follow_up = True
 
     if (
         not ordinal_follow_up
@@ -366,6 +448,11 @@ def route(
                 include_concealed=include_concealed,
                 space_constraint=space_constraint,
             )
+            if excluded_collections:
+                product_results = [
+                    r for r in product_results
+                    if r.get("source_collection") not in excluded_collections
+                ]
             curated_bundle = True
         elif diversify:
             product_results = _fetch_multi_category(
@@ -374,8 +461,18 @@ def route(
                 space_constraint=space_constraint,
                 style_mode=True,
             )
+            if excluded_collections:
+                product_results = [
+                    r for r in product_results
+                    if r.get("source_collection") not in excluded_collections
+                ]
         elif catalog_browse or rewriter_output.get("catalog_browse"):
             product_results = _fetch_showcase(include_concealed=include_concealed)
+            if excluded_collections:
+                product_results = [
+                    r for r in product_results
+                    if r.get("source_collection") not in excluded_collections
+                ]
             catalog_browse = True
         else:
             product_results = _fetch_products(
@@ -383,6 +480,11 @@ def route(
                 include_concealed=include_concealed,
                 space_constraint=space_constraint,
             )
+            if excluded_collections:
+                product_results = [
+                    r for r in product_results
+                    if r.get("source_collection") not in excluded_collections
+                ]
 
     if q_type in ("knowledge", "both"):
         knowledge_results = _fetch_knowledge(rq)
@@ -400,6 +502,7 @@ def route(
         "ordinal_follow_up":      ordinal_follow_up,
         "product_results":        product_results,
         "knowledge_results":      knowledge_results,
+        "detected_preferences":   rewriter_output.get("detected_preferences", {}),
     }
 
 
