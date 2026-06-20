@@ -1,0 +1,555 @@
+[
+  {
+    "sku": "G3165A1",
+    "name": "Single Lever Basin Mixer",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 5300,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      }
+    ]
+  },
+  {
+    "sku": "G3163A1",
+    "name": "Tall Body Basin Mixer",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 8100,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "G3176A1",
+    "name": "Wall Mount Basin Mixer UT",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 4750,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "wall-mount"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G3102A1",
+    "name": "Pillar Cock",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 2500,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      }
+    ]
+  },
+  {
+    "sku": "G3164A1",
+    "name": "Tall Body Pillar Cock",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 4400,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "G3103A1",
+    "name": "Swan Neck Pillar Cock",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 2500,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "swan-neck"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "neck_type",
+        "v": "Swan Neck"
+      }
+    ]
+  },
+  {
+    "sku": "G3153A1",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "angle-valve"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      }
+    ]
+  },
+  {
+    "sku": "G3150A1",
+    "name": "Concealed Diverter UT",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 1850,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  },
+  {
+    "sku": "G3186A1",
+    "name": "Ultra High Flow Diverter UT",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 1600,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "high-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "flow_type",
+        "v": "Ultra High Flow"
+      }
+    ]
+  },
+  {
+    "sku": "G3184A1",
+    "name": "3-Inlet Diverter UT",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 2100,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "3-inlet"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "inlet_type",
+        "v": "3-Inlet"
+      }
+    ]
+  },
+  {
+    "sku": "G311AA1",
+    "name": "Deusch Mixer UT",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 1600,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "mixer"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Deusch Mixer"
+      }
+    ]
+  },
+  {
+    "sku": "G3118A1",
+    "name": "Single Lever Wall Mixer",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 7400,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      }
+    ]
+  },
+  {
+    "sku": "G3154A1",
+    "name": "Single Lever Wall Mixer 2-in-1",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 9000,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "2-in-1"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      },
+      {
+        "k": "configuration",
+        "v": "2-in-1"
+      }
+    ]
+  },
+  {
+    "sku": "G3127A1",
+    "name": "Wall Spout",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 1900,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout"
+      }
+    ]
+  },
+  {
+    "sku": "G3128A1",
+    "name": "Wall Spout with Diverter",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 2300,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout",
+      "diverter"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout with Diverter"
+      }
+    ]
+  },
+  {
+    "sku": "G3121A1",
+    "name": "Sink Cock WM",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 3750,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-cock",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Cock"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G3145A1",
+    "name": "Single Lever Sink Mixer Deck",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 5900,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-mixer",
+      "deck-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Deck Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G3120A1",
+    "name": "Sink Cock Deck",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 2750,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-cock",
+      "deck-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Cock"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Deck Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G3104A1",
+    "name": "Bib Cock",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 2300,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      }
+    ]
+  },
+  {
+    "sku": "G3167A1",
+    "name": "Two Way Bib Cock",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 3800,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "G3181A1",
+    "name": "Two Way Bib Cock with Two Knobs",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 3800,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      },
+      {
+        "k": "handle_count",
+        "v": "Two Knobs"
+      }
+    ]
+  },
+  {
+    "sku": "G3179A1",
+    "name": "Bib Cock with Nozzle",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 2350,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "nozzle"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "feature",
+        "v": "Nozzle"
+      }
+    ]
+  },
+  {
+    "sku": "G3151A1",
+    "name": "Concealed Stop Cock UT",
+    "category": "faucets",
+    "collection": "Crust",
+    "finish": "Chrome",
+    "price": 1000,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  }
+]

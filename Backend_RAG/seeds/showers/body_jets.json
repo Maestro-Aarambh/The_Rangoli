@@ -1,0 +1,121 @@
+[
+  {
+    "sku": "T9799A5",
+    "name": "Body Jet Fusion Brass",
+    "category": "showers",
+    "collection": "Fusion",
+    "finish": "Shiny Black",
+    "price": 9400,
+    "tags": [
+      "shower",
+      "body-jet",
+      "brass",
+      "fusion",
+      "shiny-black",
+      "black"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Body Jet"
+      },
+      {
+        "k": "material",
+        "v": "Brass"
+      },
+      {
+        "k": "dimensions",
+        "v": "130×120×70mm"
+      }
+    ]
+  },
+  {
+    "sku": "T9799A4",
+    "name": "Body Jet Fusion Brass",
+    "category": "showers",
+    "collection": "Fusion",
+    "finish": "Deep Rose Gold",
+    "price": 7750,
+    "tags": [
+      "shower",
+      "body-jet",
+      "brass",
+      "fusion",
+      "deep-rose-gold",
+      "rose-gold"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Body Jet"
+      },
+      {
+        "k": "material",
+        "v": "Brass"
+      },
+      {
+        "k": "dimensions",
+        "v": "130×120×70mm"
+      }
+    ]
+  },
+  {
+    "sku": "T97997C",
+    "name": "Body Jet Fusion Brass",
+    "category": "showers",
+    "collection": "Fusion",
+    "finish": "Matte Black",
+    "price": 6750,
+    "tags": [
+      "shower",
+      "body-jet",
+      "brass",
+      "fusion",
+      "matte-black",
+      "black"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Body Jet"
+      },
+      {
+        "k": "material",
+        "v": "Brass"
+      },
+      {
+        "k": "dimensions",
+        "v": "130×120×70mm"
+      }
+    ]
+  },
+  {
+    "sku": "T9799A1",
+    "name": "Body Jet Fusion Brass",
+    "category": "showers",
+    "collection": "Fusion",
+    "finish": "Chrome",
+    "price": 5200,
+    "tags": [
+      "shower",
+      "body-jet",
+      "brass",
+      "fusion",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Body Jet"
+      },
+      {
+        "k": "material",
+        "v": "Brass"
+      },
+      {
+        "k": "dimensions",
+        "v": "130×120×70mm"
+      }
+    ]
+  }
+]

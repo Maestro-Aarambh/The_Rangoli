@@ -1,0 +1,432 @@
+[
+  {
+    "sku": "C8934",
+    "name": "Grand Hi-Jet Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Grand",
+    "finish": "White",
+    "price": 20990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "grand-hi-jet"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "510×350×360mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C894B",
+    "name": "Rombi Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Rombi",
+    "finish": "White",
+    "price": 16490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "rombi"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "525×370×335mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8895",
+    "name": "Helix Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Helix",
+    "finish": "White",
+    "price": 15990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "helix"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "490×325×350mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C890U",
+    "name": "Confident Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Confident",
+    "finish": "White",
+    "price": 15990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "confident"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "490×370×340mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C890V",
+    "name": "Blaze Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Blaze",
+    "finish": "White",
+    "price": 15490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "blaze"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "570×390×355mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C022U",
+    "name": "Luco Wall Hung WC (UF Seat)",
+    "category": "sanitaryware",
+    "collection": "Luco",
+    "finish": "White",
+    "price": 14490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "luco",
+      "uf-seat"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "seat_cover",
+        "v": "UF Seat"
+      },
+      {
+        "k": "dimensions",
+        "v": "525×355×360mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C023U",
+    "name": "Luco Wall Hung WC (PP Seat)",
+    "category": "sanitaryware",
+    "collection": "Luco",
+    "finish": "White",
+    "price": 12990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "luco",
+      "pp-seat"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "seat_cover",
+        "v": "PP Seat"
+      },
+      {
+        "k": "dimensions",
+        "v": "525×355×360mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C022G",
+    "name": "Verve AM Rimless Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Verve",
+    "finish": "White",
+    "price": 14990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "rimless",
+      "verve-am"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "rim_type",
+        "v": "Rimless"
+      },
+      {
+        "k": "dimensions",
+        "v": "560×360×350mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-260mm"
+      },
+      {
+        "k": "model",
+        "v": "Verve AM"
+      }
+    ]
+  },
+  {
+    "sku": "C86747C",
+    "name": "Quattro Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Quattro",
+    "finish": "Matte Black / Aztec Black",
+    "price": 23900,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "quattro",
+      "matte-black",
+      "aztec-black",
+      "black"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "490×340×365mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C86767C",
+    "name": "Sigma Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Sigma",
+    "finish": "Matte Black / Aztec Black",
+    "price": 23900,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "sigma",
+      "matte-black",
+      "aztec-black",
+      "black"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "515×355×365mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C022U7C",
+    "name": "Luco Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Luco",
+    "finish": "Matte Black",
+    "price": 18700,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "luco",
+      "matte-black",
+      "black"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "dimensions",
+        "v": "525×355×360mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-180mm"
+      }
+    ]
+  },
+  {
+    "sku": "C032U7C",
+    "name": "Cardiff Rimless Wall Hung WC",
+    "category": "sanitaryware",
+    "collection": "Cardiff",
+    "finish": "Matte Black",
+    "price": 14350,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "wall-hung",
+      "rimless",
+      "cardiff",
+      "matte-black",
+      "black"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Hung WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Hung"
+      },
+      {
+        "k": "rim_type",
+        "v": "Rimless"
+      },
+      {
+        "k": "dimensions",
+        "v": "520×350×375mm"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "RBD-230mm"
+      }
+    ]
+  }
+]

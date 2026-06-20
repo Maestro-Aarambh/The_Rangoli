@@ -38,19 +38,20 @@ export default function ChatProductCards({ products }) {
       {products.map((p) => {
         const href = categoryPath(p.category, p.id);
         const img = p.image || p.images?.[0] || FALLBACK_IMG;
+        const price = formatPrice(p.price);
 
         const card = (
-          <div className="flex gap-2 border border-line bg-canvas p-2 hover:border-brand/40 transition-colors">
-            <div className="w-14 h-14 shrink-0 bg-gray-50 border border-line/60 overflow-hidden">
+          <div className="flex gap-2 border border-line bg-canvas p-2 hover:border-brand/40 transition-colors elevation-card">
+            <div className="w-14 h-14 shrink-0 bg-surface border border-line/60 overflow-hidden">
               <ProductThumb src={img} alt={p.name} />
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-ink leading-snug line-clamp-2">{p.name}</p>
+            <div className="min-w-0 flex-1 flex flex-col justify-center">
+              {price && (
+                <p className="text-price text-sm leading-none mb-1">{price}</p>
+              )}
+              <p className="text-[11px] text-ink leading-snug line-clamp-2">{p.name}</p>
               {p.sku && (
                 <p className="text-[10px] text-muted-light mt-0.5">SKU {p.sku}</p>
-              )}
-              {formatPrice(p.price) && (
-                <p className="text-xs text-brand mt-1">{formatPrice(p.price)}</p>
               )}
             </div>
           </div>
@@ -58,7 +59,7 @@ export default function ChatProductCards({ products }) {
 
         if (href) {
           return (
-            <Link key={`${p.sku || p.id}-${p.name}`} to={href} className="block">
+            <Link key={`${p.sku || p.id}-${p.name}`} to={href} className="block focus-ring">
               {card}
             </Link>
           );

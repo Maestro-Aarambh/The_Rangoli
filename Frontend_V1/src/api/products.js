@@ -94,10 +94,26 @@ export function prefetchProduct(category, id) {
  * q: search query string
  * limit: max preview results (default 5)
  */
-export async function searchProducts(q, limit = 12, page = 1) {
-  if (!q || !q.trim()) return { data: [], total: 0 };
+export async function searchProducts(q, limit = 12, page = 1, { signal } = {}) {
+  if (!q || !q.trim()) return { data: [], total: 0, breakdown: [] };
+
   const url = `${BASE}/search?q=${encodeURIComponent(q.trim())}&limit=${limit}&page=${page}`;
-  return fetchJson(url, { ttl: CACHE_TTL.search });
+
+  if (signal?.aborted) {
+    throw new DOMException("The operation was aborted.", "AbortError");
+  }
+
+  if (!signal) {
+    const cached = getCached(url);
+    if (cached) return cached;
+  }
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`Request failed: ${res.status} ${url}`);
+
+  const json = await res.json();
+  if (!signal) setCached(url, json, CACHE_TTL.search);
+  return json;
 }
 
 // Get dynamic filter options for a category

@@ -11,15 +11,11 @@ import { useNavigate } from "react-router-dom";
 import { Search, X, Loader2 } from "lucide-react";
 import { searchProducts } from "@/api/products";
 import ResponsiveImage from "./ResponsiveImage";
+import { suggestSearchAlternatives } from "@/lib/searchSuggestions";
+import useDebouncedValue from "@/hooks/useDebouncedValue";
 
-function useDebounce(value, delay = 300) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return debounced;
-}
+const SEARCH_DEBOUNCE_MS = 400;
+const SEARCH_MIN_LEN = 2;
 
 const PAGE_SIZE = 12;
 
@@ -70,7 +66,7 @@ function SearchBar({ onClose }) {
   const scrollRef     = useRef(null);
   const [dropdownPos, setDropdownPos] = useState(null);
   const navigate      = useNavigate();
-  const debouncedQ    = useDebounce(query, 300);
+  const debouncedQ = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
 
   const updateDropdownPos = useCallback(() => {
     if (!containerRef.current) return;
@@ -103,29 +99,39 @@ function SearchBar({ onClose }) {
     return () => document.removeEventListener("mousedown", handler);
   }, [onClose]);
 
-  // Reset and fetch page 1 on new query
+  // Reset and fetch page 1 on new query (debounced)
   useEffect(() => {
-    if (!debouncedQ.trim()) {
-      setResults([]); setTotal(0); setBreakdown([]); setPage(1);
+    const trimmed = debouncedQ.trim();
+
+    if (!trimmed || trimmed.length < SEARCH_MIN_LEN) {
+      setResults([]);
+      setTotal(0);
+      setBreakdown([]);
+      setPage(1);
+      setLoading(false);
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
     setPage(1);
 
-    searchProducts(debouncedQ, PAGE_SIZE, 1)
+    searchProducts(trimmed, PAGE_SIZE, 1, { signal: controller.signal })
       .then((res) => {
-        if (cancelled) return;
-        setResults(res.data      || []);
-        setTotal(res.total       || 0);
+        setResults(res.data || []);
+        setTotal(res.total || 0);
         setBreakdown(res.breakdown || []);
       })
-      .catch(() => { if (!cancelled) setError("Something went wrong."); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setError("Something went wrong.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, [debouncedQ]);
 
   // Load more when user scrolls to bottom
@@ -248,9 +254,32 @@ function SearchBar({ onClose }) {
             )}
 
             {!error && !loading && results.length === 0 && (
-              <p className="text-[11px] text-gray-400 p-2 uppercase tracking-[0.15em]">
-                No results for "{query}"
-              </p>
+              <div className="p-4 text-center">
+                <p className="text-caption text-muted mb-2">No results for</p>
+                <p className="text-sm font-semibold text-ink mb-3">&ldquo;{query}&rdquo;</p>
+                <ul className="list-none p-0 m-0 mb-4 space-y-1">
+                  {suggestSearchAlternatives(query).map((s) => (
+                    <li key={s.label + (s.to || s.query)}>
+                      {s.to ? (
+                        <a href={s.to} className="text-xs text-brand" onClick={(e) => { e.preventDefault(); onClose(); navigate(s.to); }}>
+                          {s.label}
+                        </a>
+                      ) : (
+                        <button type="button" className="text-xs text-brand bg-transparent border-0" onClick={() => setQuery(s.query)}>
+                          {s.label}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="text-[10px] uppercase tracking-[0.15em] text-muted hover:text-ink"
+                >
+                  Clear search
+                </button>
+              </div>
             )}
 
             {results.length > 0 && (

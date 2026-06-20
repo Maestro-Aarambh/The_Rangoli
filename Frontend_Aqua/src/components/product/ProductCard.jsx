@@ -1,9 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import ResponsiveImage from "../ResponsiveImage";
 import { prefetchProduct } from "@/api/products";
 
@@ -33,14 +31,16 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="group cursor-pointer flex flex-col"
+      className="group cursor-pointer flex flex-col focus-within:outline-none"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === "Enter") handleClick(); }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={() => setHovered(false)}
       onTouchStart={() => prefetchProduct(apiCategory, _id)}
       onClick={handleClick}
     >
       {/* Image — shorter on mobile (2-col grid), square on desktop */}
-      <div className="relative overflow-hidden bg-gray-50 aspect-[4/5] sm:aspect-[5/6] lg:aspect-square border border-line/60">
+      <div className="relative overflow-hidden bg-surface aspect-[4/5] sm:aspect-[5/6] lg:aspect-square border border-line/60 elevation-card group-focus-within:ring-2 group-focus-within:ring-brand/35 transition-shadow duration-200">
         <ResponsiveImage
           src={imgSrc}
           alt={name}
@@ -58,21 +58,13 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
           </Badge>
         )}
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={(e) => e.stopPropagation()}
-          className="hidden lg:flex absolute top-2 right-2 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 hover:bg-white transition-opacity duration-200 p-0"
-        >
-          <Heart className="w-3 h-3 text-muted" />
-        </Button>
-
         <motion.button
           initial={{ y: "100%" }}
           animate={{ y: hovered ? "0%" : "100%" }}
           transition={{ duration: 0.22, ease: "easeOut" }}
           disabled
-          className="hidden lg:block absolute bottom-0 left-0 right-0 bg-white text-muted text-[9px] uppercase tracking-[0.25em] py-2.5 cursor-not-allowed"
+          title="Add to cart — coming soon"
+          className="hidden lg:block absolute bottom-0 left-0 right-0 bg-white text-inactive text-caption py-2.5 cursor-not-allowed"
         >
           Coming Soon
         </motion.button>
@@ -80,11 +72,11 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
         <div className="hidden lg:block absolute bottom-0 left-0 right-0 px-3 pb-9 pt-4 pointer-events-none">
           <div className="flex items-end justify-between gap-2">
             <h3
-              className="font-display text-[15px] font-normal text-white leading-tight line-clamp-2 max-w-[70%]"
+              className="font-display text-[13px] font-normal text-white/95 leading-tight line-clamp-2 max-w-[68%]"
             >
               {name}
             </h3>
-            <span className="text-[12px] text-white/90 font-normal shrink-0 mb-0.5">
+            <span className="text-[13px] font-semibold text-white shrink-0 mb-0.5 drop-shadow-sm">
               {priceLabel}
             </span>
           </div>
@@ -92,21 +84,17 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
       </div>
 
       {/* Mobile / tablet — compact text under image (no overlay) */}
-      <div className="pt-1.5 pb-1 lg:hidden min-w-0">
-        <h3
-          className="font-display text-[11px] sm:text-[12px] font-normal text-ink leading-snug line-clamp-2"
-        >
+      <div className="pt-2 pb-1 lg:hidden min-w-0">
+        {priceLabel && (
+          <p className="text-price text-base leading-none mb-1">{priceLabel}</p>
+        )}
+        <h3 className="font-display mobile-body-sm font-normal text-ink leading-snug line-clamp-2">
           {name}
         </h3>
-        <div className="flex items-baseline justify-between gap-1 mt-0.5">
-          <p className="text-[9px] uppercase tracking-[0.12em] text-brand truncate min-w-0 flex-1">
-            {brand}
-            {subtitle ? ` · ${subtitle}` : ""}
-          </p>
-          <span className="text-[10px] sm:text-[11px] text-neutral-800 shrink-0 font-medium">
-            {priceLabel}
-          </span>
-        </div>
+        <p className="text-caption text-brand truncate mt-1 normal-case tracking-[0.1em]">
+          {brand}
+          {subtitle ? ` · ${subtitle}` : ""}
+        </p>
       </div>
 
       {/* Desktop — brand line below card */}

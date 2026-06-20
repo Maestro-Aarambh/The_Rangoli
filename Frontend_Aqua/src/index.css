@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./styles/ux.css";
+@import "./styles/mobile.css";
 
 @theme {
   --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -14,6 +16,9 @@
   --color-canvas: #ffffff;
   --color-line: #e5e0d8;
   --color-line-dark: #d4cec4;
+  --color-success: var(--theme-success);
+  --color-error: var(--theme-error);
+  --color-warning: var(--theme-warning);
 }
 
 html {

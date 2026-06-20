@@ -13,6 +13,7 @@ import { motion }                  from "framer-motion";
 import { getProductById } from "../api/products";
 import Footer                      from "../sections/Footer";
 import { ChevronLeft }             from "lucide-react";
+import MobileBottomSheet from "../components/mobile/MobileBottomSheet";
 
 import { Button }         from "@/components/ui/button";
 import { Badge }          from "@/components/ui/badge";
@@ -28,6 +29,7 @@ export default function ProductDetail({ category }) {
   const [product,     setProduct]     = useState(null);
   const [loading,     setLoading]     = useState(true);
   const [activeImage, setActiveImage] = useState(0);
+  const [specsOpen,   setSpecsOpen]   = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -114,7 +116,7 @@ export default function ProductDetail({ category }) {
   const productType  = attrsMap["type"];
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface mobile-page-shell lg:pb-0">
 
       {/* ── Breadcrumb ──────────────────────────────────────────────────── */}
       <div className="pt-20 sm:pt-24 pb-0 px-4 sm:px-6 lg:px-12 flex flex-wrap items-center gap-1">
@@ -161,16 +163,16 @@ export default function ProductDetail({ category }) {
 
             {/* Thumbnails */}
             {images.length > 1 && (
-              <div className="flex gap-2 flex-wrap">
+              <div className="mobile-scroll-x lg:flex lg:flex-wrap lg:gap-2 lg:overflow-visible">
                 {images.map((img, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveImage(i)}
                     className={[
-                      "w-16 h-16 border-2 overflow-hidden transition bg-gray-50 flex items-center justify-center",
+                      "w-16 h-16 border-2 overflow-hidden transition bg-surface flex items-center justify-center shrink-0",
                       activeImage === i
                         ? "border-ink"
-                        : "border-gray-200 opacity-60 hover:opacity-100",
+                        : "border-line opacity-60 hover:opacity-100",
                     ].join(" ")}
                   >
                     <ResponsiveImage
@@ -197,41 +199,35 @@ export default function ProductDetail({ category }) {
               <div className="flex-1 min-w-0">
                 {/* Collection label */}
                 {product.collection && (
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-brand mb-2">
+                  <p className="text-caption text-brand mb-2">
                     {product.collection}
                   </p>
                 )}
 
-                {/* Product name */}
+                <p className="text-price-lg mb-3">
+                  ₹{product.price?.toLocaleString("en-IN")}
+                </p>
+
                 <h1
-                  className="font-display text-2xl sm:text-3xl lg:text-[42px] font-normal text-ink leading-tight mb-1"
+                  className="font-display text-xl sm:text-2xl lg:text-[28px] font-normal text-ink leading-tight mb-1"
                 >
                   {product.name}
                 </h1>
 
-                {/* Brand */}
                 {product.brand && (
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">
+                  <p className="text-caption text-muted mb-1 normal-case tracking-[0.14em]">
                     {product.brand}
                   </p>
                 )}
 
-                {/* SKU / Product Code */}
                 <div className="flex items-center gap-3 mb-5">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-muted">
+                  <span className="text-caption text-muted">
                     Product Code
                   </span>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-muted font-medium">
+                  <span className="text-caption text-muted font-medium normal-case tracking-[0.14em]">
                     {product.sku}
                   </span>
                 </div>
-
-                <div className={`${rule} mb-5`} aria-hidden="true" />
-
-                {/* Price */}
-                <p className="text-2xl sm:text-[32px] font-light text-ink mb-5 tracking-tight">
-                  ₹{product.price?.toLocaleString("en-IN")}
-                </p>
 
                 <div className={`${rule} mb-5`} aria-hidden="true" />
 
@@ -266,10 +262,21 @@ export default function ProductDetail({ category }) {
                 {/* Add to Cart */}
                 <Button
                   disabled
-                  className="w-full bg-ink text-white text-[11px] uppercase tracking-[0.28em] py-4 h-auto rounded-none hover:bg-ink/90 disabled:bg-gray-200 disabled:text-muted disabled:cursor-not-allowed mb-5"
+                  className="w-full bg-ink text-white text-caption py-4 h-auto rounded-none hover:bg-ink/90 disabled:bg-line disabled:text-muted disabled:cursor-not-allowed mb-3 touch-target"
                 >
                   Add to Cart — Coming Soon
                 </Button>
+
+                {allFeatures.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setSpecsOpen(true)}
+                    className="w-full lg:hidden rounded-none border-line mobile-body-sm mb-5 touch-target"
+                  >
+                    View specifications ({allFeatures.length})
+                  </Button>
+                )}
 
                 {/* Meta strip: warranty / weight / stock */}
                 {(product.warranty_years > 0 || product.weight_kg > 0 || product.stock !== undefined) && (
@@ -293,7 +300,7 @@ export default function ProductDetail({ category }) {
                       {product.stock !== undefined && (
                         <div>
                           <p className="text-[9px] uppercase tracking-[0.22em] text-brand mb-1">Availability</p>
-                          <p className={`text-[12px] ${product.stock > 0 ? "text-green-600" : "text-red-400"}`}>
+                          <p className={`text-[12px] ${product.stock > 0 ? "text-success" : "text-error"}`}>
                             {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
                           </p>
                         </div>
@@ -305,7 +312,7 @@ export default function ProductDetail({ category }) {
 
               {/* Product features — beside title/price on desktop */}
               {allFeatures.length > 0 && (
-                <div className="w-full lg:w-[min(100%,300px)] lg:shrink-0 lg:border-l-2 lg:border-ink lg:pl-8 xl:pl-10 mt-8 lg:mt-2 pt-8 lg:pt-0 border-t-2 lg:border-t-0 border-ink">
+                <div className="mobile-detail-specs-inline w-full lg:w-[min(100%,300px)] lg:shrink-0 lg:border-l-2 lg:border-ink lg:pl-8 xl:pl-10 mt-8 lg:mt-2 pt-8 lg:pt-0 border-t-2 lg:border-t-0 border-ink">
                   <h2
                     className="font-display text-lg sm:text-xl font-normal text-ink mb-4"
                   >
@@ -351,6 +358,28 @@ export default function ProductDetail({ category }) {
       </div>
 
       <Footer withTopRule />
+
+      <MobileBottomSheet
+        open={specsOpen}
+        onClose={() => setSpecsOpen(false)}
+        title="Specifications"
+        ariaLabel="Product specifications"
+      >
+        <div className="mobile-stack">
+          {allFeatures.map((row, i) => (
+            <div key={i} className="py-3 border-b border-line mobile-group">
+              <p className="text-caption text-muted mb-1">{row.label}</p>
+              <p className="mobile-body text-ink">{row.value}</p>
+            </div>
+          ))}
+          {product.box_contents && (
+            <div className="pt-2 mobile-group">
+              <p className="text-caption text-brand mb-2">In the box</p>
+              <p className="mobile-body-sm text-muted leading-relaxed">{product.box_contents}</p>
+            </div>
+          )}
+        </div>
+      </MobileBottomSheet>
     </div>
   );
 }

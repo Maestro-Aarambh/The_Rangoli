@@ -1,28 +1,18 @@
-import { useState } from "react";
 import { MessageSquare } from "lucide-react";
-import ChatPanel from "./ChatPanel";
+import { useMobileShell } from "@/context/MobileShellContext";
 
+/** Desktop-only floating chat trigger — mobile uses bottom nav "Aqua". */
 function ChatBubble() {
-  const [open, setOpen] = useState(false);
+  const { openChat } = useMobileShell();
 
   return (
-    <>
-      <ChatPanel open={open} onClose={() => setOpen(false)} />
-
-      <button
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Close chat" : "Open Aqua chat"}
-        aria-expanded={open}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 sm:w-12 sm:h-12 rounded-none bg-ink text-white shadow-lg hover:bg-gray-800 transition flex items-center justify-center"
-      >
-        <MessageSquare className="w-5 h-5" strokeWidth={1.8} />
-
-        <span
-          aria-hidden="true"
-          className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand"
-        />
-      </button>
-    </>
+    <button
+      onClick={openChat}
+      aria-label="Open Aqua chat"
+      className="mobile-chat-fab fixed bottom-6 right-6 z-40 w-12 h-12 bg-ink text-white elevation-card hover:bg-ink/90 transition flex items-center justify-center ui-press focus-ring touch-target"
+    >
+      <MessageSquare className="w-5 h-5" strokeWidth={1.8} />
+    </button>
   );
 }
 

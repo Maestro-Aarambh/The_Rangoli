@@ -24,7 +24,8 @@ import SidebarFilters         from "./SidebarFilters";
 import ProductCard            from "./ProductCard";
 import ProductCardSkeleton    from "./ProductCardSkeleton";
 import Pagination             from "./Pagination";
-import MobileDrawer           from "../MobileDrawer";
+import MobileBottomSheet from "../mobile/MobileBottomSheet";
+import EmptyListingState from "../mobile/EmptyListingState";
 import { getFilters } from "@/api/products";
 import { preloadResponsiveImages } from "@/lib/imageSrcset";
 import {
@@ -200,7 +201,7 @@ function ProductGrid({
   );
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface mobile-page-shell lg:pb-0">
       <section className="pt-20 sm:pt-24 pb-6 sm:pb-8 lg:pb-10 px-3 sm:px-6 lg:px-12 border-b border-line">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -234,7 +235,7 @@ function ProductGrid({
               type="button"
               variant="outline"
               onClick={() => setFiltersOpen(true)}
-              className="w-full sm:w-auto rounded-none border-line text-[10px] uppercase tracking-[0.2em] h-9 gap-2"
+              className="w-full rounded-none border-line text-caption h-11 gap-2 touch-target"
             >
               <SlidersHorizontal className="w-4 h-4" />
               Filters
@@ -244,8 +245,8 @@ function ProductGrid({
             </Button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 mb-4 sm:mb-6">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">
+          <div className="mobile-stack lg:flex lg:flex-row lg:items-center lg:justify-between mb-4 sm:mb-6">
+            <p className="text-caption text-muted lg:text-[11px]">
               {loading && products.length === 0
                 ? "Loading…"
                 : loading
@@ -304,14 +305,12 @@ function ProductGrid({
               ))}
             </div>
           ) : (
-            <div className="py-24 sm:py-32 text-center">
-              <p className="text-[11px] uppercase tracking-[0.3em] text-muted">
-                No products match your selection
-              </p>
-              <p className="text-[12px] text-muted mt-3">
-                Try adjusting the filters
-              </p>
-            </div>
+            <EmptyListingState
+              category={category}
+              activeFilterCount={activeFilterCount}
+              onClearFilters={() => handleFilterChange({})}
+              onOpenFilters={() => setFiltersOpen(true)}
+            />
           )}
 
           <Pagination
@@ -322,26 +321,26 @@ function ProductGrid({
         </div>
       </div>
 
-      <MobileDrawer
+      <MobileBottomSheet
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
         title="Filters"
-        side="left"
+        ariaLabel="Product filters"
       >
         <SidebarFilters
-          className="w-full pr-0"
+          className="w-full pr-0 mobile-group"
           filterConfig={resolvedFilterConfig}
           activeFilters={activeFilters}
           onChange={handleFilterChange}
         />
         <Button
           type="button"
-          className="w-full mt-8 rounded-none bg-ink text-white text-[10px] uppercase tracking-[0.2em] h-11"
+          className="w-full mt-6 rounded-none bg-ink text-white text-caption h-11 touch-target"
           onClick={() => setFiltersOpen(false)}
         >
-          Apply filters
+          Show results
         </Button>
-      </MobileDrawer>
+      </MobileBottomSheet>
     </div>
   );
 }

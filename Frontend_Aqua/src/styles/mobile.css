@@ -1,0 +1,269 @@
+/**
+ * Mobile architectural constraints — single-focus layers, touch targets, inverse type.
+ * Applies below the lg breakpoint (1024px).
+ */
+
+@media (max-width: 1023px) {
+  :root {
+    --mobile-body: 1.0625rem; /* 17px — inverse scaling vs 13px desktop body */
+    --mobile-body-sm: 0.9375rem; /* 15px */
+    --mobile-touch: 44px;
+    --mobile-bottom-nav-height: 4.25rem;
+    --mobile-safe-bottom: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+  }
+
+  html {
+    font-size: 100%;
+  }
+
+  body {
+    font-size: var(--mobile-body);
+    line-height: 1.47;
+  }
+
+  .mobile-page-shell {
+    padding-bottom: var(--mobile-safe-bottom);
+  }
+
+  .mobile-body {
+    font-size: var(--mobile-body);
+    line-height: 1.47;
+  }
+
+  .mobile-body-sm {
+    font-size: var(--mobile-body-sm);
+    line-height: 1.45;
+  }
+
+  .touch-target {
+    min-width: var(--mobile-touch);
+    min-height: var(--mobile-touch);
+  }
+
+  /* Single-direction blocks: vertical stack only (no row+col mix) */
+  .mobile-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mobile-stack > * {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Horizontal rail — scroll off-canvas, never paired with vertical scroll in same block */
+  .mobile-scroll-x {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    gap: 0.625rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .mobile-scroll-x > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+  /* Whitespace grouping instead of nested cards */
+  .mobile-group {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .mobile-group + .mobile-group {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--theme-line);
+  }
+
+  /* Floating bottom nav — preserves viewport continuity */
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 55;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 0.125rem;
+    padding: 0.375rem 0.5rem;
+    background: color-mix(in srgb, var(--theme-canvas) 92%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--theme-line);
+    box-shadow: var(--theme-shadow-popover);
+  }
+
+  .mobile-bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-width: var(--mobile-touch);
+    min-height: var(--mobile-touch);
+    padding: 0.375rem 0.25rem;
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--theme-muted);
+    background: transparent;
+    border: none;
+    border-radius: 0.375rem;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .mobile-bottom-nav-item:hover,
+  .mobile-bottom-nav-item--active {
+    color: var(--theme-ink);
+    background: color-mix(in srgb, var(--theme-brand) 10%, transparent);
+  }
+
+  .mobile-bottom-nav-item:focus-visible {
+    outline: 2px solid var(--theme-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Bottom sheet overlay */
+  .mobile-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(26, 25, 24, 0.45);
+    backdrop-filter: blur(0px);
+    transition: backdrop-filter 0.25s ease;
+  }
+
+  .mobile-sheet-backdrop--depth {
+    backdrop-filter: blur(6px);
+  }
+
+  .mobile-sheet-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 66;
+    max-height: min(92dvh, 640px);
+    background: var(--theme-canvas);
+    border-top: 1px solid var(--theme-line);
+    box-shadow: var(--theme-shadow-popover);
+    display: flex;
+    flex-direction: column;
+    touch-action: none;
+  }
+
+  .mobile-sheet-panel--full {
+    max-height: 100dvh;
+    height: 100dvh;
+    border-top: none;
+  }
+
+  .mobile-sheet-handle {
+    width: 2.25rem;
+    height: 0.25rem;
+    margin: 0.625rem auto 0;
+    border-radius: 999px;
+    background: var(--theme-line-dark, #d4cec4);
+    flex-shrink: 0;
+  }
+
+  .mobile-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--theme-line);
+    flex-shrink: 0;
+  }
+
+  .mobile-sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 1rem;
+  }
+
+  /* Ephemeral top bar — logo only on mobile listing/detail */
+  .mobile-top-minimal .mobile-top-actions {
+    display: none;
+  }
+
+  /* Empty states */
+  .mobile-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2.5rem 1.25rem;
+    min-height: min(50vh, 22rem);
+  }
+
+  .mobile-empty-state__query {
+    font-size: var(--mobile-body);
+    font-weight: 600;
+    color: var(--theme-ink);
+    word-break: break-word;
+  }
+
+  .mobile-empty-state__hint {
+    font-size: var(--mobile-body-sm);
+    color: var(--theme-muted);
+    margin-top: 0.5rem;
+    max-width: 18rem;
+  }
+
+  .mobile-empty-state__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    width: 100%;
+    max-width: 16rem;
+    margin-top: 1.5rem;
+  }
+
+  /* Hide desktop-only chat bubble when bottom nav owns chat */
+  .mobile-chat-fab {
+    display: none;
+  }
+
+  /* Product detail: defer specs to sheet — hide inline features block */
+  .mobile-detail-specs-inline {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mobile-bottom-nav,
+  .mobile-sheet-backdrop,
+  .mobile-sheet-panel {
+    display: none !important;
+  }
+
+  .mobile-page-shell {
+    padding-bottom: 0;
+  }
+
+  .mobile-chat-fab {
+    display: flex;
+  }
+
+  .mobile-detail-specs-inline {
+    display: block;
+  }
+}

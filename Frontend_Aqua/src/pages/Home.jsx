@@ -45,7 +45,9 @@
  */
 
 import { motion }       from "framer-motion";
+import { Link }         from "react-router-dom";
 import { Button }       from "@/components/ui/button";
+import AquaAdvisorSection from "../sections/AquaAdvisorSection";
 import CuratedAisles    from "../sections/CuratedAisles";
 import VisitGallery     from "../sections/VisitGallery";
 import Footer           from "../sections/Footer";
@@ -100,32 +102,29 @@ export default function Home() {
           className="absolute inset-0 w-full h-full object-cover"
         />
 
-        {/* Dark overlay — reduces image brightness for text contrast */}
-        <div className="absolute inset-0 bg-ink/40" />
+        <div className="absolute inset-0 hero-gradient-overlay pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 hero-gradient-bottom pointer-events-none" />
 
-        {/* Hero text + CTA — fades in on load */}
         <motion.div
-          className="absolute bottom-16 sm:bottom-20 left-4 sm:left-8 lg:left-12 z-10 text-white max-w-[90vw] sm:max-w-2xl"
+          className="absolute bottom-16 sm:bottom-20 left-4 sm:left-8 lg:left-12 z-10 max-w-[90vw] sm:max-w-2xl"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <p className="text-[11px] uppercase tracking-[0.35em] mb-5 text-white/80">
+          <p className="text-caption mb-5 text-white/80">
             Established 2017
           </p>
-          <h1
-            className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[72px] leading-[0.95] font-normal"
-          >
+          <h1 className="font-display text-display text-4xl sm:text-5xl md:text-6xl lg:text-[72px] font-normal text-white">
             The Art of<br />Modern Sanitation
           </h1>
 
-          {/* CTA button — shadcn <Button> with hero-specific style overrides */}
           <Button
+            asChild
             variant="secondary"
             size="lg"
-            className="mt-8 bg-canvas text-ink px-9 py-4 text-[11px] uppercase tracking-[0.28em] font-medium rounded-none hover:bg-surface border border-canvas/20"
+            className="mt-8 bg-canvas text-ink hover:text-ink px-9 text-caption font-medium rounded-none hover:bg-surface border border-line/60 min-w-[11rem] shadow-sm"
           >
-            Explore Products
+            <Link to="/faucets">Explore Products</Link>
           </Button>
         </motion.div>
 
@@ -142,6 +141,7 @@ export default function Home() {
       </section>
 
       {/* ── Scroll sections — each wrapped in fade-up animation ──────────── */}
+      <Section><AquaAdvisorSection /></Section>
       <Section><CuratedAisles /></Section>
       <Section><VisitGallery /></Section>
       <Section><Footer /></Section>

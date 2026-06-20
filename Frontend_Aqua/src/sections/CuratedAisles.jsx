@@ -29,9 +29,6 @@ const categories = [
   },
 ];
 
-const viewAllClass =
-  "text-[11px] uppercase tracking-[0.2em] text-ink no-underline border-b border-brand pb-0.5 hover:text-brand transition mt-2 inline-block";
-
 function CuratedAisles() {
   return (
     <section className="px-4 sm:px-6 lg:px-12 py-12 sm:py-16 lg:py-20 bg-surface">
@@ -47,10 +44,6 @@ function CuratedAisles() {
             its technical precision and aesthetic purity.
           </p>
         </div>
-
-        <a href="#" className={viewAllClass}>
-          View All Categories
-        </a>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">

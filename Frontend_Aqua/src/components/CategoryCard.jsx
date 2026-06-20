@@ -15,8 +15,7 @@ function CategoryCard({ to, image, count, title, description, priority = false }
           className="w-full h-56 sm:h-72 lg:h-105 object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
-        {/* Dark gradient at bottom */}
-        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
+        <div className="absolute inset-0 hero-gradient-bottom pointer-events-none" />
 
         {/* Text overlay */}
         <div className="absolute bottom-0 left-0 p-4 sm:p-6 text-white">

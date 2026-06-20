@@ -1,0 +1,16 @@
+import mongoose from 'mongoose';
+import dotenv from 'dotenv'
+dotenv.config()
+
+
+async function connectDB() {
+    try {
+        const dbName = process.env.MONGO_DB || 'RangoliRAG';
+        await mongoose.connect(process.env.MONGO_URI, { dbName });
+        console.log(`MongoDB connected (${dbName}.products)`);
+    } catch (error) {
+        process.exit(1);
+    }
+    
+}
+export default connectDB;
