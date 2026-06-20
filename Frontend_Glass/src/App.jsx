@@ -26,9 +26,11 @@
 import { lazy, Suspense } from "react";
 import Navbar      from "./components/Navbar";
 import ChatBubble  from "./components/ChatBubble";
+import ChatPanel   from "./components/ChatPanel";
 import ScrollToTop from "./components/ScrollToTop";
 import { Toaster } from "./components/ui/toaster";
 import { ThemeProvider } from "@/theme";
+import { ChatProvider, useChat } from "@/context/ChatContext";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 
 const Home          = lazy(() => import("./pages/Home"));
@@ -57,27 +59,26 @@ function RedirectShowroomDetail() {
   return <Navigate to={`/sanitaryware/${id}`} replace />;
 }
 
-export default function App() {
+function ChatLayer() {
+  const { chatOpen, closeChat } = useChat();
+  return <ChatPanel open={chatOpen} onClose={closeChat} />;
+}
+
+function AppShell() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
+    <>
       <ScrollToTop />
       <Navbar />
 
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          {/* ── Home ──────────────────────────────────────────────────────── */}
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-
-          {/* ── Category listing pages ────────────────────────────────────── */}
           <Route path="/faucets" element={<Faucets />} />
           <Route path="/basins"  element={<Basins />} />
           <Route path="/showers" element={<Showers />} />
           <Route path="/sanitaryware" element={<Sanitaryware />} />
           <Route path="/showroom-wc" element={<Navigate to="/sanitaryware" replace />} />
-
-          {/* ── Product detail pages (category passed as prop) ────────────── */}
           <Route path="/faucets/:id" element={<ProductDetail category="faucets" />} />
           <Route path="/basins/:id"  element={<ProductDetail category="basins"  />} />
           <Route path="/showers/:id" element={<ProductDetail category="showers" />} />
@@ -86,12 +87,20 @@ export default function App() {
         </Routes>
       </Suspense>
 
-      {/* Floating chat bubble — fixed bottom-right on all pages */}
+      <ChatLayer />
       <ChatBubble />
-
-      {/* shadcn/ui toast portal — renders active toasts in bottom-right.
-          Must be inside BrowserRouter (Link may render inside Toast action). */}
       <Toaster />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <BrowserRouter>
+        <ChatProvider>
+          <AppShell />
+        </ChatProvider>
       </BrowserRouter>
     </ThemeProvider>
   );

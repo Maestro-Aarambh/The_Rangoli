@@ -10,7 +10,20 @@ from rag.advisor import advise
 from products import products_for_ui
 
 
-def handle_turn(message: str, history: list[dict[str, str]] | None = None) -> dict[str, Any]:
+def _merge_prefs(profile: dict, new_prefs: dict) -> dict:
+    """Accumulate preferences — never overwrite with null, allow explicit updates."""
+    merged = dict(profile)
+    for key, val in new_prefs.items():
+        if val and str(val).lower() not in ("null", "none", ""):
+            merged[key] = val
+    return merged
+
+
+def handle_turn(
+    message: str,
+    history: list[dict[str, str]] | None = None,
+    session_profile: dict | None = None,
+) -> dict[str, Any]:
     """
     Process a single customer message.
 
@@ -22,11 +35,15 @@ def handle_turn(message: str, history: list[dict[str, str]] | None = None) -> di
     user_input = (message or "").strip()
     history = list(history or [])
 
+    # Accumulate session preferences from rewriter output
+    _session_profile: dict = dict(session_profile or {})
+
     if not user_input:
         return {
             "reply": "",
             "history": history,
             "products": [],
+            "session_profile": _session_profile,
             "meta": {"empty": True},
         }
 
@@ -40,6 +57,7 @@ def handle_turn(message: str, history: list[dict[str, str]] | None = None) -> di
             "reply": response,
             "history": trim_history(history),
             "products": [],
+            "session_profile": _session_profile,
             "meta": {
                 "blocked": guard["blocked"],
                 "greeting_only": guard.get("greeting_only", False),
@@ -55,10 +73,16 @@ def handle_turn(message: str, history: list[dict[str, str]] | None = None) -> di
         catalog_browse=guard["catalog_browse"],
         curated_bundle=guard.get("curated_bundle", False),
     )
+
+    new_prefs = route_output.get("detected_preferences", {})
+    if new_prefs:
+        _session_profile = _merge_prefs(_session_profile, new_prefs)
+
     response = advise(
         route_output,
         conversation_history=advise_history,
         standalone=guard["standalone"],
+        session_profile=_session_profile if _session_profile else None,
     )
 
     ui_products = products_for_ui(
@@ -73,6 +97,7 @@ def handle_turn(message: str, history: list[dict[str, str]] | None = None) -> di
         "reply": response,
         "history": trim_history(history),
         "products": ui_products,
+        "session_profile": _session_profile,
         "meta": {
             "blocked": False,
             "standalone": guard["standalone"],

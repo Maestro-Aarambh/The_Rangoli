@@ -89,7 +89,7 @@ export default function Home() {
     <div className="flex flex-col">
 
       {/* ── Hero — full-screen background image ──────────────────────────── */}
-      <section className="relative h-screen w-full overflow-hidden">
+      <section className="relative h-screen w-full overflow-hidden theme-hero-shell">
 
         <ResponsiveImage
           src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1280&auto=format&fit=crop"

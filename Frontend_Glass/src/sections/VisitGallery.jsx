@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 
 function VisitGallery() {
   return (
-    <section className="px-4 sm:px-6 lg:px-12 py-12 sm:py-16 lg:py-20 bg-surface flow-section border-b">
-      <div className="max-w-6xl mx-auto rounded-2xl overflow-hidden flex flex-col lg:flex-row border border-line shadow-sm">
+    <section className="px-4 sm:px-6 lg:px-12 py-12 sm:py-16 lg:py-20 bg-surface flow-section border-b theme-spatial-stage">
+      <div className="max-w-6xl mx-auto rounded-2xl overflow-hidden flex flex-col lg:flex-row border border-line shadow-sm theme-module-shell">
         <div className="w-full lg:w-1/2 bg-canvas px-6 sm:px-10 lg:px-14 py-10 sm:py-14 lg:py-16 flex flex-col justify-center">
           <p className="text-caption text-brand mb-3">Lucknow Flagship Studio</p>
 

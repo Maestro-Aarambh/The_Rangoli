@@ -42,7 +42,7 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
       onClick={handleClick}
     >
       {/* Image — shorter on mobile (2-col grid), square on desktop */}
-      <div className="relative overflow-hidden bg-gray-50 aspect-[4/5] sm:aspect-[5/6] lg:aspect-square border border-line/60 elevation-card group-focus-within:ring-2 group-focus-within:ring-brand/35 transition-shadow duration-200">
+      <div className="relative overflow-hidden bg-gray-50 aspect-[4/5] sm:aspect-[5/6] lg:aspect-square border border-line/60 elevation-card theme-product-tile group-focus-within:ring-2 group-focus-within:ring-brand/35 transition-shadow duration-200">
         <ResponsiveImage
           src={imgSrc}
           alt={name}

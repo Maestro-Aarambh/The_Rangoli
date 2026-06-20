@@ -40,11 +40,11 @@ import { Separator } from "@/components/ui/separator";
 function SidebarFilters({ filterConfig, activeFilters, onChange, className = "w-64 shrink-0 pr-8" }) {
 
   /** Update a single filter value by id */
-  const update = (id, value) => {
+  const update = (id, value, meta) => {
     if (import.meta.env.DEV) {
-      console.log(`[SidebarFilters] filter "${id}" → `, value);
+      console.log(`[SidebarFilters] filter "${id}" → `, value, meta ?? "");
     }
-    onChange({ [id]: value });
+    onChange({ [id]: value }, meta);
   };
 
   /** Reset all filters at once */
@@ -103,7 +103,9 @@ function SidebarFilters({ filterConfig, activeFilters, onChange, className = "w-
             key={filter.id}
             filter={filter}
             value={activeFilters[filter.id]}
-            onUpdate={(val) => update(filter.id, val)}
+            onUpdate={(val, meta) =>
+              update(filter.id, val, meta ? { filterId: filter.id, ...meta } : undefined)
+            }
           />
         ))}
       </div>
@@ -145,10 +147,11 @@ function FilterBlock({ filter, value, onUpdate }) {
  */
 function CheckboxFilter({ options, value, onUpdate }) {
   const toggle = (option) => {
-    const next = value.includes(option)
-      ? value.filter(v => v !== option)   // deselect
-      : [...value, option];               // select
-    onUpdate(next);
+    const added = !value.includes(option);
+    const next = added
+      ? [...value, option]
+      : value.filter((v) => v !== option);
+    onUpdate(next, { value: option, added });
   };
 
   return (
@@ -199,10 +202,11 @@ function CheckboxFilter({ options, value, onUpdate }) {
  */
 function PillFilter({ options, value, onUpdate }) {
   const toggle = (option) => {
-    const next = value.includes(option)
-      ? value.filter(v => v !== option)
-      : [...value, option];
-    onUpdate(next);
+    const added = !value.includes(option);
+    const next = added
+      ? [...value, option]
+      : value.filter((v) => v !== option);
+    onUpdate(next, { value: option, added });
   };
 
   const hasSelection = value.length > 0;

@@ -30,6 +30,8 @@ import { preloadResponsiveImages } from "@/lib/imageSrcset";
 import {
   parseListingSearch,
   serializeListingSearch,
+  syncFilterOrder,
+  applyFilterToggle,
 } from "@/lib/listingSearchParams";
 
 const SORTS = [
@@ -39,7 +41,7 @@ const SORTS = [
 ];
 
 const PRODUCT_GRID_CLASS =
-  "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-4 sm:gap-y-8 lg:gap-x-6 lg:gap-y-8";
+  "theme-layout-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-4 sm:gap-y-8 lg:gap-x-6 lg:gap-y-8";
 
 function countActiveFilters(activeFilters) {
   return Object.values(activeFilters).filter(
@@ -72,13 +74,13 @@ function ProductGrid({
   const parsedPage = parseInt(searchParams.get("page") || "1", 10);
   const currentPage = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
 
-  const { filters: activeFilters, sort } = useMemo(
+  const { filters: activeFilters, sort, filterOrder } = useMemo(
     () => parseListingSearch(searchParams, filterConfig, filterOptions.price),
     [searchParams, filterConfig, filterOptions.price]
   );
 
   const updateListingSearch = useCallback(
-    (filters, sortVal, page, { replace = true } = {}) => {
+    (filters, sortVal, page, { replace = true, filterOrder: nextOrder } = {}) => {
       setSearchParams(
         serializeListingSearch({
           filters,
@@ -86,11 +88,12 @@ function ProductGrid({
           page,
           filterConfig,
           priceRange: filterOptions.price,
+          filterOrder: nextOrder ?? filterOrder,
         }),
         { replace }
       );
     },
-    [setSearchParams, filterConfig, filterOptions.price]
+    [setSearchParams, filterConfig, filterOptions.price, filterOrder]
   );
 
   const { toast }  = useToast();
@@ -117,13 +120,16 @@ function ProductGrid({
       .catch((err) => console.error(`[ProductGrid] failed to load filters:`, err));
   }, [apiCategory]);
 
-  const load = useCallback(async (filters, sortVal, page) => {
+  const load = useCallback(async (filters, sortVal, page, orderTokens) => {
     const requestId = ++loadIdRef.current;
     if (!hasProductsRef.current) setLoading(true);
 
     try {
       setLoadError(false);
-      const data = await fetchFn({ ...filters, sort: sortVal }, page);
+      const data = await fetchFn(
+        { ...filters, sort: sortVal, filterOrder: orderTokens },
+        page
+      );
 
       if (requestId !== loadIdRef.current) return;
 
@@ -144,8 +150,11 @@ function ProductGrid({
   }, [fetchFn, category]);
 
   useEffect(() => {
-    load(activeFilters, sort, currentPage);
-  }, [activeFilters, sort, currentPage, load]);
+    const orderTokens = filterOrder.map((entry) =>
+      typeof entry === "string" ? entry : `${entry.id}:${entry.value}`
+    );
+    load(activeFilters, sort, currentPage, orderTokens);
+  }, [activeFilters, sort, currentPage, filterOrder, load]);
 
   useEffect(() => {
     if (products.length === 0) return;
@@ -163,13 +172,13 @@ function ProductGrid({
     }
   }, [loading, totalPages, currentPage, activeFilters, sort, updateListingSearch]);
 
-  const handleFilterChange = (partial) => {
+  const handleFilterChange = (partial, meta) => {
     if (Object.keys(partial).length === 0) {
-      updateListingSearch({}, sort, 1);
+      updateListingSearch({}, sort, 1, { replace: false, filterOrder: [] });
       return;
     }
 
-    const { filters: current } = parseListingSearch(
+    const { filters: current, filterOrder: currentOrder } = parseListingSearch(
       searchParams,
       filterConfig,
       filterOptions.price
@@ -180,7 +189,17 @@ function ProductGrid({
       if (Array.isArray(value) && value.length === 0) delete next[key];
     }
 
-    updateListingSearch(next, sort, 1, { replace: false });
+    let nextOrder = currentOrder.map((entry) =>
+      typeof entry === "string" ? entry : `${entry.id}:${entry.value}`
+    );
+
+    if (meta?.filterId != null && meta?.value != null) {
+      nextOrder = applyFilterToggle(nextOrder, meta);
+    } else {
+      nextOrder = syncFilterOrder(nextOrder, next, filterConfig);
+    }
+
+    updateListingSearch(next, sort, 1, { replace: false, filterOrder: nextOrder });
   };
 
   const handleSortChange = (value) => {

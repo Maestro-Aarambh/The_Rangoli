@@ -36,6 +36,7 @@ import gradio as gr
 from engine import handle_turn
 
 _openai_history: list[dict[str, str]] = []
+_session_profile: dict = {}
 
 
 def _append_turn(
@@ -49,13 +50,13 @@ def _append_turn(
 
 
 def _respond(message: str, chat_history: list[dict[str, str]]) -> tuple:
-    global _openai_history
+    global _openai_history, _session_profile
     text = (message or "").strip()
     if not text:
         return chat_history, "", _format_meta({})
 
     try:
-        result = handle_turn(text, _openai_history)
+        result = handle_turn(text, _openai_history, _session_profile)
     except Exception as exc:
         err = f"Error: {exc}"
         return (
@@ -65,6 +66,7 @@ def _respond(message: str, chat_history: list[dict[str, str]]) -> tuple:
         )
 
     _openai_history = result["history"]
+    _session_profile = result.get("session_profile") or {}
     return (
         _append_turn(chat_history, text, result["reply"]),
         "",
@@ -73,8 +75,9 @@ def _respond(message: str, chat_history: list[dict[str, str]]) -> tuple:
 
 
 def _clear() -> tuple:
-    global _openai_history
+    global _openai_history, _session_profile
     _openai_history = []
+    _session_profile = {}
     return [], "", _format_meta({})
 
 

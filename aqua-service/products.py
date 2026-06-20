@@ -18,7 +18,6 @@ _CATEGORY_ROUTE = {
 
 _client = MongoClient(os.environ["MONGO_URI"])
 _rag_products = _client["RangoliRAG"]["products"]
-_catalog_db = _client["Rangoli"]
 
 
 def _first_image(doc: dict) -> str | None:
@@ -87,22 +86,8 @@ def _enrich_from_db(doc: dict) -> dict:
 
 
 def _catalog_id(doc: dict) -> str:
-    """Resolve Mongo _id from the Node catalog DB (Rangoli) for detail-page links."""
+    """Resolve Mongo _id for ecommerce detail-page links (RangoliRAG.products)."""
     existing = doc.get("_id")
-    sku = (doc.get("sku") or "").strip()
-    coll = str(doc.get("source_collection") or "")
-    if not sku or coll not in _CATEGORY_ROUTE:
-        return str(existing) if existing is not None else ""
-
-    if coll not in _catalog_db.list_collection_names():
-        return str(existing) if existing is not None else ""
-
-    row = _catalog_db[coll].find_one(
-        {"sku": {"$regex": f"^{re.escape(sku)}$", "$options": "i"}},
-        {"_id": 1},
-    )
-    if row and row.get("_id") is not None:
-        return str(row["_id"])
     return str(existing) if existing is not None else ""
 
 
@@ -144,7 +129,7 @@ def products_for_ui(product_results: list | None, reply: str = "", max_items: in
             "images": [u for u in images if isinstance(u, str) and u.strip()][:3],
             "category": route,
             "source_collection": coll,
-            "finish": p.get("finish_display"),
+            "finish": p.get("finish") or p.get("finish_display"),
             "brand": p.get("brand"),
         })
     return out

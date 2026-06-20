@@ -300,3 +300,81 @@ nav .contextual-reveal {
 .mobile-drawer-theme-option--active .mobile-drawer-link-title {
   color: var(--theme-ink);
 }
+
+/* ── Chat bubble FAB — theme-aware floating action button ───────────────── */
+.chat-bubble-fab {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--theme-chat-fab-border, var(--theme-panel-border));
+  border-radius: var(--theme-chat-fab-radius, 9999px);
+  background: var(--theme-chat-fab-bg, var(--theme-panel-bg));
+  color: var(--theme-chat-fab-color, var(--theme-brand-dark));
+  box-shadow: var(--theme-chat-fab-shadow, var(--theme-panel-shadow));
+  backdrop-filter: var(--theme-chat-fab-backdrop, var(--theme-panel-backdrop, none));
+  -webkit-backdrop-filter: var(--theme-chat-fab-backdrop, var(--theme-panel-backdrop, none));
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    background-color 0.22s ease,
+    color 0.22s ease;
+}
+
+@media (min-width: 640px) {
+  .chat-bubble-fab {
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+.chat-bubble-fab:hover {
+  color: var(--theme-brand-dark);
+  box-shadow: var(--theme-chat-fab-shadow, var(--theme-panel-shadow)),
+    0 0 0 1px color-mix(in srgb, var(--theme-brand) 22%, transparent);
+}
+
+.chat-bubble-fab:active {
+  transform: scale(0.96);
+}
+
+.chat-bubble-fab-badge {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--theme-chat-fab-badge, var(--theme-brand));
+  border: 1.5px solid color-mix(in srgb, var(--theme-chat-fab-bg, #fff) 85%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-brand) 35%, transparent);
+}
+
+[data-theme="neo-brutalism"] .chat-bubble-fab:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #1a1918;
+}
+
+[data-theme="maximalism"] .chat-bubble-fab:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 #9a7b4f, 9px 9px 0 rgba(90, 143, 168, 0.35);
+}
+
+[data-theme="spatial-ui"] .chat-bubble-fab:hover {
+  transform: translateY(-3px);
+}
+
+[data-theme="neomorphism"] .chat-bubble-fab:active,
+[data-theme="clay"] .chat-bubble-fab:active {
+  box-shadow:
+    inset 4px 4px 10px rgba(163, 177, 198, 0.35),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.85);
+  transform: scale(0.98);
+}

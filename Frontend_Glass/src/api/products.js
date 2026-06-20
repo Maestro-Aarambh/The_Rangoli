@@ -60,11 +60,14 @@ async function fetchJson(url, { ttl } = {}) {
  * category: "faucets" | "basins" | "showers"
  */
 export async function getProducts(category, filters = {}, page = 1) {
-  const { price, ...rest } = filters;
+  const { price, filterOrder, ...rest } = filters;
   const mapped = { ...rest, page };
   if (Array.isArray(price)) {
     if (price[0] !== undefined) mapped.minPrice = price[0];
     if (price[1] !== undefined) mapped.maxPrice = price[1];
+  }
+  if (Array.isArray(filterOrder) && filterOrder.length) {
+    mapped.filterOrder = filterOrder;
   }
 
   const query = buildQuery(mapped);

@@ -1,0 +1,308 @@
+import { useEffect, useRef, useState } from "react";
+import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
+import { sendChatMessage } from "@/api/chat";
+import ChatProductCards from "./ChatProductCards";
+
+function formatMeta(meta) {
+  if (!meta || Object.keys(meta).length === 0) return null;
+  const parts = [];
+  if (meta.query_type) parts.push(meta.query_type);
+  if (meta.blocked) parts.push("blocked");
+  if (meta.needs_clarification) parts.push("clarification");
+  if (meta.retrieved_count) parts.push(`retrieved ${meta.retrieved_count}`);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+function apiHistory(messages) {
+  return messages.map(({ role, content }) => ({ role, content }));
+}
+
+function PanelContent({
+  history,
+  loading,
+  error,
+  metaLabel,
+  input,
+  setInput,
+  handleSubmit,
+  handleClear,
+  onClose,
+  menuOpen,
+  setMenuOpen,
+  menuRef,
+  inputRef,
+  bottomRef,
+}) {
+  return (
+    <>
+      <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line bg-surface shrink-0">
+        <div className="min-w-0">
+          <p className="font-display text-lg leading-tight text-ink">Aqua</p>
+          <p className="text-xs text-muted truncate">The Rangoli bathroom advisor</p>
+        </div>
+        <div className="flex items-center gap-0.5 shrink-0">
+          <div ref={menuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Chat options"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className="p-2 text-muted hover:text-ink hover:bg-canvas transition ui-press"
+            >
+              <EllipsisVertical className="w-4 h-4" strokeWidth={1.8} />
+            </button>
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full mt-1 min-w-[10rem] theme-dropdown elevation-popover py-1 z-10"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleClear}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-ink hover:bg-canvas transition"
+                >
+                  <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.8} />
+                  Clear conversation
+                </button>
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close chat"
+            className="p-2 text-muted hover:text-ink hover:bg-canvas transition ui-press"
+          >
+            <X className="w-4 h-4" strokeWidth={1.8} />
+          </button>
+        </div>
+      </header>
+
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3 bg-canvas">
+        {history.length === 0 && !loading && (
+          <div className="py-8 text-center lg:text-left">
+            <p className="text-body text-muted mb-2 max-w-sm mx-auto lg:mx-0">
+              Hi — I can help you pick basins, taps, showers, and more from our catalogue.
+            </p>
+            <p className="text-caption text-muted-light max-w-sm mx-auto lg:mx-0">
+              Try: &ldquo;wall mount basin tap for a small bathroom&rdquo;
+            </p>
+          </div>
+        )}
+
+        {history.map((msg, i) => (
+          <div key={`${msg.role}-${i}`}>
+            <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                className={`max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${
+                  msg.role === "user"
+                    ? "bg-ink text-white"
+                    : "bg-surface border border-line text-ink theme-panel"
+                }`}
+              >
+                {msg.content}
+              </div>
+            </div>
+            {msg.role === "assistant" && msg.products?.length > 0 && (
+              <div className="flex justify-start">
+                <ChatProductCards products={msg.products} />
+              </div>
+            )}
+          </div>
+        ))}
+
+        {loading && (
+          <div className="flex justify-start">
+            <div className="inline-flex items-center gap-2 px-3 py-2 text-sm text-muted bg-surface border border-line theme-panel">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Thinking…
+            </div>
+          </div>
+        )}
+
+        <div ref={bottomRef} />
+      </div>
+
+      {error && (
+        <p className="status-error mx-3 mb-2 shrink-0" role="alert">
+          {error}
+        </p>
+      )}
+
+      {metaLabel && import.meta.env.DEV && (
+        <p className="px-4 py-1 text-[10px] text-muted-light border-t border-line bg-surface shrink-0">
+          {metaLabel}
+        </p>
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        className="border-t border-line p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-surface shrink-0"
+      >
+        <div className="flex gap-2">
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSubmit(e);
+              }
+            }}
+            rows={2}
+            placeholder="Ask about products…"
+            disabled={loading}
+            className="flex-1 resize-none text-sm px-3 py-2 border border-line bg-canvas text-ink placeholder:text-muted-light focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 disabled:opacity-60 min-h-[44px]"
+          />
+          <button
+            type="submit"
+            disabled={loading || !input.trim()}
+            aria-label="Send message"
+            className="self-end shrink-0 w-11 h-11 bg-ink text-white flex items-center justify-center hover:bg-ink/90 disabled:opacity-40 disabled:pointer-events-none transition ui-press"
+          >
+            <Send className="w-4 h-4" strokeWidth={1.8} />
+          </button>
+        </div>
+      </form>
+    </>
+  );
+}
+
+export default function ChatPanel({ open, onClose }) {
+  const [history, setHistory] = useState([]);
+  const [sessionProfile, setSessionProfile] = useState({});
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [lastMeta, setLastMeta] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const bottomRef = useRef(null);
+  const inputRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+    else setMenuOpen(false);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [history, loading, open]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDoc = (e) => {
+      if (!menuRef.current?.contains(e.target)) setMenuOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  const handleClear = () => {
+    setHistory([]);
+    setSessionProfile({});
+    setInput("");
+    setError("");
+    setLastMeta(null);
+    setMenuOpen(false);
+    inputRef.current?.focus();
+  };
+
+  const handleSubmit = async (e) => {
+    e?.preventDefault();
+    const text = input.trim();
+    if (!text || loading) return;
+
+    setError("");
+    setInput("");
+    setLoading(true);
+
+    const prior = history;
+    setHistory([...prior, { role: "user", content: text }]);
+
+    try {
+      const result = await sendChatMessage(text, apiHistory(prior), sessionProfile);
+      setHistory([
+        ...prior,
+        { role: "user", content: text },
+        {
+          role: "assistant",
+          content: result.reply,
+          products: result.products ?? [],
+        },
+      ]);
+      setSessionProfile(result.session_profile ?? {});
+      setLastMeta(result.meta ?? null);
+    } catch (err) {
+      setError(
+        err.message ||
+          "Could not reach Aqua. Start aqua-service: cd aqua-service && python main.py"
+      );
+      setHistory(prior);
+      setInput(text);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!open) return null;
+
+  const metaLabel = formatMeta(lastMeta);
+  const shared = {
+    history,
+    loading,
+    error,
+    metaLabel,
+    input,
+    setInput,
+    handleSubmit,
+    handleClear,
+    onClose,
+    menuOpen,
+    setMenuOpen,
+    menuRef,
+    inputRef,
+    bottomRef,
+  };
+
+  return (
+    <>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Aqua bathroom advisor chat"
+        className="hidden lg:flex fixed bottom-24 right-6 z-50 w-[min(24rem,calc(100vw-3rem))] h-[min(70vh,32rem)] bg-canvas border border-line elevation-popover flex-col theme-panel"
+      >
+        <PanelContent {...shared} />
+      </div>
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Aqua bathroom advisor chat"
+        className="lg:hidden fixed inset-0 z-[70] bg-canvas flex flex-col"
+      >
+        <PanelContent {...shared} />
+      </div>
+    </>
+  );
+}

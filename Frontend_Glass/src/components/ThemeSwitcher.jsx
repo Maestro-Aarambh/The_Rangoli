@@ -133,39 +133,41 @@ export function ThemePickerList({ onSelect, inDrawer = false }) {
   const { theme, setTheme, themes } = useTheme();
 
   return (
-    <ul className="list-none p-0 m-0 flex flex-col gap-0.5">
-      {themes.map((t, index) => (
-        <li
-          key={t.id}
-          className="mobile-drawer-stagger"
-          style={{ animationDelay: `${index * 40}ms` }}
-        >
-          <button
-            type="button"
-            role="option"
-            aria-selected={theme === t.id}
-            onClick={() => {
-              setTheme(t.id);
-              onSelect?.();
-            }}
-            className={[
-              "theme-switcher-option w-full text-left py-2.5 px-2 rounded flex items-start gap-2.5 transition-colors",
-              inDrawer ? "mobile-drawer-theme-option" : "",
-              theme === t.id ? "mobile-drawer-theme-option--active" : "",
-            ].join(" ")}
+    <div className="theme-picker-scroll">
+      <ul className="list-none p-0 m-0 flex flex-col gap-0.5">
+        {themes.map((t, index) => (
+          <li
+            key={t.id}
+            className="mobile-drawer-stagger"
+            style={{ animationDelay: `${index * 40}ms` }}
           >
-            <ThemeSwatch colors={t.swatch} />
-            <span className="min-w-0 flex-1">
-              <span className={inDrawer ? "mobile-drawer-link-title block" : "text-[12px] tracking-wide block text-ink"}>
-                {t.label}
+            <button
+              type="button"
+              role="option"
+              aria-selected={theme === t.id}
+              onClick={() => {
+                setTheme(t.id);
+                onSelect?.();
+              }}
+              className={[
+                "theme-switcher-option w-full text-left py-2.5 px-2 rounded flex items-start gap-2.5 transition-colors",
+                inDrawer ? "mobile-drawer-theme-option" : "",
+                theme === t.id ? "mobile-drawer-theme-option--active" : "",
+              ].join(" ")}
+            >
+              <ThemeSwatch colors={t.swatch} />
+              <span className="min-w-0 flex-1">
+                <span className={inDrawer ? "mobile-drawer-link-title block" : "text-[12px] tracking-wide block text-ink"}>
+                  {t.label}
+                </span>
+                <span className={inDrawer ? "mobile-drawer-link-desc block mt-1" : "block text-[10px] text-muted-light mt-0.5"}>
+                  {t.hint}
+                </span>
               </span>
-              <span className={inDrawer ? "mobile-drawer-link-desc block mt-1" : "block text-[10px] text-muted-light mt-0.5"}>
-                {t.hint}
-              </span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

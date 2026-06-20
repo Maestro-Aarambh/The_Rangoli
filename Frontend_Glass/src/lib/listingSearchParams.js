@@ -1,9 +1,28 @@
 const VALID_SORTS = ["price_asc", "price_desc", "name_asc"];
 
+export function encodeFilterOrderToken(id, value) {
+  return `${id}:${value}`;
+}
+
+export function parseFilterOrder(searchParams) {
+  return searchParams
+    .getAll("filterOrder")
+    .map((token) => {
+      const i = token.indexOf(":");
+      if (i <= 0) return null;
+      const id = token.slice(0, i);
+      const value = token.slice(i + 1);
+      if (!id || !value) return null;
+      return { id, value };
+    })
+    .filter(Boolean);
+}
+
 export function parseListingSearch(searchParams, filterConfig, priceRange = {}) {
   const sortParam = searchParams.get("sort");
   const sort = VALID_SORTS.includes(sortParam) ? sortParam : "price_asc";
   const filters = {};
+  const filterOrder = parseFilterOrder(searchParams);
 
   for (const f of filterConfig) {
     if (f.type === "range" && f.id === "price") {
@@ -30,7 +49,7 @@ export function parseListingSearch(searchParams, filterConfig, priceRange = {}) 
     if (values.length) filters[f.id] = values;
   }
 
-  return { filters, sort };
+  return { filters, sort, filterOrder };
 }
 
 export function serializeListingSearch({
@@ -39,6 +58,7 @@ export function serializeListingSearch({
   page = 1,
   filterConfig,
   priceRange = {},
+  filterOrder = [],
 }) {
   const entries = [];
 
@@ -65,5 +85,43 @@ export function serializeListingSearch({
     }
   }
 
+  for (const entry of filterOrder) {
+    const token =
+      typeof entry === "string"
+        ? entry
+        : encodeFilterOrderToken(entry.id, entry.value);
+    entries.push(["filterOrder", token]);
+  }
+
   return entries;
+}
+
+/** Keep filterOrder in sync when filters change without toggle metadata. */
+export function syncFilterOrder(filterOrder, filters, filterConfig) {
+  const active = new Set();
+
+  for (const f of filterConfig) {
+    if (f.type === "range" || f.type === "toggle") continue;
+    const val = filters[f.id];
+    if (!Array.isArray(val)) continue;
+    val.forEach((v) => active.add(encodeFilterOrderToken(f.id, v)));
+  }
+
+  return filterOrder
+    .map((entry) =>
+      typeof entry === "string"
+        ? entry
+        : encodeFilterOrderToken(entry.id, entry.value)
+    )
+    .filter((token) => active.has(token));
+}
+
+export function applyFilterToggle(filterOrder, { filterId, value, added }) {
+  const token = encodeFilterOrderToken(filterId, value);
+  const without = filterOrder.filter(
+    (entry) =>
+      (typeof entry === "string" ? entry : encodeFilterOrderToken(entry.id, entry.value)) !==
+      token
+  );
+  return added ? [...without, token] : without;
 }

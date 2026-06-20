@@ -80,6 +80,11 @@ temp/
 
 # --- Archives & large local backups ---
 *.zip
+/aqua-service.zip
+/aqua-service_v1.zip
+/Backend_RAG.zip
+/Frontend_Glass.zip
+/Frontend_V1.zip
 *.tar
 *.tar.gz
 *.7z

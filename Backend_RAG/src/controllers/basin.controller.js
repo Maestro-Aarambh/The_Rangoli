@@ -1,19 +1,21 @@
 import mongoose from 'mongoose';
 import Product from '../models/product.model.js';
-import { baseScope, toCatalogList, toCatalogProduct } from '../util/catalog.util.js';
+import { baseScope, DETAIL_EXCLUDE, toCatalogList, toCatalogProduct } from '../util/catalog.util.js';
 import {
-  applyAttributeFilters,
   attrDistinct,
   createFilterCache,
   fieldDistinct,
+  listCatalogProducts,
   presentationAttrOptions,
   priceRange,
-  queryParamList,
   sendFilterResponse,
 } from '../util/filter.util.js';
 
 const SCOPE = baseScope('basins');
 const filterCache = createFilterCache();
+const FIELD_KEYS = ['collection', 'brand', 'finish'];
+const ATTR_KEYS = ['type', 'mounting_type', 'shape', 'tier', 'placement_type', 'tap_hole'];
+const LIST_SELECT = 'name sku brand price finish finish_display images collection category source_collection tags';
 
 export const getBasinFilters = async (req, res, next) => {
   try {
@@ -53,44 +55,24 @@ export const getBasinFilters = async (req, res, next) => {
 
 export const getAllBasins = async (req, res, next) => {
   try {
-    const query = { ...SCOPE };
-
-    if (req.query.collection) query.collection = { $in: queryParamList(req.query.collection) };
-    if (req.query.brand)      query.brand      = { $in: queryParamList(req.query.brand) };
-    if (req.query.finish)     query.finish     = { $in: queryParamList(req.query.finish) };
-
-    if (req.query.minPrice || req.query.maxPrice) {
-      query.price = {};
-      if (req.query.minPrice) query.price.$gte = parseFloat(req.query.minPrice);
-      if (req.query.maxPrice) query.price.$lte = parseFloat(req.query.maxPrice);
-    }
-
-    const attrKeys = ['type', 'mounting_type', 'shape', 'tier', 'placement_type', 'tap_hole'];
-    applyAttributeFilters(query, req.query, attrKeys);
-
-    if (req.query.tag) query.tags = { $in: queryParamList(req.query.tag) };
-
-    const SORT_MAP = {
-      price_asc:  { price: 1,  _id: 1 },
-      price_desc: { price: -1, _id: 1 },
-      name_asc:   { name: 1,   _id: 1 },
-    };
-    const sort  = SORT_MAP[req.query.sort] || SORT_MAP.price_asc;
-    const page  = Math.max(1, parseInt(req.query.page)  || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 16));
-    const skip  = (page - 1) * limit;
-
-    const [basins, total] = await Promise.all([
-      Product.find(query)
-        .select('name sku brand price finish finish_display images collection category source_collection tags')
-        .sort(sort).skip(skip).limit(limit).lean(),
-      Product.countDocuments(query),
-    ]);
+    const { data: basins, total, page, limit, totalPages } = await listCatalogProducts(
+      Product,
+      {
+        scope: SCOPE,
+        reqQuery: req.query,
+        fieldKeys: FIELD_KEYS,
+        attrKeys: ATTR_KEYS,
+        select: LIST_SELECT,
+        sortKey: req.query.sort,
+        page: req.query.page,
+        limit: req.query.limit,
+      }
+    );
 
     res.status(200).json({
       message: 'Basins fetched successfully',
       data: toCatalogList(basins), total, page, limit,
-      totalPages: Math.ceil(total / limit),
+      totalPages,
     });
   } catch (error) {
     next(error);
@@ -102,7 +84,7 @@ export const getBasinById = async (req, res, next) => {
     const { id } = req.params;
     if (!mongoose.Types.ObjectId.isValid(id))
       return res.status(400).json({ message: 'Invalid basin ID' });
-    const basin = await Product.findOne({ _id: id, ...SCOPE }).lean();
+    const basin = await Product.findOne({ _id: id, ...SCOPE }, DETAIL_EXCLUDE).lean();
     if (!basin) return res.status(404).json({ message: 'Basin not found' });
     res.status(200).json({ message: 'Basin fetched successfully', data: toCatalogProduct(basin) });
   } catch (error) {

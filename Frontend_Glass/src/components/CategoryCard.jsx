@@ -6,8 +6,8 @@ function CategoryCard({ to, image, count, title, description, outcome, priority 
   const lead = outcome || description;
 
   return (
-    <Link to={to} className="no-underline block focus-ring rounded-2xl contextual-reveal-host">
-      <div className="relative rounded-2xl overflow-hidden cursor-pointer group elevation-card">
+    <Link to={to} className="no-underline block focus-ring rounded-2xl contextual-reveal-host h-full">
+      <div className="relative rounded-2xl overflow-hidden cursor-pointer group elevation-card theme-aisle-card h-full">
         <ResponsiveImage
           src={image}
           alt={title}
@@ -18,7 +18,7 @@ function CategoryCard({ to, image, count, title, description, outcome, priority 
 
         <div className="absolute inset-0 hero-gradient-bottom pointer-events-none" />
 
-        <div className="absolute bottom-0 left-0 p-4 sm:p-6 text-white">
+        <div className="absolute bottom-0 left-0 p-4 sm:p-6 text-white theme-aisle-caption">
           <p className="text-caption text-white/70 mb-2">{count} ways to get it right</p>
           <h3 className="font-display text-display text-xl sm:text-2xl lg:text-[28px] font-normal flow-to-media">
             {title}

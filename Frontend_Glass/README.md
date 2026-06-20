@@ -12,22 +12,41 @@ Same app as `Frontend_V1`, with a **theme switcher** and a premium palette: whit
 | **Clay** | Soft rounded shadows |
 | **Skeuomorphic** | Chrome gradients & depth |
 | **Neo brutalism** | Bold borders & hard shadows |
+| **Neomorphism** | Soft extruded surfaces |
+| **Maximalism** | Rich layers & bold contrast |
+| **Bento grid** | Modular tile layout |
+| **Spatial UI** | Layered depth & floating panels |
 
 Choice is saved in `localStorage` (`rangoli-theme`).
 
-## Backend (Backend_V1.1)
+## Backend (Backend_RAG + Aqua chat)
 
-Product listings, search, filters, and detail pages call **Backend_V1.1** (`/api` on port **3000**). No changes to the backend are required — Vite proxies API requests in dev.
+| Service | Port | Role |
+|---------|------|------|
+| **Backend_RAG** | 3001 | Product API → `RangoliRAG.products` |
+| **aqua-service** | 8000 | RAG advisor chat (`/v1/chat`) |
 
-**Terminal 1 — backend**
+Vite proxies `/api` → `:3001` and `/aqua` → `:8000`.
+
+**Terminal 1 — catalog API**
 
 ```bash
-cd Backend_V1.1
+cd Backend_RAG
 npm install
 npm run dev
 ```
 
-**Terminal 2 — frontend**
+**Terminal 2 — Aqua RAG chat**
+
+```bash
+cd aqua-service
+pip install -r requirements.txt
+python main.py
+```
+
+Uses the same `MONGO_URI`, `OPENAI_API_KEY`, and `VOYAGE_API_KEY` as `showroom-scripts/.env`.
+
+**Terminal 3 — frontend**
 
 ```bash
 cd Frontend_Glass
@@ -35,9 +54,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5175 — browse **Faucets**, **Basins**, **Showers**, **Sanitaryware**, or use **Search**.
+Open http://localhost:5175 — browse categories, **Search**, or click the **chat bubble** (bottom-right) to talk to Aqua.
 
-Optional: copy `.env.example` to `.env` to override `VITE_API_BASE_URL` (default `/api` uses the proxy).
+Optional: copy `.env.example` to `.env` for `VITE_API_BASE_URL` and `VITE_AQUA_API_URL` (defaults `/api` and `/aqua` use the proxy).
 
 ## Run (frontend only)
 
@@ -61,6 +80,7 @@ src/theme/
   ThemeSwatch.jsx    — palette preview dots
 
 src/styles/themes.css — CSS variables per theme
+src/styles/theme-layouts.css — bento / spatial layout modifiers
 src/styles/ux.css     — typography, states, elevation, nav affordances
 src/components/ThemeSwitcher.jsx — navbar + mobile pickers
 ```

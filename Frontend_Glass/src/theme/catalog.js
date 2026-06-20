@@ -41,6 +41,30 @@ export const THEME_CATALOG = [
     hint: "Bold blocks",
     swatch: ["#ffffff", "#1a1918", "#5a8fa8"],
   },
+  {
+    id: "neomorphism",
+    label: "Neomorphism",
+    hint: "Soft extruded UI",
+    swatch: ["#e4e9f0", "#6b8fa8", "#ecf0f5"],
+  },
+  {
+    id: "maximalism",
+    label: "Maximalism",
+    hint: "Rich & layered",
+    swatch: ["#1a1918", "#9a7b4f", "#5a8fa8"],
+  },
+  {
+    id: "bento-grid",
+    label: "Bento grid",
+    hint: "Modular tiles",
+    swatch: ["#f0f4f7", "#5a8fa8", "#ffffff"],
+  },
+  {
+    id: "spatial-ui",
+    label: "Spatial UI",
+    hint: "Depth & float",
+    swatch: ["#dfe6eb", "#3d6d82", "#ffffff"],
+  },
 ];
 
 export function isValidThemeId(id) {

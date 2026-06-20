@@ -39,3 +39,12 @@ export function toCatalogProduct(doc) {
 export function toCatalogList(docs) {
   return (docs || []).map(toCatalogProduct);
 }
+
+// Fields to exclude from all product detail responses — RAG-internal fields
+// that are meaningless to the frontend and add ~8KB per document.
+export const DETAIL_EXCLUDE = {
+  embedding: 0,
+  embedding_text: 0,
+  advisor_context: 0,
+  embedding_model: 0,
+};

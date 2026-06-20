@@ -75,12 +75,17 @@ class ChatRequest(BaseModel):
         default_factory=list,
         description="Prior turns [{role, content}, ...] in OpenAI format",
     )
+    session_profile: dict = Field(
+        default_factory=dict,
+        description="Accumulated preferences (finish, basin_type, space, …) from prior turns",
+    )
 
 
 class ChatResponse(BaseModel):
     reply: str
     history: list[ChatMessage]
     products: list[dict] = Field(default_factory=list)
+    session_profile: dict = Field(default_factory=dict)
     meta: dict = Field(default_factory=dict)
 
 
@@ -104,7 +109,7 @@ def chat_turn(body: ChatRequest):
 
     history = [{"role": m.role, "content": m.content} for m in body.history]
     try:
-        result = handle_turn(body.message, history)
+        result = handle_turn(body.message, history, body.session_profile)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -116,6 +121,7 @@ def chat_turn(body: ChatRequest):
         reply=result["reply"],
         history=out_history,
         products=result.get("products") or [],
+        session_profile=result.get("session_profile") or {},
         meta=result.get("meta") or {},
     )
 

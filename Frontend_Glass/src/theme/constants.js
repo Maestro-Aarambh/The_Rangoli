@@ -17,4 +17,8 @@ export const VALID_THEME_IDS = [
   "clay",
   "skeuomorphism",
   "neo-brutalism",
+  "neomorphism",
+  "maximalism",
+  "bento-grid",
+  "spatial-ui",
 ];

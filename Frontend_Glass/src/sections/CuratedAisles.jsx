@@ -30,8 +30,8 @@ const categories = [
 
 function CuratedAisles() {
   return (
-    <section className="px-4 sm:px-6 lg:px-12 py-12 sm:py-16 lg:py-20 bg-surface flow-section border-b">
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8 sm:mb-10">
+    <section className="px-4 sm:px-6 lg:px-12 py-12 sm:py-16 lg:py-20 bg-surface flow-section border-b theme-bento-tray theme-spatial-stage">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8 sm:mb-10 theme-bento-header theme-spatial-layer">
         <div className="max-w-xl">
           <h2 className="font-display text-title sm:text-3xl lg:text-[32px] font-normal text-ink mb-3 flow-lead-wide">
             Choose the room you want to get right first
@@ -50,9 +50,11 @@ function CuratedAisles() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="theme-layout-aisles">
         {categories.map((cat, index) => (
-          <CategoryCard key={cat.title} {...cat} priority={index < 3} />
+          <div key={cat.title} className="theme-layout-aisle-card">
+            <CategoryCard {...cat} priority={index < 3} />
+          </div>
         ))}
       </div>
     </section>
