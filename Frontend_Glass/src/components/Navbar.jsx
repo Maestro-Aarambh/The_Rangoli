@@ -69,11 +69,11 @@ function Navbar() {
           </li>
           <li className="h-full flex items-center">
             <Link
-              to="/contact"
-              className={navLinkClass(pathname === "/contact")}
-              title="Contact our showroom"
+              to="/aqua"
+              className={navLinkClass(pathname === "/aqua")}
+              title="Chat with Aqua, our bathroom advisor"
             >
-              Contact Us
+              Aqua
             </Link>
           </li>
         </ul>
@@ -163,11 +163,12 @@ function Navbar() {
             <span className="mobile-drawer-link-title">About Us</span>
           </Link>
           <Link
-            to="/contact"
-            className={mobileNavClass(pathname === "/contact")}
+            to="/aqua"
+            className={mobileNavClass(pathname === "/aqua")}
             onClick={closeMobile}
           >
-            <span className="mobile-drawer-link-title">Contact Us</span>
+            <span className="mobile-drawer-link-title">Aqua</span>
+            <span className="mobile-drawer-link-desc">Bathroom product advisor</span>
           </Link>
         </div>
 

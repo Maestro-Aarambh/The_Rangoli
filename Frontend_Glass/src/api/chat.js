@@ -1,6 +1,6 @@
 const AQUA_BASE =
   import.meta.env.VITE_AQUA_API_URL?.replace(/\/$/, "") ||
-  "/aqua";
+  "/aqua-api";
 
 /**
  * Send one chat turn to aqua-service (RAG advisor).

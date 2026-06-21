@@ -4,7 +4,14 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
-_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+_client = None
+
+
+def _openai():
+    global _client
+    if _client is None:
+        _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+    return _client
 
 SYSTEM_PROMPT = """You are Aqua, a friendly and knowledgeable bathroom product advisor
 for The Rangoli, a premium sanitaryware showroom in India.
@@ -269,7 +276,7 @@ def _mentions_unknown_product(text: str, product_results: list) -> bool:
 
 
 def _call_llm(messages: list) -> str:
-    response = _client.chat.completions.create(
+    response = _openai().chat.completions.create(
         model="gpt-4o-mini",
         temperature=0.3,
         max_tokens=900,

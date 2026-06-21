@@ -2,16 +2,17 @@
 Aqua HTTP API — wraps showroom-scripts RAG pipeline (read-only import).
 
 Run from this directory:
-  set PYTHONPATH=E:\\final_project\\showroom-scripts
-  uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+  python main.py
 
 Or:
-  python main.py
+  uvicorn main:app --host 127.0.0.1 --port 8000
 """
 from __future__ import annotations
 
 import os
 import sys
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 # ── Import showroom-scripts/rag without editing that package ─────────────────
@@ -36,12 +37,56 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from engine import handle_turn
+_handle_turn = None
+_pipeline_error: str | None = None
+_load_lock = threading.Lock()
+
+
+def _env_missing() -> list[str]:
+    return [
+        k for k in ("OPENAI_API_KEY", "VOYAGE_API_KEY", "MONGO_URI")
+        if not os.environ.get(k)
+    ]
+
+
+def get_handle_turn():
+    """Lazy import — network clients connect on first chat, not at import."""
+    global _handle_turn, _pipeline_error
+    if _handle_turn is not None:
+        return _handle_turn
+    with _load_lock:
+        if _handle_turn is not None:
+            return _handle_turn
+        print("Aqua: loading RAG pipeline...", flush=True)
+        try:
+            from engine import handle_turn
+
+            _handle_turn = handle_turn
+            _pipeline_error = None
+            print("Aqua: pipeline ready", flush=True)
+        except Exception as exc:
+            _pipeline_error = str(exc)
+            print(f"Aqua: pipeline load failed — {exc}", flush=True)
+            raise
+    return _handle_turn
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    missing = _env_missing()
+    if missing:
+        print(f"Aqua: WARNING — missing env vars: {', '.join(missing)}", flush=True)
+        print(f"  Add keys to {_env_showroom} or {_env_local}", flush=True)
+    else:
+        print("Aqua: API ready — pipeline loads on first chat message", flush=True)
+    yield
+
 
 app = FastAPI(
     title="Aqua Chat API",
     description="HTTP wrapper for The Rangoli bathroom advisor (showroom-scripts RAG)",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 _cors_origins = os.environ.get(
@@ -49,7 +94,6 @@ _cors_origins = os.environ.get(
     "http://localhost:5173,http://localhost:5174,http://localhost:3000,"
     "http://127.0.0.1:5173,http://127.0.0.1:5174",
 ).split(",")
-# Any localhost / 127.0.0.1 port (Vite may use 5174, 5175, … when 5173 is taken)
 _cors_origin_regex = os.environ.get(
     "AQUA_CORS_ORIGIN_REGEX",
     r"http://(localhost|127\.0\.0\.1):\d+",
@@ -89,6 +133,17 @@ class ChatResponse(BaseModel):
     meta: dict = Field(default_factory=dict)
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "Aqua Chat API",
+        "status": "running",
+        "health": "/health",
+        "chat": "POST /v1/chat",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 def health():
     missing = [
@@ -99,6 +154,8 @@ def health():
         "ok": len(missing) == 0,
         "showroom_scripts": str(_SHOWROOM_SCRIPTS),
         "missing_env": missing,
+        "pipeline_loaded": _handle_turn is not None,
+        "pipeline_error": _pipeline_error,
     }
 
 
@@ -109,7 +166,7 @@ def chat_turn(body: ChatRequest):
 
     history = [{"role": m.role, "content": m.content} for m in body.history]
     try:
-        result = handle_turn(body.message, history, body.session_profile)
+        result = get_handle_turn()(body.message, history, body.session_profile)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -135,4 +192,24 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.environ.get("AQUA_PORT", "8000"))
-    uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True)
+    missing = _env_missing()
+    if missing:
+        print(f"ERROR: missing environment variables: {', '.join(missing)}", flush=True)
+        print(f"  Copy keys into {_env_showroom} or {_env_local}", flush=True)
+        sys.exit(1)
+
+    use_reload = os.environ.get("AQUA_RELOAD", "").lower() in ("1", "true", "yes")
+    if sys.platform == "win32" and "AQUA_RELOAD" not in os.environ:
+        use_reload = False
+
+    print(f"Aqua: starting http://127.0.0.1:{port}", flush=True)
+    if use_reload:
+        print("Aqua: reload enabled (set AQUA_RELOAD=0 to disable on Windows)", flush=True)
+
+    uvicorn.run(
+        "main:app",
+        host="127.0.0.1",
+        port=port,
+        reload=use_reload,
+        log_level="info",
+    )

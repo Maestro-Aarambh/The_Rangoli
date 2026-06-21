@@ -37,7 +37,7 @@ _BUNDLE_CATEGORY_PATTERNS = {
     "basins":        re.compile(r"\b(basin|wash\s*basin)\b", re.I),
     "faucets":       re.compile(r"\b(faucet|tap|mixer|cock)\b", re.I),
     "showers":       re.compile(r"\b(shower|hand\s*shower|overhead)\b", re.I),
-    "sanitarywares": re.compile(r"\b(wc\b|toilet|commode|ewc|closet)\b", re.I),
+    "sanitarywares": re.compile(r"\b(wcs?\b|toilet|commode|ewc|closet|smart\s+toilet)\b", re.I),
 }
 
 _BUNDLE_INTENT_RE = re.compile(
@@ -126,7 +126,7 @@ _NAMES_OWN_PRODUCT_RE = re.compile(
 
 _IN_SCOPE_RE = re.compile(
     r"\b("
-    r"basin|faucet|tap|mixer|toilet|commode|pot\b|ewc|wc\b|shower|bathroom|bath\s*room|"
+    r"basin|faucet|tap|mixer|toilet|commode|pot\b|ewc|wcs?\b|shower|bathroom|bath\s*room|"
     r"plumb|sanitary|sanitaryware|trap|s-trap|p-trap|pipe|piping|geyser|cistern|"
     r"diverter|spout|cock\b|valve|chrome|pedestal|closet|bidet|spray|rough[\s-]?in|"
     r"parryware|cera|rangoli|showroom|catalogue|catalog|"
@@ -212,7 +212,7 @@ _FINISH_FOLLOW_UP_RE = re.compile(
 )
 
 _HISTORY_PRODUCT_RE = re.compile(
-    r"\b(basin|faucet|tap|mixer|shower|wc\b|toilet|commode|sink|kitchen|"
+    r"\b(basin|faucet|tap|mixer|shower|wcs?\b|toilet|commode|sink|kitchen|"
     r"parryware|sku|₹|rs\.?|price|chrome|mounting|mount(?:ed)?|cock)\b",
     re.I,
 )
@@ -320,7 +320,7 @@ def is_design_follow_up(query: str, history: list | None) -> bool:
 
 
 _PRODUCT_BROWSE_RE = re.compile(
-    r"\b(products?|mixer|basin|faucet|tap|shower|wc\b|toilet|commode|closet|"
+    r"\b(products?|mixer|basin|faucet|tap|shower|wcs?\b|toilet|commode|closet|"
     r"sink|kitchen|price|budget|under\s*\d|recommend|suggest|show|options?|catalogue|"
     r"technolog(?:y|ical)|smart|modern|sleek|wall[\s-]?(?:hung|mount(?:ed)?)|"
     r"deck[\s-]?mount(?:ed)?|floor[\s-]?mount(?:ed)?|"
@@ -331,6 +331,35 @@ _PRODUCT_BROWSE_RE = re.compile(
 
 def is_product_focused_query(query: str) -> bool:
     return bool(_PRODUCT_BROWSE_RE.search(query))
+
+
+_SHOW_PRODUCT_RE = re.compile(
+    r"\b(show|see|display|list)\s+(me\s+)?(?:(?:some|a\s+few|your)\s+)?",
+    re.I,
+)
+
+
+def wants_product_cards_only(query: str, catalog_browse: bool = False) -> bool:
+    """
+    Customer wants to view/browse products — UI renders cards, not a text list.
+
+    Triggers on phrasing like "show me basin mixers" or multi-category showcase
+    browse. Skips knowledge/comparison turns that happen to contain "show".
+    """
+    if catalog_browse:
+        return True
+    q = query.strip()
+    if not q:
+        return False
+    if re.search(r"\b(show|tell)\s+me\s+how\b", q, re.I):
+        return False
+    if re.search(r"\b(show|explain)\b.*\b(difference|compare|vs\.?)\b", q, re.I):
+        return False
+    if _SHOW_PRODUCT_RE.search(q) or re.search(r"^(show|list|display)\b", q, re.I):
+        return is_product_focused_query(q)
+    if re.search(r"\b(show|see|display|list)\b", q, re.I):
+        return is_product_focused_query(q)
+    return False
 
 
 def is_interior_design_query(query: str) -> bool:
@@ -460,7 +489,7 @@ def history_implies_multi_category(history: list | None) -> bool:
     if len(bundle_categories_mentioned(text)) >= 2:
         return True
     return bool(re.search(
-        r"\b(basin|faucet|tap|mixer|shower|wc\b|toilet|commode|sanitaryware)\b",
+        r"\b(basin|faucet|tap|mixer|shower|wcs?\b|toilet|commode|sanitaryware)\b",
         text,
         re.I,
     ))
@@ -474,6 +503,8 @@ def should_diversify_products(
 ) -> bool:
     """Broad or follow-up style queries should span basins, faucets, showers, WCs."""
     if filters.get("source_collection") or filters.get("category_canonical"):
+        return False
+    if len(bundle_categories_mentioned(query)) == 1:
         return False
     if rewriter_output.get("curated_bundle") or rewriter_output.get("catalog_browse"):
         return False

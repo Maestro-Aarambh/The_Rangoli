@@ -3,11 +3,23 @@ from __future__ import annotations
 
 from typing import Any
 
-from rag.guardrails import check_input, trim_history
+from rag.guardrails import check_input, trim_history, wants_product_cards_only
 from rag.router import route
 from rag.advisor import advise
 
 from products import products_for_ui
+
+
+def _history_from_products(products: list[dict]) -> str:
+    """Compact assistant turn for follow-ups when UI shows cards only."""
+    if not products:
+        return ""
+    lines = [
+        f"- {p.get('name') or 'Product'}"
+        + (f" (SKU {p['sku']})" if p.get("sku") else "")
+        for p in products
+    ]
+    return "Products shown:\n" + "\n".join(lines)
 
 
 def _merge_prefs(profile: dict, new_prefs: dict) -> dict:
@@ -78,20 +90,35 @@ def handle_turn(
     if new_prefs:
         _session_profile = _merge_prefs(_session_profile, new_prefs)
 
-    response = advise(
-        route_output,
-        conversation_history=advise_history,
-        standalone=guard["standalone"],
-        session_profile=_session_profile if _session_profile else None,
+    cards_only = (
+        wants_product_cards_only(
+            user_input,
+            catalog_browse=guard.get("catalog_browse", False),
+        )
+        and not route_output.get("needs_clarification")
+        and route_output.get("query_type") != "knowledge"
     )
 
-    ui_products = products_for_ui(
-        route_output.get("product_results"),
-        reply=response,
-    )
+    if cards_only and route_output.get("product_results"):
+        ui_products = products_for_ui(route_output.get("product_results"), reply="")
+        response = ""
+        history_content = _history_from_products(ui_products)
+    else:
+        response = advise(
+            route_output,
+            conversation_history=advise_history,
+            standalone=guard["standalone"],
+            session_profile=_session_profile if _session_profile else None,
+        )
+        ui_products = products_for_ui(
+            route_output.get("product_results"),
+            reply=response,
+        )
+        history_content = response
+        cards_only = False
 
     history.append({"role": "user", "content": user_input})
-    history.append({"role": "assistant", "content": response})
+    history.append({"role": "assistant", "content": history_content})
 
     return {
         "reply": response,
@@ -103,6 +130,7 @@ def handle_turn(
             "standalone": guard["standalone"],
             "catalog_browse": guard.get("catalog_browse", False),
             "curated_bundle": guard.get("curated_bundle", False),
+            "cards_only": cards_only and bool(ui_products),
             "query_type": route_output.get("query_type"),
             "needs_clarification": route_output.get("needs_clarification", False),
             "product_count": len(ui_products),

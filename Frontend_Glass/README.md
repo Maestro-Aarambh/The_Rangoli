@@ -26,7 +26,7 @@ Choice is saved in `localStorage` (`rangoli-theme`).
 | **Backend_RAG** | 3001 | Product API → `RangoliRAG.products` |
 | **aqua-service** | 8000 | RAG advisor chat (`/v1/chat`) |
 
-Vite proxies `/api` → `:3001` and `/aqua` → `:8000`.
+Vite proxies `/api` → `:3001` and `/aqua-api` → `:8000`.
 
 **Terminal 1 — catalog API**
 
@@ -56,7 +56,7 @@ npm run dev
 
 Open http://localhost:5175 — browse categories, **Search**, or click the **chat bubble** (bottom-right) to talk to Aqua.
 
-Optional: copy `.env.example` to `.env` for `VITE_API_BASE_URL` and `VITE_AQUA_API_URL` (defaults `/api` and `/aqua` use the proxy).
+Optional: copy `.env.example` to `.env` for `VITE_API_BASE_URL` and `VITE_AQUA_API_URL` (defaults `/api` and `/aqua-api` use the proxy).
 
 ## Run (frontend only)
 

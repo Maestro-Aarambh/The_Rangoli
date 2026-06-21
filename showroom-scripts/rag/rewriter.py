@@ -5,7 +5,14 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 load_dotenv()
-_client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+_client = None
+
+
+def _openai():
+    global _client
+    if _client is None:
+        _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+    return _client
 
 CATALOGUE_CONTEXT = """
 PRODUCT COLLECTIONS:
@@ -167,6 +174,27 @@ RULES:
       unless the customer explicitly asks for pedestal.
     - Do NOT set category_canonical or mounting_type filters from space constraints
       alone — encode space needs only in rewritten_query and space_constraint.
+10a. SINGLE CATEGORY OVERRIDE — when the query names a specific product type as its
+     primary noun, NEVER set multi_category=true even if related words appear:
+     - "basin tap", "basin mixer", "basin faucet" → source_collection=faucets only.
+       "basin" here modifies "tap/mixer/faucet", it is NOT requesting a basin product
+       alongside a tap.
+     - "smart WC", "smart toilet", "rimless WC", "wall hung WC" →
+       source_collection=sanitarywares, category_canonical=the WC type,
+       multi_category=false. "options in smart WCs" is browsing one category, not
+       requesting multiple product families.
+     - "overhead shower", "hand shower", "rain shower" → source_collection=showers only.
+     Rule: if ONE product family is clearly the subject of the sentence,
+     multi_category=false regardless of other words nearby.
+10b. LARGE BATHROOM / EMPTY SPACE queries — when the customer mentions a large or
+     empty bathroom wanting to fill or design it:
+     - "big bathroom looking empty", "large bathroom feels bare", "spacious bathroom
+       need products", "want to fill my bathroom" → query_type="both",
+       multi_category=true, needs_clarification=false.
+     - Treat this the same as a broad style query — they want multiple product
+       families suggested, plus possible interior design guidance.
+     - Do NOT ask for clarification — the intent (fill a large bathroom with multiple
+       products) is clear even without a specific product noun.
 11. CONVERSATION HISTORY — when prior messages are provided:
     - Follow-ups ("what about black", "the second one", "cheaper option") must
       preserve ALL constraints from earlier turns: room size, finish, budget,
@@ -199,13 +227,18 @@ RULES:
       (e.g. "chrome basin mixer what wall tile colour coordinates warm lighting").
     - needs_clarification = false if a finish or fixture is mentioned or inferable from
       conversation history.
-15. BROAD STYLE / TECHNOLOGY — modern, sleek, new-age, smart, innovative (no single
-    product family named):
+15. BROAD STYLE / TECHNOLOGY — modern, sleek, new-age, smart, innovative when NO single
+    product family is named:
     - query_type = "product" or "both"; needs_clarification = false.
     - Set multi_category = true; do NOT set source_collection filter.
     - Rewritten_query must span basins, faucets, showers, and sanitaryware/WC.
     - Preserve space_constraint from conversation history when present.
     - Style follow-ups after a multi-fixture conversation inherit the same scope.
+16. STYLE + NAMED FAMILY — e.g. "smart wcs", "modern basin mixers", "sleek showers":
+    - query_type = "product"; multi_category = false.
+    - Set source_collection to the named family only (sanitarywares for wc/wcs/toilet).
+    - Rewritten_query must include the style word AND the product family (smart toilet WC).
+    - Do NOT pull basins, faucets, or showers when the customer named one family.
 """
 
 VALID_FINISHES = frozenset({
@@ -412,7 +445,7 @@ def rewrite(
             messages.extend(conversation_history)
         messages.append({"role": "user", "content": query})
 
-    response = _client.chat.completions.create(
+    response = _openai().chat.completions.create(
         model="gpt-4o-mini",
         temperature=0,
         response_format={"type": "json_object"},
@@ -520,24 +553,36 @@ def rewrite(
                 f"{rq} coordinated matching bathroom suite basin faucet shower WC toilet"
             )
 
-    from rag.guardrails import is_broad_style_query
+    from rag.guardrails import is_broad_style_query, bundle_categories_mentioned
 
+    mentioned_cats = bundle_categories_mentioned(query)
     if not curated_bundle and (
         result.get("multi_category") or is_broad_style_query(query)
     ):
-        clean_filters.clear()
-        result["multi_category"] = True
-        result["catalog_browse"] = False
-        if result.get("query_type") not in ("product", "both"):
-            result["query_type"] = "both"
-        result["needs_clarification"] = False
-        result["clarification_question"] = None
-        rq = result.get("rewritten_query") or query
-        if not re.search(r"\b(basin|faucet|shower|wc|toilet)\b", rq, re.I):
-            result["rewritten_query"] = (
-                f"{rq} modern contemporary basin faucet shower WC toilet sanitaryware "
-                "new age technology smart innovative"
-            )
+        if len(mentioned_cats) == 1:
+            result["multi_category"] = False
+            result["catalog_browse"] = False
+            clean_filters["source_collection"] = {"$eq": mentioned_cats[0]}
+            result["query_type"] = "product"
+            result["needs_clarification"] = False
+            result["clarification_question"] = None
+            rq = result.get("rewritten_query") or query
+            if not re.search(r"\b(smart|technology|innovative|modern|sleek|new[\s-]?age)\b", rq, re.I):
+                result["rewritten_query"] = f"{rq} smart modern technology"
+        else:
+            clean_filters.clear()
+            result["multi_category"] = True
+            result["catalog_browse"] = False
+            if result.get("query_type") not in ("product", "both"):
+                result["query_type"] = "both"
+            result["needs_clarification"] = False
+            result["clarification_question"] = None
+            rq = result.get("rewritten_query") or query
+            if not re.search(r"\b(basin|faucet|shower|wcs?\b|toilet)\b", rq, re.I):
+                result["rewritten_query"] = (
+                    f"{rq} modern contemporary basin faucet shower WC toilet sanitaryware "
+                    "new age technology smart innovative"
+                )
 
     result["filters"]           = clean_filters
     result["include_concealed"] = result.get("include_concealed", False)

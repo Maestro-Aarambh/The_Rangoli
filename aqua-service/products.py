@@ -3,11 +3,20 @@ from __future__ import annotations
 
 import os
 import re
+from pathlib import Path
 
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
-load_dotenv()
+_aqua_root = Path(__file__).resolve().parent
+_showroom_env = _aqua_root.parent / "showroom-scripts" / ".env"
+_local_env = _aqua_root / ".env"
+if _showroom_env.is_file():
+    load_dotenv(_showroom_env)
+if _local_env.is_file():
+    load_dotenv(_local_env, override=False)
+
+_MONGO_OPTS = {"serverSelectionTimeoutMS": 8000, "connectTimeoutMS": 8000}
 
 _CATEGORY_ROUTE = {
     "basins": "basins",
@@ -16,8 +25,16 @@ _CATEGORY_ROUTE = {
     "sanitarywares": "sanitaryware",
 }
 
-_client = MongoClient(os.environ["MONGO_URI"])
-_rag_products = _client["RangoliRAG"]["products"]
+_client = None
+_rag_products = None
+
+
+def _products_col():
+    global _client, _rag_products
+    if _rag_products is None:
+        _client = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)
+        _rag_products = _client["RangoliRAG"]["products"]
+    return _rag_products
 
 
 def _first_image(doc: dict) -> str | None:
@@ -62,7 +79,7 @@ def _enrich_from_db(doc: dict) -> dict:
     if not needs:
         return doc
 
-    row = _rag_products.find_one(
+    row = _products_col().find_one(
         {"sku": {"$regex": f"^{re.escape(sku)}$", "$options": "i"}},
         {
             "_id": 1,

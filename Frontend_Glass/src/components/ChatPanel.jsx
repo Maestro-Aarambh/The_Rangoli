@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { sendChatMessage } from "@/api/chat";
 import ChatProductCards from "./ChatProductCards";
 
@@ -11,6 +12,20 @@ function formatMeta(meta) {
   if (meta.needs_clarification) parts.push("clarification");
   if (meta.retrieved_count) parts.push(`retrieved ${meta.retrieved_count}`);
   return parts.length ? parts.join(" · ") : null;
+}
+
+function buildAssistantContent(reply, products) {
+  // Silently append product names and SKUs to the stored content so the RAG
+  // pipeline can resolve follow-up references like "explain more about the
+  // Intellectra one" — apiHistory() only sends {role, content}, not products,
+  // so SKUs must travel inside content. The injected line is never shown to
+  // the user (text is hidden when cards are present).
+  if (!products?.length) return reply;
+  const refs = products
+    .filter((p) => p.name || p.sku)
+    .map((p) => `${p.name || ""}${p.sku ? ` (SKU ${p.sku})` : ""}`)
+    .join(", ");
+  return `${reply}\n[Products shown: ${refs}]`;
 }
 
 function apiHistory(messages) {
@@ -95,15 +110,32 @@ function PanelContent({
         {history.map((msg, i) => (
           <div key={`${msg.role}-${i}`}>
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div
-                className={`max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${
-                  msg.role === "user"
-                    ? "bg-ink text-white"
-                    : "bg-surface border border-line text-ink theme-panel"
-                }`}
-              >
-                {msg.content}
-              </div>
+              {/* Hide assistant text when product cards cover the response */}
+              {(msg.role !== "assistant" || !msg.products?.length) && (
+                msg.role === "user" ? (
+                  <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white">
+                    {msg.content}
+                  </div>
+                ) : (
+                  <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed bg-surface border border-line text-ink theme-panel">
+                    <ReactMarkdown
+                      components={{
+                        p:      ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                        ul:     ({ children }) => <ul className="mb-2 pl-4 space-y-0.5 list-disc">{children}</ul>,
+                        ol:     ({ children }) => <ol className="mb-2 pl-4 space-y-0.5 list-decimal">{children}</ol>,
+                        li:     ({ children }) => <li className="leading-snug">{children}</li>,
+                        strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
+                        em:     ({ children }) => <em className="italic">{children}</em>,
+                        h3:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
+                        h4:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
+                        code:   ({ children }) => <span className="font-mono text-xs">{children}</span>,
+                      }}
+                    >
+                      {msg.content.replace(/\n\[Products shown:[^\]]*\]/g, "")}
+                    </ReactMarkdown>
+                  </div>
+                )
+              )}
             </div>
             {msg.role === "assistant" && msg.products?.length > 0 && (
               <div className="flex justify-start">
@@ -173,7 +205,6 @@ function PanelContent({
 
 export default function ChatPanel({ open, onClose }) {
   const [history, setHistory] = useState([]);
-  const [sessionProfile, setSessionProfile] = useState({});
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -219,7 +250,6 @@ export default function ChatPanel({ open, onClose }) {
 
   const handleClear = () => {
     setHistory([]);
-    setSessionProfile({});
     setInput("");
     setError("");
     setLastMeta(null);
@@ -240,17 +270,16 @@ export default function ChatPanel({ open, onClose }) {
     setHistory([...prior, { role: "user", content: text }]);
 
     try {
-      const result = await sendChatMessage(text, apiHistory(prior), sessionProfile);
+      const result = await sendChatMessage(text, apiHistory(prior));
       setHistory([
         ...prior,
         { role: "user", content: text },
         {
           role: "assistant",
-          content: result.reply,
+          content: buildAssistantContent(result.reply, result.products),
           products: result.products ?? [],
         },
       ]);
-      setSessionProfile(result.session_profile ?? {});
       setLastMeta(result.meta ?? null);
     } catch (err) {
       setError(

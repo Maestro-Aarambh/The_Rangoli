@@ -31,7 +31,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import { Toaster } from "./components/ui/toaster";
 import { ThemeProvider } from "@/theme";
 import { ChatProvider, useChat } from "@/context/ChatContext";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 
 const Home          = lazy(() => import("./pages/Home"));
 const Faucets       = lazy(() => import("./pages/Faucets"));
@@ -39,6 +39,7 @@ const Basins        = lazy(() => import("./pages/Basins"));
 const Showers       = lazy(() => import("./pages/Showers"));
 const Sanitaryware  = lazy(() => import("./pages/Sanitaryware"));
 const About         = lazy(() => import("./pages/About"));
+const Aqua          = lazy(() => import("./pages/Aqua"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 
 function PageFallback() {
@@ -61,7 +62,15 @@ function RedirectShowroomDetail() {
 
 function ChatLayer() {
   const { chatOpen, closeChat } = useChat();
+  const { pathname } = useLocation();
+  if (pathname === "/aqua") return null;
   return <ChatPanel open={chatOpen} onClose={closeChat} />;
+}
+
+function ChatBubbleLayer() {
+  const { pathname } = useLocation();
+  if (pathname === "/aqua") return null;
+  return <ChatBubble />;
 }
 
 function AppShell() {
@@ -74,6 +83,8 @@ function AppShell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
+          <Route path="/aqua" element={<Aqua />} />
+          <Route path="/contact" element={<Navigate to="/aqua" replace />} />
           <Route path="/faucets" element={<Faucets />} />
           <Route path="/basins"  element={<Basins />} />
           <Route path="/showers" element={<Showers />} />
@@ -88,7 +99,7 @@ function AppShell() {
       </Suspense>
 
       <ChatLayer />
-      <ChatBubble />
+      <ChatBubbleLayer />
       <Toaster />
     </>
   );

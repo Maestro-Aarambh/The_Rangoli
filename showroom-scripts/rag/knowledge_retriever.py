@@ -6,21 +6,43 @@ voyage-context-3 for the query embedding (input_type="query"), matching the
 model used to embed the article chunks.
 """
 import os
+from pathlib import Path
+
 from pymongo import MongoClient
 from dotenv import load_dotenv
-import voyageai
 
-load_dotenv()
-_vo  = voyageai.Client(api_key=os.environ["VOYAGE_API_KEY"])
-_col = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]["knowledge"]
+_showroom_root = Path(__file__).resolve().parent.parent
+_env_file = _showroom_root / ".env"
+if _env_file.is_file():
+    load_dotenv(_env_file)
+
+_MONGO_OPTS = {"serverSelectionTimeoutMS": 8000, "connectTimeoutMS": 8000}
+
+_vo = None
+_col = None
 
 INDEX_NAME = "knowledge_vector_index"
+
+
+def _voyage_client():
+    global _vo
+    if _vo is None:
+        import voyageai
+        _vo = voyageai.Client(api_key=os.environ["VOYAGE_API_KEY"])
+    return _vo
+
+
+def _knowledge_col():
+    global _col
+    if _col is None:
+        _col = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)["RangoliRAG"]["knowledge"]
+    return _col
 
 
 def _embed_query(text: str) -> list:
     # contextualized_embed expects List[List[str]] even for a single query —
     # one outer list (one "document"), containing one inner chunk (the query).
-    result = _vo.contextualized_embed(
+    result = _voyage_client().contextualized_embed(
         inputs=[[text]],
         model="voyage-context-3",
         input_type="query",
@@ -53,7 +75,7 @@ def retrieve_knowledge(query: str, top_k: int = 4, candidates: int = 15) -> list
             "score": {"$meta": "vectorSearchScore"},
         }}
     ]
-    raw_candidates = list(_col.aggregate(pipeline))
+    raw_candidates = list(_knowledge_col().aggregate(pipeline))
     if not raw_candidates:
         return []
 

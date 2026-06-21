@@ -1,18 +1,39 @@
 import os
 import re
-import voyageai
+from pathlib import Path
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
-load_dotenv()
+_showroom_root = Path(__file__).resolve().parent.parent
+_env_file = _showroom_root / ".env"
+if _env_file.is_file():
+    load_dotenv(_env_file)
 
-_vo  = voyageai.Client(api_key=os.environ["VOYAGE_API_KEY"])
-_col = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]["products"]
+_MONGO_OPTS = {"serverSelectionTimeoutMS": 8000, "connectTimeoutMS": 8000}
+
+_vo = None
+_col = None
+
+
+def _voyage_client():
+    global _vo
+    if _vo is None:
+        import voyageai
+        _vo = voyageai.Client(api_key=os.environ["VOYAGE_API_KEY"])
+    return _vo
+
+
+def _products_col():
+    global _col
+    if _col is None:
+        _col = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)["RangoliRAG"]["products"]
+    return _col
+
 
 INDEX_NAME = "products_vector_index"
 
 def _embed_query(text: str) -> list:
-    result = _vo.embed([text], model="voyage-4", input_type="query")
+    result = _voyage_client().embed([text], model="voyage-4", input_type="query")
     return result.embeddings[0]
 
 
@@ -58,7 +79,7 @@ def retrieve(query, filters=None, top_k=5, candidates=50, include_concealed=Fals
         }}
     ]
 
-    return list(_col.aggregate(pipeline))
+    return list(_products_col().aggregate(pipeline))
 
 
 def retrieve_for_reranking(query, filters=None, include_concealed=False):
@@ -75,7 +96,7 @@ def fetch_product_by_sku(sku: str) -> dict | None:
     """Load one product by SKU for ordinal follow-ups."""
     if not sku:
         return None
-    doc = _col.find_one(
+    doc = _products_col().find_one(
         {"sku": {"$regex": f"^{re.escape(sku)}$", "$options": "i"}},
         {
             "_id": 0,

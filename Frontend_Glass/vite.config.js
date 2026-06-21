@@ -39,10 +39,10 @@ export default defineConfig({
         target: "http://localhost:3001",
         changeOrigin: true,
       },
-      "/aqua": {
+      "/aqua-api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/aqua/, ""),
+        rewrite: (path) => path.replace(/^\/aqua-api/, ""),
       },
     },
   },
@@ -53,10 +53,10 @@ export default defineConfig({
         target: "http://localhost:3001",
         changeOrigin: true,
       },
-      "/aqua": {
+      "/aqua-api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/aqua/, ""),
+        rewrite: (path) => path.replace(/^\/aqua-api/, ""),
       },
     },
   },
