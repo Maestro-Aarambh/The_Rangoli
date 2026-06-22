@@ -155,8 +155,12 @@ RULES:
    Never invent or shorten category names.
 5. If query_type is "knowledge", set ALL filters to null. Knowledge queries
    never filter products.
-6. needs_clarification = true ONLY when the query has zero product type, price,
-   finish, or specific requirement. Never clarify if ANY specific detail is present.
+6. needs_clarification = true ONLY when the query names NO product family at all
+   (e.g. "something for bathroom", "help me"). Never clarify if the customer names
+   a product family — faucet/tap/mixer, basin, shower, toilet/WC — even without a
+   sub-type. For those, needs_clarification = false, set source_collection, retrieve
+   products, and let the advisor show a few options or ask which sub-type they need
+   (basin mixer vs wall mixer, wall-hung vs floor-mount WC, etc.).
 7. price_max / price_min are in INR. Convert "5k" to 5000, "10 thousand" to 10000.
 8. include_concealed = true ONLY if the customer explicitly uses words like
    "concealed", "in-wall", "rough-in part", "diverter body", or similar —
@@ -174,18 +178,31 @@ RULES:
       unless the customer explicitly asks for pedestal.
     - Do NOT set category_canonical or mounting_type filters from space constraints
       alone — encode space needs only in rewritten_query and space_constraint.
-10a. SINGLE CATEGORY OVERRIDE — when the query names a specific product type as its
-     primary noun, NEVER set multi_category=true even if related words appear:
-     - "basin tap", "basin mixer", "basin faucet" → source_collection=faucets only.
-       "basin" here modifies "tap/mixer/faucet", it is NOT requesting a basin product
-       alongside a tap.
-     - "smart WC", "smart toilet", "rimless WC", "wall hung WC" →
-       source_collection=sanitarywares, category_canonical=the WC type,
-       multi_category=false. "options in smart WCs" is browsing one category, not
-       requesting multiple product families.
-     - "overhead shower", "hand shower", "rain shower" → source_collection=showers only.
-     Rule: if ONE product family is clearly the subject of the sentence,
-     multi_category=false regardless of other words nearby.
+10a. PRODUCT MODIFIER DISAMBIGUATION — these are single-category faucet queries,
+     NOT multi-category requests. "basin" here modifies the type of tap, it does
+     NOT mean the customer wants a basin product alongside the tap:
+     - "basin tap", "basin mixer", "basin faucet", "basin cock"
+       → source_collection = faucets, multi_category = false
+     - "sink tap", "sink mixer", "sink cock"
+       → source_collection = faucets, category_canonical = Sink Mixer, multi_category = false
+     - "shower head", "rain shower", "overhead shower", "hand shower"
+       → source_collection = showers, multi_category = false
+     - "smart WC", "rimless WC", "wall hung WC", "floor mount WC"
+       → source_collection = sanitarywares, multi_category = false
+     Rule: if a product type word (tap/mixer/shower/WC/basin/faucet) is clearly
+     the SUBJECT of the sentence with another product word as a MODIFIER,
+     source_collection must be set to the subject's collection only.
+     multi_category must be false.
+     Additionally: "wall mount basin tap for a small bathroom" is query_type =
+     "product", space_constraint = "compact" — NOT "both". Do not set "both"
+     unless the query explicitly asks a maintenance, knowledge, or how-to question
+     alongside wanting a product.
+10c. BROAD CATEGORY BROWSE — "I need a faucet", "show me basins", "options in showers":
+     - query_type = "product", needs_clarification = false, multi_category = false
+     - Set source_collection to the named family only
+     - Do NOT use clarification_question or out_of_scope redirect for these
+     - Rewritten_query should span common sub-types in that family (e.g. for faucets:
+       basin mixer, wall mixer, pillar cock, sink mixer)
 10b. LARGE BATHROOM / EMPTY SPACE queries — when the customer mentions a large or
      empty bathroom wanting to fill or design it:
      - "big bathroom looking empty", "large bathroom feels bare", "spacious bathroom
@@ -653,6 +670,57 @@ def rewrite(
         clean_filters.pop("source_collection", None)
         clean_filters.pop("category_canonical", None)
         result["filters"] = clean_filters
+
+    # Customer named one product family (faucet, basin, shower, WC) but maybe not a
+    # sub-type — still retrieve diverse samples; do not block with clarification-only.
+    mentioned_cats = bundle_categories_mentioned(query)
+    _has_sub_type = bool(
+        clean_filters.get("category_canonical")
+        or clean_filters.get("mounting_type")
+        or clean_filters.get("finish_canonical")
+        or clean_filters.get("trap_type")
+        or (clean_filters.get("price") or {}).get("$lte")
+    )
+    if (
+        len(mentioned_cats) == 1
+        and result.get("query_type") in ("product", "both")
+        and not curated_bundle
+        and not catalog_browse
+        and not is_interior_design_query(query)
+        and not _has_sub_type
+    ):
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["multi_category"] = False
+        result["broad_category_browse"] = True
+        clean_filters["source_collection"] = {"$eq": mentioned_cats[0]}
+        result["filters"] = clean_filters
+        rq = result.get("rewritten_query") or query
+        family = mentioned_cats[0]
+        if family == "faucets" and not re.search(
+            r"\b(basin\s+mixer|wall\s+mixer|pillar|bib\s+cock|sink\s+mixer)\b", rq, re.I
+        ):
+            result["rewritten_query"] = (
+                f"{rq} basin mixer wall mixer pillar cock sink mixer chrome Parryware"
+            )
+        elif family == "basins" and not re.search(
+            r"\b(wall\s+hung|counter\s+top|pedestal|table[\s-]?top)\b", rq, re.I
+        ):
+            result["rewritten_query"] = (
+                f"{rq} wall hung counter top pedestal basin white Parryware"
+            )
+        elif family == "showers" and not re.search(
+            r"\b(hand|overhead|rain|panel|column)\b", rq, re.I
+        ):
+            result["rewritten_query"] = (
+                f"{rq} hand shower overhead rain shower panel chrome Parryware"
+            )
+        elif family == "sanitarywares" and not re.search(
+            r"\b(wall\s+hung|floor|one\s+piece|smart|rimless|ewc)\b", rq, re.I
+        ):
+            result["rewritten_query"] = (
+                f"{rq} wall hung floor mount one piece smart rimless WC toilet Parryware"
+            )
 
     # Final safety net — a fully generic query must not bypass clarification,
     # no matter what the LLM or multi-category heuristics decided on their own.

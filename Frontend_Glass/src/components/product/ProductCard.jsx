@@ -1,9 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import ResponsiveImage from "../ResponsiveImage";
 import { prefetchProduct } from "@/api/products";
 
@@ -59,15 +57,6 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
             {tag}
           </Badge>
         )}
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={(e) => e.stopPropagation()}
-          className="hidden lg:flex absolute top-2 right-2 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 hover:bg-white transition-opacity duration-200 p-0"
-        >
-          <Heart className="w-3 h-3 text-muted" />
-        </Button>
 
         <motion.button
           initial={{ y: "100%" }}

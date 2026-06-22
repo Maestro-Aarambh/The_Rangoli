@@ -48,6 +48,11 @@ function Navbar() {
         </Link>
 
         <ul className="hidden lg:flex items-center gap-8 xl:gap-10 list-none m-0 p-0 h-full">
+          <li className="h-full flex items-center">
+            <Link to="/" className={navLinkClass(pathname === "/")}>
+              Home
+            </Link>
+          </li>
           <li
             className="relative h-full flex items-center"
             onMouseEnter={() => setProductsOpen(true)}
@@ -155,6 +160,13 @@ function Navbar() {
         </ul>
 
         <div className="border-t border-line pt-6 flex flex-col gap-0.5">
+          <Link
+            to="/"
+            className={mobileNavClass(pathname === "/")}
+            onClick={closeMobile}
+          >
+            <span className="mobile-drawer-link-title">Home</span>
+          </Link>
           <Link
             to="/about"
             className={mobileNavClass(pathname === "/about")}

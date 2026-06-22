@@ -154,6 +154,35 @@ _STYLE_CATEGORY_SUFFIX = {
     "sanitarywares": "modern smart toilet rimless wall hung WC technology",
 }
 
+# Sub-type search strings for broad single-family browse (one pick per sub-type).
+_COLLECTION_DIVERSIFY_QUERIES = {
+    "faucets": [
+        "basin mixer chrome Parryware",
+        "wall mixer chrome Parryware",
+        "pillar cock chrome Parryware",
+        "sink mixer chrome Parryware",
+        "bib cock wall tap chrome",
+    ],
+    "basins": [
+        "wall hung basin white Parryware",
+        "counter top basin white Parryware",
+        "pedestal basin white Parryware",
+        "table top basin white Parryware",
+    ],
+    "showers": [
+        "overhead shower chrome Parryware",
+        "hand shower chrome Parryware",
+        "shower panel chrome Parryware",
+        "rain shower chrome Parryware",
+    ],
+    "sanitarywares": [
+        "wall hung WC toilet Parryware",
+        "floor mounted water closet Parryware",
+        "one piece WC toilet Parryware",
+        "smart toilet rimless Parryware",
+    ],
+}
+
 
 def _retrieval_query(rewritten_query: str, space_constraint: Optional[str]) -> str:
     if space_constraint != "compact":
@@ -223,6 +252,67 @@ def _fetch_products(
     reranked = rerank(search_query, candidates, top_k=rerank_k)
     reranked = _apply_space_constraint(reranked, space_constraint)
     return reranked[:top_k]
+
+
+def _fetch_diverse_in_collection(
+    collection: str,
+    rewritten_query: str,
+    include_concealed: bool = False,
+    space_constraint: Optional[str] = None,
+    max_total: int = 5,
+) -> list[dict]:
+    """One top pick per sub-type within a single product family."""
+    sample_queries = _COLLECTION_DIVERSIFY_QUERIES.get(collection)
+    if not sample_queries:
+        return _fetch_products(
+            rewritten_query,
+            {"source_collection": {"$eq": collection}},
+            include_concealed=include_concealed,
+            space_constraint=space_constraint,
+            top_k=max_total,
+        )
+
+    combined: list[dict] = []
+    seen_keys: set[str] = set()
+    filters = {"source_collection": {"$eq": collection}}
+
+    for sample_q in sample_queries:
+        if len(combined) >= max_total:
+            break
+        search_query = _retrieval_query(sample_q, space_constraint)
+        candidates = retrieve_for_reranking(
+            search_query,
+            filters=filters,
+            include_concealed=include_concealed,
+        )
+        if not candidates:
+            continue
+        reranked = rerank(search_query, candidates, top_k=3)
+        reranked = _apply_space_constraint(reranked, space_constraint)
+        for item in reranked:
+            key = item.get("category_canonical") or item.get("name") or item.get("sku")
+            if key and key not in seen_keys:
+                combined.append(item)
+                seen_keys.add(key)
+                break
+
+    if len(combined) < max_total:
+        extras = _fetch_products(
+            rewritten_query,
+            filters,
+            include_concealed=include_concealed,
+            space_constraint=space_constraint,
+            top_k=max_total,
+        )
+        for item in extras:
+            key = item.get("category_canonical") or item.get("name") or item.get("sku")
+            if key and key not in seen_keys:
+                combined.append(item)
+                seen_keys.add(key)
+            if len(combined) >= max_total:
+                break
+
+    return combined[:max_total]
 
 
 def _category_search_query(
@@ -475,11 +565,27 @@ def route(
                 ]
             catalog_browse = True
         else:
-            product_results = _fetch_products(
-                rq, filters,
-                include_concealed=include_concealed,
-                space_constraint=space_constraint,
-            )
+            if rewriter_output.get("broad_category_browse"):
+                collection = (filters or {}).get("source_collection", {}).get("$eq")
+                if collection:
+                    product_results = _fetch_diverse_in_collection(
+                        collection,
+                        rq,
+                        include_concealed=include_concealed,
+                        space_constraint=space_constraint,
+                    )
+                else:
+                    product_results = _fetch_products(
+                        rq, filters,
+                        include_concealed=include_concealed,
+                        space_constraint=space_constraint,
+                    )
+            else:
+                product_results = _fetch_products(
+                    rq, filters,
+                    include_concealed=include_concealed,
+                    space_constraint=space_constraint,
+                )
             if excluded_collections:
                 product_results = [
                     r for r in product_results
@@ -499,6 +605,7 @@ def route(
         "catalog_browse":         catalog_browse,
         "curated_bundle":         curated_bundle,
         "multi_category":         diversify if not ordinal_follow_up else False,
+        "broad_category_browse":  rewriter_output.get("broad_category_browse", False),
         "ordinal_follow_up":      ordinal_follow_up,
         "product_results":        product_results,
         "knowledge_results":      knowledge_results,

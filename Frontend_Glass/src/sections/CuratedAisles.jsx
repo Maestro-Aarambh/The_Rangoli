@@ -6,7 +6,6 @@ const categories = [
     to: "/basins",
     image:
       " https://lh3.googleusercontent.com/aida-public/AB6AXuC7hSer0t94ZhMS_Sjwr62OxbZ8CpMBqNGEAap7jTpdF8LPLLAw60GAaCeEOmzwZyW04uHhhvVy64y7LdONKaYD0vbNO12WH3bsuxv13lGZ78FhzirdCvHa5NqilVkGFBTnLYzIQHQLBR0B6F7hR4C6EMn4hrp8VZWeLp3pseo_UB5qP7X9WVbbrIjGTA5MFwXmczkaiJazkCsRs3aYU4VQ9zEmKX6qeqaL9M751N62zogt-xvhA61q44mzo1XJl1VHs-sZ7uUCQLs",
-    count: 48,
     title: "Basins",
     outcome: "Wake up to a basin that fits your space — and your routine.",
   },
@@ -14,7 +13,6 @@ const categories = [
     to: "/faucets",
     image:
       "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=800&auto=format&fit=crop",
-    count: 124,
     title: "Faucets",
     outcome: "Land on the finish and flow that completes the room, not just the spec sheet.",
   },
@@ -22,7 +20,6 @@ const categories = [
     to: "/showers",
     image:
       "https://lh3.googleusercontent.com/aida-public/AB6AXuAGnGKoUbEaKAnsKnyO5VJkp4QJS-pxYJuBaAxaEP16cJchcDzYptpW_lUYs5WrdTLObp4yx4Wz7PUdPQWnr3D73yNjixeJ2qXiadBRVUrw8WgJlzt3WWze9hOIA1swaKYDveiP2NTiGqdS2iZCucBvbHXE-aRkb_c9jtBywqhfcwKy5t7eZZhfr5AVgDfdIRfZrDF13vcP0NE_9YGN12Hz2dsXTm--ceol5msyq5_TNA-HO76_YdzfWO54K3MwYLQsquivI9w3Mek",
-    count: 32,
     title: "Showers",
     outcome: "Walk out feeling reset — with pressure and coverage you can trust daily.",
   },

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import ResponsiveImage from "./ResponsiveImage";
 
-function CategoryCard({ to, image, count, title, description, outcome, priority = false }) {
+function CategoryCard({ to, image, title, description, outcome, priority = false }) {
   const lead = outcome || description;
 
   return (
@@ -19,7 +19,6 @@ function CategoryCard({ to, image, count, title, description, outcome, priority 
         <div className="absolute inset-0 hero-gradient-bottom pointer-events-none" />
 
         <div className="absolute bottom-0 left-0 p-4 sm:p-6 text-white theme-aisle-caption">
-          <p className="text-caption text-white/70 mb-2">{count} ways to get it right</p>
           <h3 className="font-display text-display text-xl sm:text-2xl lg:text-[28px] font-normal flow-to-media">
             {title}
           </h3>

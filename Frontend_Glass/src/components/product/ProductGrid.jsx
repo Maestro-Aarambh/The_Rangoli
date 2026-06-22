@@ -276,7 +276,7 @@ function ProductGrid({
                 : loading
                   ? "Updating results…"
                     : loadError
-                    ? "Could not load products"
+                    ? "Nothing here yet"
                     : total === 0
                       ? "Nothing here yet"
                       : `Shortlisted ${products.length} of ${total} for you`}
@@ -312,19 +312,8 @@ function ProductGrid({
               ))}
             </div>
           ) : loadError ? (
-            <div className="status-error text-center max-w-md mx-auto" role="alert">
-              <p className="text-caption text-error mb-2">Connection error</p>
-              <p className="text-body text-muted mb-4">
-                We couldn&apos;t reach the catalog. Check that the backend is running.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-none text-caption"
-                onClick={() => load(activeFilters, sort, currentPage)}
-              >
-                Try again
-              </Button>
+            <div className="py-24 sm:py-32 text-center">
+              <p className="text-[11px] uppercase tracking-[0.3em] text-muted">Product not found</p>
             </div>
           ) : products.length > 0 ? (
             <div className={`${PRODUCT_GRID_CLASS}${loading ? " opacity-60 pointer-events-none" : ""}`}>

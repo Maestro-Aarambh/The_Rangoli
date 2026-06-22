@@ -388,6 +388,18 @@ def advise(
             "not 'database'. Do not repeat the same category five times.\n"
         )
 
+    broad_note = ""
+    if route_output.get("broad_category_browse") and product_results:
+        broad_note = (
+            "\nBroad category browse: the customer named a product family but not a "
+            "specific sub-type (e.g. 'faucet' without saying basin mixer vs wall mixer). "
+            "Show the allowlisted options as a short curated sample — one per sub-type "
+            "when possible. Briefly explain what each type is for, then ask ONE focused "
+            "question to narrow down (e.g. wall-mounted or deck-mounted? basin mixer "
+            "or sink mixer?). Do NOT say you couldn't find products when the allowlist "
+            "has items.\n"
+        )
+
     bundle_note = ""
     if route_output.get("curated_bundle"):
         bundle_note = (
@@ -560,7 +572,7 @@ def advise(
     user_message = f"""Customer's exact message: "{route_output['original_query']}"
 
 (Search interpretation used for retrieval: {route_output['rewritten_query']})
-{profile_note}{follow_up_note}{space_note}{browse_note}{bundle_note}{multi_note}{finish_note}{mismatch_note}{sku_lookup_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
+{profile_note}{follow_up_note}{space_note}{browse_note}{broad_note}{bundle_note}{multi_note}{finish_note}{mismatch_note}{sku_lookup_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
 === ALLOWLIST — you may ONLY recommend these products ===
 {allowlist}
 === END ALLOWLIST ===
