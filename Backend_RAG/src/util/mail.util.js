@@ -42,6 +42,16 @@ function getTransporter() {
   return transporter;
 }
 
+/** Pre-create SMTP client at startup so background sends don't pay first-connection cost. */
+export function warmUpMailTransport() {
+  try {
+    getTransporter();
+    console.log('[mail] SMTP transport ready');
+  } catch (err) {
+    console.warn('[mail] SMTP not configured:', err.message);
+  }
+}
+
 
 function formatINR(amount) {
   return `₹${Number(amount || 0).toLocaleString('en-IN')}`;

@@ -1,26 +1,5 @@
 /**
  * src/App.jsx  — Application root
- *
- * Responsibilities:
- *   1. Wraps the entire app in <BrowserRouter> for client-side routing
- *   2. Renders <Navbar> (fixed top bar) on all pages
- *   3. Defines all <Routes> mapping URL paths → page components
- *   4. Renders <ChatBubble> (floating help icon) on all pages
- *   5. Renders <Toaster> (shadcn/ui toast portal) — required once at root
- *      so toast() calls from anywhere in the app have a place to display
- *
- * Route structure:
- *   /                → Home (hero + curated aisles + gallery + footer)
- *   /faucets         → Faucets listing page (ProductGrid)
- *   /basins          → Basins listing page  (ProductGrid)
- *   /showers         → Showers listing page (ProductGrid)
- *   /faucets/:id     → Individual faucet detail (ProductDetail)
- *   /basins/:id      → Individual basin detail  (ProductDetail)
- *   /showers/:id     → Individual shower detail (ProductDetail)
- *
- * Note: ProductDetail receives `category` as a prop (not from the URL) so
- * the same component can serve all three detail routes without parsing the
- * pathname itself.
  */
 
 import { lazy, Suspense } from "react";
@@ -33,7 +12,7 @@ import { ThemeProvider } from "@/theme";
 import { ChatProvider, useChat } from "@/context/ChatContext";
 import { CartProvider } from "@/context/CartContext";
 import CartDrawer from "@/components/CartDrawer";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 
 const Home          = lazy(() => import("./pages/Home"));
 const Faucets       = lazy(() => import("./pages/Faucets"));
@@ -43,6 +22,7 @@ const Sanitaryware  = lazy(() => import("./pages/Sanitaryware"));
 const About         = lazy(() => import("./pages/About"));
 const Aqua          = lazy(() => import("./pages/Aqua"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const AdminOrdersPage = lazy(() => import("./admin/pages/AdminOrdersPage"));
 
 function PageFallback() {
   return (
@@ -68,6 +48,9 @@ function ChatLayer() {
 }
 
 function AppShell() {
+  const { pathname } = useLocation();
+  const onAdmin = pathname.startsWith("/admin");
+
   return (
     <>
       <ScrollToTop />
@@ -78,6 +61,7 @@ function AppShell() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/aqua" element={<Aqua />} />
+          <Route path="/admin" element={<AdminOrdersPage />} />
           <Route path="/faucets" element={<Faucets />} />
           <Route path="/basins"  element={<Basins />} />
           <Route path="/showers" element={<Showers />} />
@@ -91,9 +75,9 @@ function AppShell() {
         </Routes>
       </Suspense>
 
-      <ChatLayer />
+      {!onAdmin && <ChatLayer />}
       <CartDrawer />
-      <ChatBubble />
+      {!onAdmin && <ChatBubble />}
       <Toaster />
     </>
   );
@@ -105,7 +89,7 @@ export default function App() {
       <BrowserRouter>
         <ChatProvider>
           <CartProvider>
-          <AppShell />
+            <AppShell />
           </CartProvider>
         </ChatProvider>
       </BrowserRouter>

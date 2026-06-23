@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu } from "lucide-react";
+import { Search, ShoppingCart, Menu, LayoutDashboard } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { Button } from "@/components/ui/button";
 import MegaMenu from "./MegaMenu";
@@ -32,6 +32,8 @@ function Navbar() {
   const closeMobile = () => setMobileOpen(false);
   const { itemCount, openCart } = useCart();
   const isProductsActive = navCategories.some((c) => pathname.startsWith(c.to));
+  const isAdminActive = pathname.startsWith("/admin");
+  const isHomeActive = pathname === "/";
 
   return (
     <>
@@ -50,6 +52,11 @@ function Navbar() {
         </Link>
 
         <ul className="hidden lg:flex items-center gap-8 xl:gap-10 list-none m-0 p-0 h-full">
+          <li className="h-full flex items-center">
+            <Link to="/" className={navLinkClass(isHomeActive)}>
+              Home
+            </Link>
+          </li>
           <li
             className="relative h-full flex items-center"
             onMouseEnter={() => setProductsOpen(true)}
@@ -128,12 +135,14 @@ function Navbar() {
           <Button
             variant="ghost"
             size="icon"
-            className="ui-press"
-            aria-label="Account"
-            title="Account (coming soon)"
-            disabled
+            className={`ui-press ${isAdminActive ? "text-brand" : ""}`}
+            aria-label="Admin orders"
+            title="Admin orders"
+            asChild
           >
-            <User className="w-5 h-5 opacity-50" strokeWidth={1.8} />
+            <Link to="/admin">
+              <LayoutDashboard className="w-5 h-5" strokeWidth={1.8} />
+            </Link>
           </Button>
         </div>
       </nav>
@@ -163,6 +172,13 @@ function Navbar() {
 
         <div className="border-t border-line pt-6 flex flex-col gap-0.5">
           <Link
+            to="/"
+            className={mobileNavClass(isHomeActive)}
+            onClick={closeMobile}
+          >
+            <span className="mobile-drawer-link-title">Home</span>
+          </Link>
+          <Link
             to="/about"
             className={mobileNavClass(pathname === "/about")}
             onClick={closeMobile}
@@ -191,6 +207,16 @@ function Navbar() {
               Cart{itemCount > 0 ? ` (${itemCount})` : ""}
             </span>
           </button>
+          <Link
+            to="/admin"
+            className={mobileNavClass(isAdminActive)}
+            onClick={closeMobile}
+          >
+            <span className="mobile-drawer-link-title flex items-center gap-2">
+              <LayoutDashboard className="w-4 h-4" />
+              Orders dashboard
+            </span>
+          </Link>
         </div>
 
         <div className="border-t border-line pt-6 mt-6">

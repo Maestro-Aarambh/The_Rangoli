@@ -1,0 +1,169 @@
+/**
+ * Admin + read APIs for storefront orders (orders collection).
+ */
+
+import Order from '../models/order.model.js';
+
+const VALID_STATUSES = ['pending', 'contacted', 'in_progress', 'shipped', 'closed'];
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
+
+function serializeOrder(doc) {
+  const o = doc.toObject ? doc.toObject() : doc;
+  return {
+    id:        String(o._id),
+    customer:  o.customer,
+    items:     o.items,
+    total:     o.total,
+    status:    o.status,
+    itemCount: (o.items || []).reduce((s, i) => s + (i.qty || 1), 0),
+    createdAt: o.createdAt,
+    updatedAt: o.updatedAt,
+  };
+}
+
+export async function listOrders(req, res, next) {
+  try {
+    const page   = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit  = Math.min(MAX_LIMIT, parseInt(req.query.limit, 10) || DEFAULT_LIMIT);
+    const status = req.query.status?.trim();
+    const search = req.query.search?.trim();
+
+    const filter = {};
+    if (status && VALID_STATUSES.includes(status)) {
+      filter.status = status;
+    }
+    if (search) {
+      const re = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [
+        { 'customer.name': re },
+        { 'customer.phone': re },
+        { 'customer.email': re },
+        { 'items.sku': re },
+      ];
+    }
+
+    const [docs, total] = await Promise.all([
+      Order.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      Order.countDocuments(filter),
+    ]);
+
+    return res.json({
+      orders: docs.map(serializeOrder),
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit) || 1,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getOrderStats(req, res, next) {
+  try {
+    const [byStatus, recent] = await Promise.all([
+      Order.aggregate([
+        { $group: { _id: '$status', count: { $sum: 1 }, revenue: { $sum: '$total' } } },
+      ]),
+      Order.aggregate([
+        {
+          $match: {
+            createdAt: {
+              $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+            },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Kolkata' },
+            },
+            count: { $sum: 1 },
+            revenue: { $sum: '$total' },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+    ]);
+
+    const statusMap = {
+      pending: 0,
+      contacted: 0,
+      in_progress: 0,
+      shipped: 0,
+      closed: 0,
+    };
+    let totalRevenue = 0;
+    let totalOrders = 0;
+    for (const row of byStatus) {
+      if (row._id && statusMap[row._id] !== undefined) {
+        statusMap[row._id] = row.count;
+      }
+      totalOrders += row.count;
+      totalRevenue += row.revenue || 0;
+    }
+
+    return res.json({
+      totals: {
+        orders: totalOrders,
+        revenue: totalRevenue,
+        pending: statusMap.pending,
+        contacted: statusMap.contacted,
+        in_progress: statusMap.in_progress,
+        shipped: statusMap.shipped,
+        closed: statusMap.closed,
+      },
+      volumeByDay: recent.map((r) => ({
+        date: r._id,
+        orders: r.count,
+        revenue: r.revenue || 0,
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getOrderById(req, res, next) {
+  try {
+    const doc = await Order.findById(req.params.id).lean();
+    if (!doc) {
+      return res.status(404).json({ message: 'Order not found.' });
+    }
+    return res.json({ order: serializeOrder(doc) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateOrderStatus(req, res, next) {
+  try {
+    const { status } = req.body;
+    if (!status || !VALID_STATUSES.includes(status)) {
+      return res.status(400).json({
+        message: `status must be one of: ${VALID_STATUSES.join(', ')}`,
+      });
+    }
+
+    const doc = await Order.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true },
+    ).lean();
+
+    if (!doc) {
+      return res.status(404).json({ message: 'Order not found.' });
+    }
+
+    return res.json({ order: serializeOrder(doc) });
+  } catch (err) {
+    next(err);
+  }
+}
