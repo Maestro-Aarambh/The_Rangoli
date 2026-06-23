@@ -17,6 +17,11 @@ def _history_from_products(products: list[dict]) -> str:
     lines = [
         f"- {p.get('name') or 'Product'}"
         + (f" (SKU {p['sku']})" if p.get("sku") else "")
+        + (
+            f" ₹{int(p['price']):,}"
+            if isinstance(p.get("price"), (int, float))
+            else ""
+        )
         for p in products
     ]
     return "Products shown:\n" + "\n".join(lines)
@@ -90,16 +95,41 @@ def handle_turn(
     if new_prefs:
         _session_profile = _merge_prefs(_session_profile, new_prefs)
 
+    list_comparison = route_output.get("list_comparison_follow_up", False)
+
     cards_only = (
         wants_product_cards_only(
             user_input,
             catalog_browse=guard.get("catalog_browse", False),
+            broad_category_browse=route_output.get("broad_category_browse", False),
+            combo_browse=route_output.get("combo_browse", False),
+            query_type=route_output.get("query_type", "product"),
+            list_comparison_follow_up=list_comparison,
         )
         and not route_output.get("needs_clarification")
         and route_output.get("query_type") != "knowledge"
+        and not list_comparison
     )
 
-    if cards_only and route_output.get("product_results"):
+    if list_comparison and route_output.get("product_results"):
+        response = advise(
+            route_output,
+            conversation_history=advise_history,
+            standalone=guard["standalone"],
+            session_profile=_session_profile if _session_profile else None,
+        )
+        resolved_ui = products_for_ui(
+            route_output.get("product_results"),
+            reply=response,
+        )
+        ui_products = []
+        block = _history_from_products(resolved_ui)
+        response_text = (response or "").strip()
+        history_content = (
+            f"{response_text}\n{block}" if response_text and block else (response_text or block)
+        )
+        cards_only = False
+    elif cards_only and route_output.get("product_results"):
         ui_products = products_for_ui(route_output.get("product_results"), reply="")
         response = ""
         history_content = _history_from_products(ui_products)
@@ -114,7 +144,16 @@ def handle_turn(
             route_output.get("product_results"),
             reply=response,
         )
+        if route_output.get("query_type") == "knowledge":
+            ui_products = []
         history_content = response
+        if ui_products and not list_comparison:
+            block = _history_from_products(ui_products)
+            if block:
+                response_text = (response or "").strip()
+                history_content = (
+                    f"{response_text}\n{block}" if response_text else block
+                )
         cards_only = False
 
     history.append({"role": "user", "content": user_input})
@@ -135,5 +174,8 @@ def handle_turn(
             "needs_clarification": route_output.get("needs_clarification", False),
             "product_count": len(ui_products),
             "retrieved_count": len(route_output.get("product_results") or []),
+            "web_knowledge_used": route_output.get("web_knowledge_used", False),
+            "combo_browse": route_output.get("combo_browse", False),
+            "list_comparison_follow_up": route_output.get("list_comparison_follow_up", False),
         },
     }

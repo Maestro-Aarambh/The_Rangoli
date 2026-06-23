@@ -3,6 +3,9 @@ import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { sendChatMessage } from "@/api/chat";
 import ChatProductCards from "./ChatProductCards";
+import { useCart } from "@/context/CartContext";
+import { apiHistory, assistantMessageFromApi, shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent } from "@/lib/chatHistory";
+import { handleChatInputKeyDown, scrollMessagesToBottom } from "@/lib/chatScroll";
 
 function formatMeta(meta) {
   if (!meta || Object.keys(meta).length === 0) return null;
@@ -12,24 +15,6 @@ function formatMeta(meta) {
   if (meta.needs_clarification) parts.push("clarification");
   if (meta.retrieved_count) parts.push(`retrieved ${meta.retrieved_count}`);
   return parts.length ? parts.join(" · ") : null;
-}
-
-function buildAssistantContent(reply, products) {
-  // Silently append product names and SKUs to the stored content so the RAG
-  // pipeline can resolve follow-up references like "explain more about the
-  // Intellectra one" — apiHistory() only sends {role, content}, not products,
-  // so SKUs must travel inside content. The injected line is never shown to
-  // the user (text is hidden when cards are present).
-  if (!products?.length) return reply;
-  const refs = products
-    .filter((p) => p.name || p.sku)
-    .map((p) => `${p.name || ""}${p.sku ? ` (SKU ${p.sku})` : ""}`)
-    .join(", ");
-  return `${reply}\n[Products shown: ${refs}]`;
-}
-
-function apiHistory(messages) {
-  return messages.map(({ role, content }) => ({ role, content }));
 }
 
 function PanelContent({
@@ -47,6 +32,7 @@ function PanelContent({
   menuRef,
   inputRef,
   bottomRef,
+  messagesRef,
 }) {
   return (
     <>
@@ -95,7 +81,10 @@ function PanelContent({
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3 bg-canvas">
+      <div
+        ref={messagesRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-3 space-y-3 bg-canvas min-h-0"
+      >
         {history.length === 0 && !loading && (
           <div className="py-8 text-center lg:text-left">
             <p className="text-body text-muted mb-2 max-w-sm mx-auto lg:mx-0">
@@ -107,11 +96,16 @@ function PanelContent({
           </div>
         )}
 
-        {history.map((msg, i) => (
+        {history.map((msg, i) => {
+          const showText = shouldShowAssistantText(msg);
+          const showCards = shouldShowProductCards(msg);
+          const assistantText =
+            msg.role === "assistant" ? visibleAssistantContent(msg.content) : msg.content;
+
+          return (
           <div key={`${msg.role}-${i}`}>
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-              {/* Hide assistant text when product cards cover the response */}
-              {(msg.role !== "assistant" || !msg.products?.length) && (
+              {showText && assistantText && (
                 msg.role === "user" ? (
                   <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white">
                     {msg.content}
@@ -131,19 +125,20 @@ function PanelContent({
                         code:   ({ children }) => <span className="font-mono text-xs">{children}</span>,
                       }}
                     >
-                      {msg.content.replace(/\n\[Products shown:[^\]]*\]/g, "")}
+                      {assistantText}
                     </ReactMarkdown>
                   </div>
                 )
               )}
             </div>
-            {msg.role === "assistant" && msg.products?.length > 0 && (
+            {showCards && (
               <div className="flex justify-start">
                 <ChatProductCards products={msg.products} />
               </div>
             )}
           </div>
-        ))}
+          );
+        })}
 
         {loading && (
           <div className="flex justify-start">
@@ -178,12 +173,9 @@ function PanelContent({
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSubmit(e);
-              }
-            }}
+            onKeyDown={(e) =>
+              handleChatInputKeyDown(e, { messagesRef, onSubmit: handleSubmit })
+            }
             rows={2}
             placeholder="Ask about products…"
             disabled={loading}
@@ -210,9 +202,11 @@ export default function ChatPanel({ open, onClose }) {
   const [error, setError] = useState("");
   const [lastMeta, setLastMeta] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const messagesRef = useRef(null);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
   const menuRef = useRef(null);
+  const { addItem, getQty } = useCart();
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -229,8 +223,39 @@ export default function ChatPanel({ open, onClose }) {
   }, [open]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!open) return;
+    const container = messagesRef.current;
+    if (container) scrollMessagesToBottom(container, "smooth");
   }, [history, loading, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (!["PageUp", "PageDown", "Home", "End"].includes(e.key)) return;
+      const container = messagesRef.current;
+      const chatRoot = container?.closest('[aria-label="Aqua bathroom advisor chat"]');
+      if (!chatRoot || !container) return;
+      const focused = document.activeElement;
+      if (!chatRoot.contains(focused) && !chatRoot.contains(e.target)) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (e.key === "Home") {
+        container.scrollTop = 0;
+      } else if (e.key === "End") {
+        scrollMessagesToBottom(container, "smooth");
+      } else {
+        const delta =
+          e.key === "PageUp"
+            ? -container.clientHeight * 0.85
+            : container.clientHeight * 0.85;
+        container.scrollBy({ top: delta, behavior: "smooth" });
+      }
+    };
+    document.addEventListener("keydown", onKey, { capture: true });
+    return () => document.removeEventListener("keydown", onKey, { capture: true });
+  }, [open]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -271,13 +296,19 @@ export default function ChatPanel({ open, onClose }) {
 
     try {
       const result = await sendChatMessage(text, apiHistory(prior));
+
+      if (result.action?.type === "ADD_TO_CART" && result.action?.product) {
+        const sku = result.action.product.sku || result.action.product.productCode;
+        const alreadyInCart = getQty(sku) > 0;
+        addItem(result.action.product, { openDrawer: !alreadyInCart });
+      }
+
       setHistory([
         ...prior,
         { role: "user", content: text },
         {
           role: "assistant",
-          content: buildAssistantContent(result.reply, result.products),
-          products: result.products ?? [],
+          ...assistantMessageFromApi(result),
         },
       ]);
       setLastMeta(result.meta ?? null);
@@ -311,6 +342,7 @@ export default function ChatPanel({ open, onClose }) {
     menuRef,
     inputRef,
     bottomRef,
+    messagesRef,
   };
 
   return (
@@ -319,7 +351,7 @@ export default function ChatPanel({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Aqua bathroom advisor chat"
-        className="hidden lg:flex fixed bottom-24 right-6 z-50 w-[min(24rem,calc(100vw-3rem))] h-[min(70vh,32rem)] bg-canvas border border-line elevation-popover flex-col theme-panel"
+        className="hidden lg:flex fixed bottom-24 right-6 z-50 w-[min(24rem,calc(100vw-3rem))] h-[min(70vh,32rem)] overflow-hidden bg-canvas border border-line elevation-popover flex-col theme-panel"
       >
         <PanelContent {...shared} />
       </div>
@@ -328,7 +360,7 @@ export default function ChatPanel({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Aqua bathroom advisor chat"
-        className="lg:hidden fixed inset-0 z-[70] bg-canvas flex flex-col"
+        className="lg:hidden fixed inset-0 z-[70] overflow-hidden bg-canvas flex flex-col"
       >
         <PanelContent {...shared} />
       </div>

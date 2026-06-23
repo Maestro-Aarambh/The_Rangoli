@@ -43,7 +43,7 @@ export default function Aqua() {
       </section>
 
       <section className="flex-1 px-4 sm:px-6 lg:px-12 py-8 sm:py-10 lg:py-12">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-8 lg:gap-12 items-start">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)] gap-8 lg:gap-12 items-start">
           <aside className="lg:sticky lg:top-24 space-y-8">
             <div>
               <p className="text-[10px] uppercase tracking-[0.3em] text-brand mb-4">
@@ -93,7 +93,7 @@ export default function Aqua() {
           </aside>
 
           <div
-            className="flex flex-col h-[min(72vh,640px)] sm:h-[min(72vh,720px)] lg:h-[min(calc(100vh-14rem),720px)] max-h-[720px] border border-line bg-canvas elevation-card theme-panel rounded-xl"
+            className="flex flex-col h-[min(85vh,780px)] sm:h-[min(85vh,860px)] lg:h-[min(calc(100vh-9rem),920px)] max-h-[920px] min-h-[520px] overflow-hidden border border-line bg-canvas elevation-card theme-panel rounded-xl"
             aria-label="Aqua chat"
           >
             <ChatConversation variant="embedded" {...session} />

@@ -12,18 +12,19 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion }                  from "framer-motion";
 import { getProductById } from "../api/products";
 import Footer                      from "../sections/Footer";
-import { ChevronLeft }             from "lucide-react";
-
+import { ChevronLeft, Minus, Plus } from "lucide-react";
 import { Button }         from "@/components/ui/button";
 import { Badge }          from "@/components/ui/badge";
 import ResponsiveImage    from "../components/ResponsiveImage";
 import { preloadResponsiveImages } from "@/lib/imageSrcset";
+import { useCart } from "@/context/CartContext";
 
 const rule = "w-full shrink-0 border-0 border-t-2 border-solid border-ink";
 
 export default function ProductDetail({ category }) {
   const { id }   = useParams();
   const navigate = useNavigate();
+  const { addItem, getQty, updateQty } = useCart();
 
   const [product,     setProduct]     = useState(null);
   const [loading,     setLoading]     = useState(true);
@@ -112,6 +113,16 @@ export default function ProductDetail({ category }) {
   // Badges from attributes map
   const mountingType = attrsMap["mounting_type"];
   const productType  = attrsMap["type"];
+  const cartSku = product.sku ? String(product.sku).toUpperCase() : "";
+  const inCartQty = getQty(cartSku);
+
+  const cartProduct = {
+    sku: cartSku,
+    name: product.name,
+    price: product.price,
+    image: product.images?.[0],
+    category,
+  };
 
   return (
     <div className="min-h-screen bg-surface">
@@ -262,13 +273,43 @@ export default function ProductDetail({ category }) {
                   </p>
                 )}
 
-                {/* Add to Cart */}
-                <Button
-                  disabled
-                  className="w-full bg-ink text-white text-[11px] uppercase tracking-[0.28em] py-4 h-auto rounded-none hover:bg-ink/90 disabled:bg-gray-200 disabled:text-muted disabled:cursor-not-allowed mb-5"
-                >
-                  Add to Cart — Coming Soon
-                </Button>
+                {/* Cart */}
+                {inCartQty > 0 ? (
+                  <div className="mb-5 border border-line bg-canvas p-4">
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-brand mb-3">
+                      In your cart
+                    </p>
+                    <div className="flex items-center justify-center gap-4">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        onClick={() => updateQty(cartSku, inCartQty - 1)}
+                        className="w-10 h-10 border border-line flex items-center justify-center text-ink hover:bg-surface transition"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="text-lg font-semibold text-ink min-w-[5rem] text-center">
+                        {inCartQty}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        onClick={() => updateQty(cartSku, inCartQty + 1)}
+                        className="w-10 h-10 border border-line flex items-center justify-center text-ink hover:bg-surface transition"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    disabled={!cartSku}
+                    onClick={() => addItem(cartProduct)}
+                    className="w-full bg-ink text-white text-[11px] uppercase tracking-[0.28em] py-4 h-auto rounded-none hover:bg-ink/90 disabled:bg-gray-200 disabled:text-muted disabled:cursor-not-allowed mb-5"
+                  >
+                    Add to Cart
+                  </Button>
+                )}
 
                 {/* Meta strip: warranty / weight / stock */}
                 {(product.warranty_years > 0 || product.weight_kg > 0 || product.stock !== undefined) && (

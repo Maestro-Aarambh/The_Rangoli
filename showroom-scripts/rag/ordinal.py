@@ -87,12 +87,6 @@ def resolve_referenced_product(history: list | None) -> Optional[dict]:
         return None
     from rag.retriever import fetch_product_by_sku
     return fetch_product_by_sku(sku)
-    if not history:
-        return ""
-    for msg in reversed(history):
-        if msg.get("role") == "assistant":
-            return msg.get("content", "")
-    return ""
 
 
 def _most_recent_parseable_list(history: list | None) -> list[dict]:
@@ -246,3 +240,102 @@ def _fallback_context(chosen: dict, index: int) -> str:
     if chosen.get("mounting"):
         lines.append(f"Mounting: {chosen['mounting']}")
     return "\n".join(lines)
+
+
+_PRODUCTS_SHOWN_LINE_RE = re.compile(
+    r"^-\s+(.+?)(?:\s+\(SKU\s+([A-Z0-9][A-Z0-9-]*)\))?(?:\s+₹([\d,]+))?\s*$",
+    re.I | re.M,
+)
+
+_INLINE_PRODUCTS_BLOCK_RE = re.compile(
+    r"\[Products shown:\s*(.+?)\]",
+    re.I | re.S,
+)
+
+_INLINE_PRODUCT_REF_RE = re.compile(
+    r"([^,(]+?)\s*\(SKU\s+([A-Z0-9][A-Z0-9-]*)\)",
+    re.I,
+)
+
+
+def _parse_inline_products_shown(text: str) -> list[dict]:
+    """Legacy ChatPanel format: [Products shown: Name (SKU X), Name (SKU Y)]"""
+    m = _INLINE_PRODUCTS_BLOCK_RE.search(text)
+    if not m:
+        return []
+    items: list[dict] = []
+    for ref in _INLINE_PRODUCT_REF_RE.finditer(m.group(1)):
+        items.append({
+            "position": len(items) + 1,
+            "name":     ref.group(1).strip(),
+            "sku":      ref.group(2).strip().upper(),
+            "price":    "",
+        })
+    return items
+
+
+def parse_products_shown_block(text: str) -> list[dict]:
+    """Parse compact 'Products shown:' lines from card-only assistant turns."""
+    if not text or "Products shown" not in text:
+        return []
+    items: list[dict] = []
+    for m in _PRODUCTS_SHOWN_LINE_RE.finditer(text):
+        items.append({
+            "position": len(items) + 1,
+            "name":     m.group(1).strip(),
+            "sku":      (m.group(2) or "").strip().upper(),
+            "price":    f"₹{m.group(3)}" if m.group(3) else "",
+        })
+    if items:
+        return items
+    return _parse_inline_products_shown(text)
+
+
+def _most_recent_products_shown(history: list | None) -> list[dict]:
+    if not history:
+        return []
+    for msg in reversed(history):
+        if msg.get("role") != "assistant":
+            continue
+        items = parse_products_shown_block(msg.get("content", ""))
+        if items:
+            return items
+        items = parse_numbered_list_items(msg.get("content", ""))
+        if items:
+            return items
+    return []
+
+
+def resolve_shown_products(history: list | None) -> list[dict]:
+    """
+    Re-fetch all products from the most recent assistant product list
+    (card-only 'Products shown:' block or numbered markdown list).
+    """
+    items = _most_recent_products_shown(history)
+    if not items:
+        return []
+
+    from rag.retriever import fetch_product_by_sku
+
+    results: list[dict] = []
+    for item in items:
+        sku = item.get("sku")
+        index = item.get("position") or len(results) + 1
+        if sku:
+            doc = fetch_product_by_sku(sku)
+            if doc:
+                doc["ordinal_index"] = index
+                results.append(doc)
+                continue
+        results.append({
+            "name":               item.get("name") or f"Option {index}",
+            "sku":                sku or "",
+            "price":              _price_int(item.get("price", "")),
+            "finish_display":     item.get("finish", ""),
+            "category_canonical": "",
+            "brand":              "Parryware",
+            "source_collection":  "faucets",
+            "ordinal_index":      index,
+            "advisor_context":    _fallback_context(item, index),
+        })
+    return results

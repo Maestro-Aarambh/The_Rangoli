@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { sendChatMessage } from "@/api/chat";
 import { useChat } from "@/context/ChatContext";
-
-function apiHistory(messages) {
-  return messages.map(({ role, content }) => ({ role, content }));
-}
+import { apiHistory, assistantMessageFromApi } from "@/lib/chatHistory";
+import { scrollMessagesToBottom } from "@/lib/chatScroll";
 
 export default function useChatSession({ active = true } = {}) {
   const {
@@ -32,8 +30,40 @@ export default function useChatSession({ active = true } = {}) {
   useEffect(() => {
     const container = messagesRef.current;
     if (!container || !active) return;
-    container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    scrollMessagesToBottom(container, "smooth");
   }, [history, loading, active]);
+
+  // Trap Page Up/Down while focus is inside the Aqua chat panel
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e) => {
+      if (!["PageUp", "PageDown", "Home", "End"].includes(e.key)) return;
+      const container = messagesRef.current;
+      const chatRoot = container?.closest(
+        '[aria-label="Aqua chat"], [aria-label="Aqua bathroom advisor chat"]'
+      );
+      if (!chatRoot || !container) return;
+      const focused = document.activeElement;
+      if (!chatRoot.contains(focused) && !chatRoot.contains(e.target)) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (e.key === "Home") {
+        container.scrollTop = 0;
+      } else if (e.key === "End") {
+        scrollMessagesToBottom(container, "smooth");
+      } else {
+        const delta =
+          e.key === "PageUp"
+            ? -container.clientHeight * 0.85
+            : container.clientHeight * 0.85;
+        container.scrollBy({ top: delta, behavior: "smooth" });
+      }
+    };
+    document.addEventListener("keydown", onKey, { capture: true });
+    return () => document.removeEventListener("keydown", onKey, { capture: true });
+  }, [active]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -79,8 +109,7 @@ export default function useChatSession({ active = true } = {}) {
         { role: "user", content: text },
         {
           role: "assistant",
-          content: result.reply,
-          products: result.products ?? [],
+          ...assistantMessageFromApi(result),
         },
       ]);
       setSessionProfile(result.session_profile ?? {});

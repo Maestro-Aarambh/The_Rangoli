@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 
-import { useToast }           from "@/components/ui/use-toast";
 import SidebarFilters         from "./SidebarFilters";
 import ProductCard            from "./ProductCard";
 import ProductCardSkeleton    from "./ProductCardSkeleton";
@@ -96,7 +95,6 @@ function ProductGrid({
     [setSearchParams, filterConfig, filterOptions.price, filterOrder]
   );
 
-  const { toast }  = useToast();
   const loadIdRef  = useRef(0);
   const hasProductsRef = useRef(false);
 
@@ -325,14 +323,6 @@ function ProductGrid({
                   subtitle={getSubtitle(product)}
                   detailPath={detailPath}
                   priority={index < 8}
-                  onAddToCart={(p) =>
-                    toast({
-                      title: `${p.name} added to cart`,
-                      description: p.brand
-                        ? `${p.brand} · ₹${p.price?.toLocaleString("en-IN")}`
-                        : undefined,
-                    })
-                  }
                 />
               ))}
             </div>

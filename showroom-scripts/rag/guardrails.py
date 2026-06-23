@@ -198,6 +198,30 @@ _MOUNTING_TERMS_RE = re.compile(
     re.I,
 )
 
+_GENERAL_MOUNTING_KNOWLEDGE_RE = re.compile(
+    r"\b("
+    r"requirements?|requisites?|considerations?|what\s+to\s+(?:check|look\s+for|consider)|"
+    r"how\s+to\s+choose|in\s+general|generally|when\s+(?:to|should)\s+(?:use|choose)|"
+    r"difference\s+between|which\s+(?:is|one)\s+better|pros?\s+and\s+cons?|"
+    r"what\s+are\s+the|explain\s+(?:the\s+)?(?:difference|requirements?)"
+    r")\b",
+    re.I,
+)
+
+
+def is_general_mounting_knowledge(query: str) -> bool:
+    """General deck vs wall mounting education — not a follow-up about one shown SKU."""
+    q = query.strip()
+    if not _MOUNTING_TERMS_RE.search(q):
+        return False
+    if _GENERAL_MOUNTING_KNOWLEDGE_RE.search(q):
+        return True
+    if re.search(r"\bdeck\b", q, re.I) and re.search(
+        r"\bwall[\s-]?(?:mount(?:ed)?|hung)\b", q, re.I
+    ):
+        return True
+    return False
+
 _FINISH_WORDS_RE = re.compile(
     r"\b(chrome|matte\s*black|shiny\s*black|aztec\s*black|\bblack\b|white|gold|golden|"
     r"rose\s*gold|deep\s*rose\s*gold|ivory|cream|gun\s*metal|nickel|silver|cp\b)\b",
@@ -220,6 +244,32 @@ _HISTORY_PRODUCT_RE = re.compile(
 
 def history_has_product_context(history: list | None) -> bool:
     return bool(_HISTORY_PRODUCT_RE.search(_history_text(history)))
+
+
+_LIST_COMPARE_RE = re.compile(
+    r"\b("
+    r"all\s+of\s+these|these\s+(ones?|mixers?|options?|products?|items?)|"
+    r"the\s+ones?\s+(you\s+)?(showed|listed|sent|shared)|"
+    r"above|between\s+them|among\s+these|each\s+of\s+these|the\s+ones?\s+above"
+    r")\b",
+    re.I,
+)
+
+
+def is_list_comparison_follow_up(query: str, history: list | None) -> bool:
+    """Compare products already shown — not generic category education."""
+    if not history or not history_has_product_context(history):
+        return False
+    q = query.strip()
+    if not _KNOWLEDGE_FOLLOW_UP_RE.search(q):
+        return False
+    if _LIST_COMPARE_RE.search(q):
+        return True
+    if re.search(r"\b(these|those|them)\b", q, re.I) and re.search(
+        r"\b(difference|compare|which\s+one|better)\b", q, re.I
+    ):
+        return True
+    return False
 
 
 def is_ordinal_follow_up(query: str) -> bool:
@@ -264,6 +314,14 @@ def is_product_context_follow_up(query: str, history: list | None) -> bool:
     if _FOLLOW_UP_ONLY_RE.match(q):
         return True
 
+    # Compare the specific products already shown — not generic category advice.
+    if is_list_comparison_follow_up(q, history):
+        return False
+
+    # General mounting guidance (deck vs wall requirements) — knowledge, not one SKU.
+    if is_general_mounting_knowledge(q):
+        return False
+
     # A query that names its own product noun (basin, mixer, faucet, WC...)
     # is a fresh, self-contained lookup even if it also mentions price,
     # mounting, or finish words — it must NOT be routed to knowledge-only
@@ -279,6 +337,8 @@ def is_product_context_follow_up(query: str, history: list | None) -> bool:
     ):
         return True
     if _MOUNTING_TERMS_RE.search(q) and len(q.split()) <= 15:
+        if is_general_mounting_knowledge(q):
+            return False
         return True
     if re.search(r"\b(cheaper|expensive|price|cost|dimension|size|trap|finish)\b", q, re.I):
         return len(q.split()) <= 20
@@ -339,17 +399,30 @@ _SHOW_PRODUCT_RE = re.compile(
 )
 
 
-def wants_product_cards_only(query: str, catalog_browse: bool = False) -> bool:
+def wants_product_cards_only(
+    query: str,
+    catalog_browse: bool = False,
+    *,
+    broad_category_browse: bool = False,
+    combo_browse: bool = False,
+    query_type: str = "product",
+    list_comparison_follow_up: bool = False,
+) -> bool:
     """
     Customer wants to view/browse products — UI renders cards, not a text list.
 
-    Triggers on phrasing like "show me basin mixers" or multi-category showcase
-    browse. Skips knowledge/comparison turns that happen to contain "show".
+    Triggers on showcase browse, broad category names ("sink mixers"), explicit
+    "show me …" phrasing, and plain product lookups. Skips knowledge, combo
+    explainers, comparisons, and ordinal follow-ups.
     """
-    if catalog_browse:
+    if list_comparison_follow_up:
+        return False
+    if catalog_browse or broad_category_browse:
         return True
     q = query.strip()
     if not q:
+        return False
+    if combo_browse or query_type in ("knowledge", "both"):
         return False
     if re.search(r"\b(show|tell)\s+me\s+how\b", q, re.I):
         return False
@@ -359,6 +432,18 @@ def wants_product_cards_only(query: str, catalog_browse: bool = False) -> bool:
         return is_product_focused_query(q)
     if re.search(r"\b(show|see|display|list)\b", q, re.I):
         return is_product_focused_query(q)
+    if query_type == "product" and is_product_focused_query(q):
+        if is_ordinal_follow_up(q):
+            return False
+        if re.search(
+            r"\b(why|how|what\s+is|what\s+are|difference|compare|versus|vs\.?|explain|requirements?)\b",
+            q,
+            re.I,
+        ):
+            return False
+        if re.search(r"\bSKU\s*[:#]?\s*[A-Z0-9]", q, re.I):
+            return False
+        return True
     return False
 
 

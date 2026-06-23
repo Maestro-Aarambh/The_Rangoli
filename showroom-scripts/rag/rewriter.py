@@ -62,6 +62,11 @@ INDIAN PLUMBING TERMS TO KNOW:
   "out_of_scope".
 - UT / upper trim = the visible plate/handle that pairs with a concealed body
   after the wall is finished
+- crutch = hand shower holder / wall bracket on a wall mixer (NOT a mixer
+  handle or temperature lever). "Wall Mixer with Crutch" includes an outlet
+  and holder for the hand shower hose.
+- faucet combo / shower combo / 3-in-1 = coordinated wall mixer set with
+  outlets for hand shower and often overhead shower, plus related valves
 """
 
 SYSTEM_PROMPT = f"""You are a query rewriter for a sanitaryware showroom RAG system.
@@ -203,6 +208,12 @@ RULES:
      - Do NOT use clarification_question or out_of_scope redirect for these
      - Rewritten_query should span common sub-types in that family (e.g. for faucets:
        basin mixer, wall mixer, pillar cock, sink mixer)
+10d. COMBO / SET queries — "faucet combo", "shower combo", "3-in-1 mixer", "mixer set":
+     - query_type = "both" (explain what the combo includes + show catalogue options)
+     - needs_clarification = false, multi_category = false unless multiple families named
+     - Set source_collection to the relevant family (faucets for faucet combo)
+     - Rewritten_query should mention wall mixer, hand shower, overhead, diverter, 3-in-1
+     - Products come from our catalogue only; general combo guidance is knowledge
 10b. LARGE BATHROOM / EMPTY SPACE queries — when the customer mentions a large or
      empty bathroom wanting to fill or design it:
      - "big bathroom looking empty", "large bathroom feels bare", "spacious bathroom
@@ -399,6 +410,13 @@ def _detect_catalog_browse(query: str) -> bool:
     return check_input(query)["catalog_browse"]
 
 
+_COMBO_INTENT_RE = re.compile(
+    r"\b(combo|combos|complete\s+set|faucet\s+set|shower\s+set|mixer\s+set|"
+    r"suite|bundle|3[\s-]?in[\s-]?1|2[\s-]?in[\s-]?1)\b",
+    re.I,
+)
+
+
 def _has_specific_signal(query: str) -> bool:
     """True if the query mentions any product, finish, mounting, style, or price detail."""
     from rag.guardrails import (
@@ -428,6 +446,7 @@ def rewrite(
 ) -> dict:
     from rag.guardrails import is_off_topic, SCOPE_REDIRECT, is_curated_bundle_query
     from rag.guardrails import is_product_context_follow_up, is_finish_follow_up
+    from rag.guardrails import is_list_comparison_follow_up
 
     if not curated_bundle:
         curated_bundle = is_curated_bundle_query(query)
@@ -463,7 +482,7 @@ def rewrite(
         messages.append({"role": "user", "content": query})
 
     response = _openai().chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-4.1-mini",
         temperature=0,
         response_format={"type": "json_object"},
         messages=messages,
@@ -641,6 +660,21 @@ def rewrite(
         rq = result.get("rewritten_query") or query
         if "basin mixer" not in rq.lower() and "basin mixer" in combined.lower():
             result["rewritten_query"] = f"single lever basin mixer {rq} Parryware"
+    elif is_list_comparison_follow_up(query, conversation_history):
+        clean_filters.clear()
+        result["filters"] = clean_filters
+        result["query_type"] = "product"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["catalog_browse"] = False
+        result["curated_bundle"] = False
+        result["multi_category"] = False
+        result["finish_follow_up"] = False
+        result["list_comparison_follow_up"] = True
+        result["rewritten_query"] = (
+            f"{query} compare differences between the specific products SKUs "
+            "shown in the prior assistant list using catalogue specs"
+        )
     elif is_product_context_follow_up(query, conversation_history):
         from rag.guardrails import _KNOWLEDGE_FOLLOW_UP_RE, is_ordinal_follow_up
         clean_filters.clear()
@@ -720,6 +754,51 @@ def rewrite(
         ):
             result["rewritten_query"] = (
                 f"{rq} wall hung floor mount one piece smart rimless WC toilet Parryware"
+            )
+
+    # Combo / set requests — explain the combo (knowledge + web) and show catalogue options.
+    if (
+        _COMBO_INTENT_RE.search(query)
+        and result.get("query_type") not in ("out_of_scope",)
+        and not is_interior_design_query(query)
+        and not catalog_browse
+        and not curated_bundle
+    ):
+        result["query_type"] = "both"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["combo_browse"] = True
+        result["multi_category"] = False
+        result["broad_category_browse"] = False
+        cats = mentioned_cats or bundle_categories_mentioned(query)
+        if len(cats) == 1:
+            clean_filters["source_collection"] = {"$eq": cats[0]}
+        elif re.search(r"\b(faucet|tap|mixer|cock)\b", query, re.I):
+            clean_filters["source_collection"] = {"$eq": "faucets"}
+        elif re.search(r"\bshower\b", query, re.I):
+            clean_filters["source_collection"] = {"$eq": "faucets"}
+        result["filters"] = clean_filters
+        rq = result.get("rewritten_query") or query
+        if not re.search(
+            r"\b(wall\s+mixer|hand\s+shower|overhead|3[\s-]?in[\s-]?1|diverter|crutch|angle\s+valve)\b",
+            rq,
+            re.I,
+        ):
+            result["rewritten_query"] = (
+                f"{rq} wall mixer hand shower overhead diverter 3-in-1 faucet combo "
+                "set chrome bathroom Parryware"
+            )
+
+    # Crutch terminology — showroom-specific; prefer knowledge retrieval.
+    if re.search(r"\bcrutch\b", query, re.I):
+        if bundle_categories_mentioned(query) and result.get("query_type") == "product":
+            result["query_type"] = "both"
+        elif result.get("query_type") not in ("both",):
+            result["query_type"] = "knowledge"
+        rq = result.get("rewritten_query") or query
+        if "hand shower holder" not in rq.lower():
+            result["rewritten_query"] = (
+                f"{rq} crutch hand shower holder wall bracket wall mixer NOT mixer handle"
             )
 
     # Final safety net — a fully generic query must not bypass clarification,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Search, ShoppingCart, User, Menu } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import { Button } from "@/components/ui/button";
 import MegaMenu from "./MegaMenu";
 import MobileDrawer from "./MobileDrawer";
@@ -29,6 +30,7 @@ function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
 
   const closeMobile = () => setMobileOpen(false);
+  const { itemCount, openCart } = useCart();
   const isProductsActive = navCategories.some((c) => pathname.startsWith(c.to));
 
   return (
@@ -48,11 +50,6 @@ function Navbar() {
         </Link>
 
         <ul className="hidden lg:flex items-center gap-8 xl:gap-10 list-none m-0 p-0 h-full">
-          <li className="h-full flex items-center">
-            <Link to="/" className={navLinkClass(pathname === "/")}>
-              Home
-            </Link>
-          </li>
           <li
             className="relative h-full flex items-center"
             onMouseEnter={() => setProductsOpen(true)}
@@ -73,7 +70,7 @@ function Navbar() {
             </Link>
           </li>
           <li className="h-full flex items-center">
-            <Link
+          <Link
               to="/aqua"
               className={navLinkClass(pathname === "/aqua")}
               title="Chat with Aqua, our bathroom advisor"
@@ -116,12 +113,17 @@ function Navbar() {
           <Button
             variant="ghost"
             size="icon"
-            className="ui-press"
+            className="ui-press relative"
             aria-label="Shopping cart"
-            title="Cart (coming soon)"
-            disabled
+            title={itemCount > 0 ? `Cart (${itemCount} items)` : "Open cart"}
+            onClick={openCart}
           >
-            <ShoppingCart className="w-5 h-5 opacity-50" strokeWidth={1.8} />
+            <ShoppingCart className="w-5 h-5" strokeWidth={1.8} />
+            {itemCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ink text-white text-[10px] flex items-center justify-center font-semibold">
+                {itemCount > 9 ? "9+" : itemCount}
+              </span>
+            )}
           </Button>
           <Button
             variant="ghost"
@@ -161,13 +163,6 @@ function Navbar() {
 
         <div className="border-t border-line pt-6 flex flex-col gap-0.5">
           <Link
-            to="/"
-            className={mobileNavClass(pathname === "/")}
-            onClick={closeMobile}
-          >
-            <span className="mobile-drawer-link-title">Home</span>
-          </Link>
-          <Link
             to="/about"
             className={mobileNavClass(pathname === "/about")}
             onClick={closeMobile}
@@ -175,13 +170,27 @@ function Navbar() {
             <span className="mobile-drawer-link-title">About Us</span>
           </Link>
           <Link
-            to="/aqua"
-            className={mobileNavClass(pathname === "/aqua")}
+            to="/contact"
+            className={mobileNavClass(pathname === "/contact")}
             onClick={closeMobile}
           >
-            <span className="mobile-drawer-link-title">Aqua</span>
-            <span className="mobile-drawer-link-desc">Bathroom product advisor</span>
+            <span className="mobile-drawer-link-title">Contact Us</span>
           </Link>
+        </div>
+
+        <div className="border-t border-line pt-6 mt-6 flex flex-col gap-0.5">
+          <button
+            type="button"
+            className={mobileNavClass(false)}
+            onClick={() => {
+              openCart();
+              closeMobile();
+            }}
+          >
+            <span className="mobile-drawer-link-title">
+              Cart{itemCount > 0 ? ` (${itemCount})` : ""}
+            </span>
+          </button>
         </div>
 
         <div className="border-t border-line pt-6 mt-6">

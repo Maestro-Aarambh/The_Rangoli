@@ -1,15 +1,31 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Minus, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import ResponsiveImage from "../ResponsiveImage";
 import { prefetchProduct } from "@/api/products";
+import { useCart } from "@/context/CartContext";
 
-function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath, onAddToCart, priority = false }) {
+function ProductCard({
+  _id,
+  name,
+  brand,
+  price,
+  image,
+  sku,
+  tag,
+  subtitle,
+  detailPath,
+  priority = false,
+}) {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(false);
+  const { getQty, addItem, updateQty } = useCart();
 
   const apiCategory = detailPath?.replace(/^\//, "") || "";
+  const cartSku = sku ? String(sku).toUpperCase() : "";
+  const inCartQty = getQty(cartSku);
 
   const handleClick = () => {
     navigate(`${detailPath}/${_id}`);
@@ -26,6 +42,18 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
 
   const priceLabel = price != null ? `₹${price.toLocaleString("en-IN")}` : "";
 
+  const productPayload = {
+    _id,
+    sku: cartSku,
+    name,
+    brand,
+    price,
+    image: imgSrc,
+    category: apiCategory,
+  };
+
+  const showCartBar = hovered || inCartQty > 0;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -39,7 +67,6 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
       onTouchStart={() => prefetchProduct(apiCategory, _id)}
       onClick={handleClick}
     >
-      {/* Image — shorter on mobile (2-col grid), square on desktop */}
       <div className="relative overflow-hidden bg-gray-50 aspect-[4/5] sm:aspect-[5/6] lg:aspect-square border border-line/60 elevation-card theme-product-tile group-focus-within:ring-2 group-focus-within:ring-brand/35 transition-shadow duration-200">
         <ResponsiveImage
           src={imgSrc}
@@ -49,7 +76,6 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
           className="w-full h-full object-contain p-2 sm:p-3 lg:p-5 transition-transform duration-500 group-hover:scale-105"
         />
 
-        {/* Desktop overlay gradient + title */}
         <div className="hidden lg:block absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/75 to-transparent pointer-events-none" />
 
         {tag && (
@@ -58,16 +84,53 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
           </Badge>
         )}
 
-        <motion.button
-          initial={{ y: "100%" }}
-          animate={{ y: hovered ? "0%" : "100%" }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          disabled
-          title="Add to cart — coming soon"
-          className="hidden lg:block absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm text-inactive text-caption py-2.5 cursor-not-allowed"
-        >
-          Coming Soon
-        </motion.button>
+        {inCartQty > 0 && (
+          <Badge className="absolute top-1.5 right-1.5 lg:top-2 lg:right-2 bg-brand text-white text-[9px] uppercase tracking-wide rounded-none px-2 py-0.5 border-0">
+            {inCartQty}
+          </Badge>
+        )}
+
+        {cartSku && (
+          <motion.div
+            initial={false}
+            animate={{ y: showCartBar ? "0%" : "100%" }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="hidden lg:flex absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm items-center justify-center gap-3 py-2.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {inCartQty > 0 ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => updateQty(cartSku, inCartQty - 1)}
+                  className="w-7 h-7 border border-line flex items-center justify-center text-ink hover:bg-canvas transition"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="text-caption font-medium text-ink min-w-[4.5rem] text-center">
+                  {inCartQty}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => updateQty(cartSku, inCartQty + 1)}
+                  className="w-7 h-7 border border-line flex items-center justify-center text-ink hover:bg-canvas transition"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => addItem(productPayload)}
+                className="w-full text-ink text-caption hover:bg-white"
+              >
+                Add to cart
+              </button>
+            )}
+          </motion.div>
+        )}
 
         <div className="hidden lg:flex absolute bottom-0 left-0 right-0 px-3 pb-9 pt-4 pointer-events-none flex-col">
           <div className="flex items-end justify-between gap-2">
@@ -84,11 +147,8 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
         </div>
       </div>
 
-      {/* Mobile / tablet — compact text under image (no overlay) */}
       <div className="pt-1.5 pb-1 lg:hidden min-w-0">
-        <h3
-          className="font-display text-[11px] sm:text-[12px] font-normal text-ink leading-snug line-clamp-2"
-        >
+        <h3 className="font-display text-[11px] sm:text-[12px] font-normal text-ink leading-snug line-clamp-2">
           {name}
         </h3>
         <div className="flex items-baseline justify-between gap-1 mt-0.5">
@@ -100,9 +160,44 @@ function ProductCard({ _id, name, brand, price, image, tag, subtitle, detailPath
             {priceLabel}
           </span>
         </div>
+        {cartSku && inCartQty > 0 && (
+          <div
+            className="flex items-center gap-2 mt-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              onClick={() => updateQty(cartSku, inCartQty - 1)}
+              className="w-6 h-6 border border-line flex items-center justify-center text-ink"
+            >
+              <Minus className="w-3 h-3" />
+            </button>
+            <span className="text-[11px] text-ink font-medium">{inCartQty}</span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              onClick={() => updateQty(cartSku, inCartQty + 1)}
+              className="w-6 h-6 border border-line flex items-center justify-center text-ink"
+            >
+              <Plus className="w-3 h-3" />
+            </button>
+          </div>
+        )}
+        {cartSku && inCartQty === 0 && (
+          <button
+            type="button"
+            className="mt-2 text-[10px] uppercase tracking-[0.15em] text-brand border border-line px-2 py-1"
+            onClick={(e) => {
+              e.stopPropagation();
+              addItem(productPayload);
+            }}
+          >
+            Add to cart
+          </button>
+        )}
       </div>
 
-      {/* Desktop — brand line below card */}
       <div className="hidden lg:block pt-2 pb-1">
         <p className="text-[9px] uppercase tracking-[0.2em] text-brand truncate">
           {brand}

@@ -1,0 +1,102 @@
+"""
+rag_lc/filter_extractor.py
+
+LangChain equivalent of rewriter.py — structured filter extraction using
+with_structured_output() (function calling under the hood).
+"""
+
+from __future__ import annotations
+import os
+from typing import Optional
+from pydantic import BaseModel, Field
+from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+
+class QueryFilters(BaseModel):
+    rewritten_query: str = Field(
+        description="Rich descriptive search string minimum 10 words"
+    )
+    query_type: str = Field(
+        description="product | knowledge | both | out_of_scope"
+    )
+    source_collection: Optional[str] = Field(
+        None, description="basins | faucets | sanitarywares | showers | null"
+    )
+    finish_canonical: Optional[str] = Field(
+        None,
+        description="white|chrome|matte_black|shiny_black|deep_rose_gold|gun_metal|null"
+    )
+    price_max: Optional[int] = Field(None)
+    price_min: Optional[int] = Field(None)
+    space_constraint: Optional[str] = Field(None, description="compact or null")
+    trap_type: Optional[str] = Field(None, description="S-Trap | P-Trap | null")
+    include_concealed: bool = Field(False)
+    needs_clarification: bool = Field(False)
+
+
+_SYSTEM = """You are a query analyser for The Rangoli sanitaryware showroom in India.
+
+CATALOGUE COLLECTIONS: basins, faucets, sanitarywares, showers
+
+FINISH MAPPING:
+- "gold"/"golden"/"rose gold" → deep_rose_gold
+- "CP"/"silver"/"nickel"/"chrome plated" → chrome
+- "black"/"matte black" → matte_black (unless "shiny black" or "aztec black")
+- "cream"/"off-white" → white
+
+CLASSIFICATION RULES:
+- "basin tap"/"basin mixer"/"basin faucet" → source_collection=faucets (basin is a modifier)
+- "smart WC"/"rimless WC"/"wall hung WC" → source_collection=sanitarywares
+- "overhead shower"/"hand shower"/"rain shower" → source_collection=showers
+- hard water/stains/maintenance + wanting a product → query_type="both"
+- tile/colour/lighting/design → query_type="knowledge"
+- "small bathroom"/"compact"/"tight space" → space_constraint="compact"
+- S-trap = drain through floor, P-trap = drain through wall
+- Bare SKU code (e.g. G58277C) → query_type="product", never out_of_scope
+- Off-topic (jokes, movies, recipes) → query_type="out_of_scope", needs_clarification=true
+- "what is X"/"difference between"/"how to"/"requisites"/"factors to check"
+  WITHOUT asking for a product → query_type="knowledge"
+- needs_clarification=true ONLY when query has zero product, design, or knowledge signal
+
+rewritten_query must be rich and descriptive — include product type, finish, use case,
+synonyms. Minimum 10 words. For knowledge queries describe the plumbing concept being asked."""
+
+_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", _SYSTEM),
+    ("human", "{query}"),
+])
+
+_llm = ChatOpenAI(
+    model="gpt-4o-mini",
+    temperature=0,
+    api_key=os.environ["OPENAI_API_KEY"],
+)
+
+_extractor = _PROMPT | _llm.with_structured_output(QueryFilters)
+
+
+def extract_filters(query: str) -> QueryFilters:
+    try:
+        return _extractor.invoke({"query": query})
+    except Exception:
+        return QueryFilters(rewritten_query=query, query_type="product")
+
+
+def filters_to_mongo(f: QueryFilters) -> dict:
+    mongo = {}
+    if f.source_collection:
+        mongo["source_collection"] = {"$eq": f.source_collection}
+    if f.finish_canonical:
+        mongo["finish_canonical"] = {"$eq": f.finish_canonical}
+    if f.trap_type:
+        mongo["trap_type"] = {"$eq": f.trap_type}
+    if f.price_max or f.price_min:
+        price = {}
+        if f.price_min:
+            price["$gte"] = f.price_min
+        if f.price_max:
+            price["$lte"] = f.price_max
+        mongo["price"] = price
+    if not f.include_concealed:
+        mongo["is_concealed_part"] = {"$ne": True}
+    return mongo

@@ -353,3 +353,17 @@ Special-order or custom-finish items (see Article 23) are often non-returnable e
 Ceramic items (WCs, basins) are fragile in transit and on site; many stores require inspection for chips or cracks immediately on delivery, since damage claims made later — after installation has started — are harder to honour.
 
 Practical guidance: before finalizing, especially for anything special-order or ahead of site delivery, confirm the specific return/exchange window and condition requirements directly with the showroom rather than assuming standard retail norms apply.
+
+---
+
+## Article 28: What "Crutch" Means on a Wall Mixer
+
+In The Rangoli catalogue, **crutch** does NOT mean a mixer handle or a lever for controlling water temperature.
+
+A **crutch** is the **wall bracket / holder for a hand shower** — the part you rest or hook the hand shower on when it is not in use. It is usually part of a wall mixer setup that also has outlets for the hand shower hose and sometimes the overhead shower.
+
+Products named **"Wall Mixer with Crutch"** are wall mixers that include this hand-shower holder (and the associated outlet), not a special temperature-control handle.
+
+When a customer asks "what is the crutch?" or "what does crutch mean on this mixer", explain the hand-shower holder in plain language. Do not describe it as a long lever for adjusting flow or temperature.
+
+Related terms: hand shower, wall mixer, 3-in-1 mixer (wall mixer with multiple shower outlets), diverter (switches between overhead and hand shower).

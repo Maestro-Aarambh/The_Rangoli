@@ -5,6 +5,7 @@ import showerRouter       from './routes/shower.route.js';
 import basinRouter        from './routes/basin.route.js';
 import sanitarywaredRouter from './routes/sanitaryware.route.js';
 import searchRouter       from './routes/search.route.js';
+import enquiryRouter      from './routes/enquiry.route.js';
 const app = express();
 
 const defaultOrigins = ['http://localhost:5173', 'http://localhost:5175'];
@@ -20,6 +21,7 @@ app.use('/api', showerRouter);
 app.use('/api', basinRouter);
 app.use('/api', sanitarywaredRouter);
 app.use('/api', searchRouter);
+app.use('/api', enquiryRouter);
 
 app.use((err, req, res, next) => {  // eslint-disable-line no-unused-vars
   console.error(err.stack);

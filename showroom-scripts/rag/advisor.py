@@ -76,8 +76,9 @@ CATALOGUE RULES — never break these:
 6. If an allowlisted product doesn't fully match the query, flag it clearly.
 7. If the allowlist is empty: for product searches, say you couldn't find matching
    items and ask one clarifying question. For plumbing knowledge or bathroom interior
-   design questions (tile colours, what goes with chrome, lighting with finishes),
-   give helpful expert advice without naming specific products.
+   design questions, use KNOWLEDGE BASE and WEB GUIDANCE sections if provided —
+   prefer showroom articles over web for Rangoli-specific terms (crutch, UT, concealed).
+   Never name products from web snippets.
 
 LANGUAGE RULES:
 - For regular customers: explain all technical terms in plain language.
@@ -129,6 +130,9 @@ RESPONSE FORMAT:
 INDIAN CONTEXT:
 - Prices are in INR (₹). Always show ₹ symbol.
 - Customers may refer to toilets as "commode", "pot", or "EWC" — treat all the same.
+- **Crutch** in product names (e.g. "Wall Mixer with Crutch") = hand shower **holder/
+  wall bracket**, NOT a mixer handle or temperature lever. Never describe crutch as
+  a lever for flow or temperature control.
 - "CP fittings" means chrome plated faucets.
 - Kitchen sink faucets (sink mixer / sink cock) are in our catalogue — help with those
   when asked. Compare mounting types (wall vs deck) using plumbing know-how.
@@ -311,10 +315,20 @@ def build_context(product_results: list, knowledge_results: list) -> str:
             parts.append(p.get("advisor_context", ""))
 
     if knowledge_results:
-        parts.append("\n=== KNOWLEDGE BASE ===")
-        for k in knowledge_results:
-            parts.append(f"\n[Article: {k.get('article_title', 'Guide')}]")
-            parts.append(k.get("text", ""))
+        local = [k for k in knowledge_results if k.get("source") != "web"]
+        web = [k for k in knowledge_results if k.get("source") == "web"]
+        if local:
+            parts.append("\n=== KNOWLEDGE BASE (showroom guides) ===")
+            for k in local:
+                parts.append(f"\n[Article: {k.get('article_title', 'Guide')}]")
+                parts.append(k.get("text", ""))
+        if web:
+            parts.append("\n=== WEB GUIDANCE (general — NOT our catalogue) ===")
+            for k in web:
+                title = k.get("article_title", "Web result")
+                url = k.get("url") or ""
+                parts.append(f"\n[Web: {title}" + (f" — {url}" if url else "") + "]")
+                parts.append(k.get("text", ""))
 
     return "\n".join(parts)
 
@@ -400,6 +414,25 @@ def advise(
             "has items.\n"
         )
 
+    combo_note = ""
+    if route_output.get("combo_browse"):
+        combo_note = (
+            "\nCombo / set request: explain what a faucet or shower combo usually "
+            "includes (wall mixer, hand shower outlet, overhead outlet, diverter, "
+            "crutch/holder) using KNOWLEDGE BASE and WEB GUIDANCE. Then show matching "
+            "options from the allowlist ONLY — never products from web snippets. "
+            "Answer knowledge first, then catalogue picks.\n"
+        )
+
+    web_note = ""
+    if route_output.get("web_knowledge_used"):
+        web_note = (
+            "\nWeb guidance is included for general plumbing advice only. Products, "
+            "SKUs, brands, and prices must come from the allowlist / product cards. "
+            "Prefer showroom KNOWLEDGE BASE over web for terms like crutch, concealed "
+            "body, UT, S-trap, and P-trap.\n"
+        )
+
     bundle_note = ""
     if route_output.get("curated_bundle"):
         bundle_note = (
@@ -453,6 +486,23 @@ def advise(
             "your new toilet to whichever your bathroom already has — they're not interchangeable.'\n"
             "Do NOT name any product, SKU, brand, or price unless on the allowlist.\n"
         )
+    elif route_output.get("query_type") == "both" and product_results:
+        knowledge_note = (
+            "\nBoth turn: the customer wants advice AND product options. Explain the "
+            "concept first (use KNOWLEDGE BASE and WEB GUIDANCE for general guidance), "
+            "then show allowlisted products only. Never name products from web snippets.\n"
+        )
+
+    list_note = ""
+    if route_output.get("list_comparison_follow_up") and product_results:
+        list_note = (
+            "\nList comparison: the customer is asking how the SPECIFIC products "
+            "you just showed differ — NOT generic mixer categories (basin vs wall "
+            "vs pillar). Compare ONLY items on the allowlist using SKU, price, "
+            "finish, collection, category, and attributes from each product card. "
+            "If names look identical, explain differences by SKU, price, and "
+            "specs. Do not introduce new products.\n"
+        )
 
     ordinal_note = ""
     from rag.guardrails import wants_interior_advice, is_product_context_follow_up, is_ordinal_follow_up, is_finish_follow_up
@@ -504,13 +554,14 @@ def advise(
         )
     elif is_product_context_follow_up(
         route_output["original_query"], conversation_history
-    ) and not product_results:
+    ) and not product_results and not route_output.get("list_comparison_follow_up"):
         knowledge_note = (
             "\nProduct comparison / why follow-up: answer using the products and "
             "options already discussed in this conversation. Explain trade-offs in "
-            "plain language (e.g. wall mount vs deck mount for sink mixers). Do NOT "
-            "recommend new products unless they are on the allowlist. No tile/paint/"
-            "lighting section unless asked.\n"
+            "plain language using their actual SKUs/specs when known. Do NOT give a "
+            "generic lecture on mixer categories unless they asked about types, not "
+            "specific shown items. Do NOT recommend new products unless on the allowlist. "
+            "No tile/paint/lighting section unless asked.\n"
         )
 
     interior_note = ""
@@ -572,7 +623,7 @@ def advise(
     user_message = f"""Customer's exact message: "{route_output['original_query']}"
 
 (Search interpretation used for retrieval: {route_output['rewritten_query']})
-{profile_note}{follow_up_note}{space_note}{browse_note}{broad_note}{bundle_note}{multi_note}{finish_note}{mismatch_note}{sku_lookup_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
+{profile_note}{follow_up_note}{space_note}{browse_note}{broad_note}{combo_note}{web_note}{list_note}{bundle_note}{multi_note}{finish_note}{mismatch_note}{sku_lookup_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
 === ALLOWLIST — you may ONLY recommend these products ===
 {allowlist}
 === END ALLOWLIST ===

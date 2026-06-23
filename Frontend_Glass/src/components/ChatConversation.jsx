@@ -1,5 +1,7 @@
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ChatProductCards from "./ChatProductCards";
+import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent } from "@/lib/chatHistory";
+import { handleChatInputKeyDown } from "@/lib/chatScroll";
 
 export default function ChatConversation({
   history,
@@ -22,7 +24,7 @@ export default function ChatConversation({
   const isEmbedded = variant === "embedded";
 
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="flex flex-col h-full min-h-0 overflow-hidden">
       <header
         className={[
           "relative z-30 flex items-center justify-between gap-2 px-4 py-3 border-b border-line bg-surface shrink-0 overflow-visible",
@@ -88,7 +90,7 @@ export default function ChatConversation({
 
       <div
         ref={messagesRef}
-        className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3 bg-canvas min-h-0"
+        className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-3 space-y-3 bg-canvas min-h-0"
       >
         {history.length === 0 && !loading && (
           <div className={`py-8 ${isEmbedded ? "text-left" : "text-center lg:text-left"}`}>
@@ -99,10 +101,16 @@ export default function ChatConversation({
           </div>
         )}
 
-        {history.map((msg, i) => (
+        {history.map((msg, i) => {
+          const showText = shouldShowAssistantText(msg);
+          const showCards = shouldShowProductCards(msg);
+          const assistantText =
+            msg.role === "assistant" ? visibleAssistantContent(msg.content) : msg.content;
+
+          return (
           <div key={`${msg.role}-${i}`}>
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-              {(msg.role !== "assistant" || !msg.products?.length) && (
+              {showText && assistantText && (
                 <div
                   className={
                     msg.role === "user"
@@ -110,17 +118,18 @@ export default function ChatConversation({
                       : "max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-surface border border-line text-ink theme-panel"
                   }
                 >
-                  {msg.content}
+                  {assistantText}
                 </div>
               )}
             </div>
-            {msg.role === "assistant" && msg.products?.length > 0 && (
+            {showCards && (
               <div className="flex justify-start">
                 <ChatProductCards products={msg.products} />
               </div>
             )}
           </div>
-        ))}
+          );
+        })}
 
         {loading && (
           <div className="flex justify-start">
@@ -152,12 +161,9 @@ export default function ChatConversation({
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSubmit(e);
-              }
-            }}
+            onKeyDown={(e) =>
+              handleChatInputKeyDown(e, { messagesRef, onSubmit: handleSubmit })
+            }
             rows={isEmbedded ? 3 : 2}
             placeholder="Ask about products…"
             disabled={loading}

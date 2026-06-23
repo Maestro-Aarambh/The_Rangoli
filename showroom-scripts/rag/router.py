@@ -8,6 +8,8 @@ from rag.guardrails import (
     should_diversify_products,
     is_ordinal_follow_up,
     is_product_context_follow_up,
+    is_list_comparison_follow_up,
+    is_general_mounting_knowledge,
     _ALL_BUNDLE_COLLECTIONS,
 )
 
@@ -412,11 +414,29 @@ def _fetch_curated_bundle(
     )
 
 
-def _fetch_knowledge(rewritten_query: str) -> list[dict]:
-    if not KNOWLEDGE_READY:
-        return []
-    from rag.knowledge_retriever import retrieve_knowledge
-    return retrieve_knowledge(rewritten_query, top_k=4)
+def _fetch_knowledge(
+    rewritten_query: str,
+    original_query: str,
+    query_type: str,
+) -> tuple[list[dict], bool]:
+    """Local KB + optional web. Web is never used for query_type product."""
+    if query_type == "product":
+        return [], False
+
+    local: list[dict] = []
+    if KNOWLEDGE_READY:
+        from rag.knowledge_retriever import retrieve_knowledge
+        local = retrieve_knowledge(rewritten_query, top_k=4)
+
+    if query_type not in ("knowledge", "both"):
+        return local, False
+
+    from rag.web_knowledge import fetch_web_knowledge, merge_knowledge, web_search_enabled
+    if not web_search_enabled():
+        return local, False
+
+    web = fetch_web_knowledge(original_query, rewritten_query)
+    return merge_knowledge(local, web), bool(web)
 
 
 def route(
@@ -502,11 +522,49 @@ def route(
 
     product_results   = []
     knowledge_results  = []
+    web_knowledge_used = False
     diversify = False
     ordinal_follow_up = False
     reference_follow_up = False
+    list_comparison_follow_up = False
 
-    if is_ordinal_follow_up(query) and conversation_history:
+    if is_list_comparison_follow_up(query, conversation_history):
+        from rag.ordinal import resolve_shown_products
+        resolved = resolve_shown_products(conversation_history)
+        if resolved:
+            product_results = resolved
+            q_type = "product"
+            list_comparison_follow_up = True
+        else:
+            return {
+                "original_query":         query,
+                "needs_clarification":    True,
+                "clarification_question": (
+                    "I don't have the previous product list in this chat anymore — "
+                    "please ask for the products again (e.g. \"sink mixers in chrome\"), "
+                    "then say compare them."
+                ),
+                "query_type":             "product",
+                "rewritten_query":        rq,
+                "space_constraint":       space_constraint,
+                "catalog_browse":         catalog_browse,
+                "curated_bundle":         curated_bundle,
+                "multi_category":         False,
+                "broad_category_browse":  False,
+                "combo_browse":           False,
+                "list_comparison_follow_up": False,
+                "web_knowledge_used":     False,
+                "ordinal_follow_up":      False,
+                "product_results":        [],
+                "knowledge_results":      [],
+                "detected_preferences":   rewriter_output.get("detected_preferences", {}),
+            }
+
+    if (
+        not list_comparison_follow_up
+        and is_ordinal_follow_up(query)
+        and conversation_history
+    ):
         from rag.ordinal import resolve_ordinal_products
         resolved = resolve_ordinal_products(query, conversation_history)
         if resolved:
@@ -517,6 +575,8 @@ def route(
     if (
         not ordinal_follow_up
         and not reference_follow_up
+        and not list_comparison_follow_up
+        and not is_general_mounting_knowledge(query)
         and is_product_context_follow_up(query, conversation_history)
         and conversation_history
     ):
@@ -527,7 +587,7 @@ def route(
             q_type = "product"
             reference_follow_up = True
 
-    if not ordinal_follow_up and not reference_follow_up and q_type in ("product", "both"):
+    if not ordinal_follow_up and not reference_follow_up and not list_comparison_follow_up and q_type in ("product", "both"):
         diversify = should_diversify_products(
             query, conversation_history, filters, rewriter_output,
         )
@@ -564,6 +624,22 @@ def route(
                     if r.get("source_collection") not in excluded_collections
                 ]
             catalog_browse = True
+        elif rewriter_output.get("combo_browse"):
+            collection = (filters or {}).get("source_collection", {}).get("$eq")
+            if not collection:
+                _combo_cats = bundle_categories_mentioned(query)
+                collection = _combo_cats[0] if _combo_cats else "faucets"
+            product_results = _fetch_diverse_in_collection(
+                collection,
+                rq,
+                include_concealed=include_concealed,
+                space_constraint=space_constraint,
+            )
+            if excluded_collections:
+                product_results = [
+                    r for r in product_results
+                    if r.get("source_collection") not in excluded_collections
+                ]
         else:
             if rewriter_output.get("broad_category_browse"):
                 collection = (filters or {}).get("source_collection", {}).get("$eq")
@@ -593,7 +669,7 @@ def route(
                 ]
 
     if q_type in ("knowledge", "both"):
-        knowledge_results = _fetch_knowledge(rq)
+        knowledge_results, web_knowledge_used = _fetch_knowledge(rq, query, q_type)
 
     return {
         "original_query":         query,
@@ -606,6 +682,9 @@ def route(
         "curated_bundle":         curated_bundle,
         "multi_category":         diversify if not ordinal_follow_up else False,
         "broad_category_browse":  rewriter_output.get("broad_category_browse", False),
+        "combo_browse":           rewriter_output.get("combo_browse", False),
+        "list_comparison_follow_up": list_comparison_follow_up,
+        "web_knowledge_used":     web_knowledge_used,
         "ordinal_follow_up":      ordinal_follow_up,
         "product_results":        product_results,
         "knowledge_results":      knowledge_results,

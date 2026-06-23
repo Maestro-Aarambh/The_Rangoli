@@ -22,6 +22,8 @@ if not _SHOWROOM_SCRIPTS.is_dir():
     raise RuntimeError(f"showroom-scripts not found at {_SHOWROOM_SCRIPTS}")
 if str(_SHOWROOM_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SHOWROOM_SCRIPTS))
+if str(_AQUA_ROOT) not in sys.path:
+    sys.path.insert(0, str(_AQUA_ROOT))
 
 from dotenv import load_dotenv
 
@@ -59,7 +61,7 @@ def get_handle_turn():
             return _handle_turn
         print("Aqua: loading RAG pipeline...", flush=True)
         try:
-            from engine import handle_turn
+            from engine_langchain import handle_turn
 
             _handle_turn = handle_turn
             _pipeline_error = None
@@ -131,6 +133,7 @@ class ChatResponse(BaseModel):
     products: list[dict] = Field(default_factory=list)
     session_profile: dict = Field(default_factory=dict)
     meta: dict = Field(default_factory=dict)
+    action: dict | None = None
 
 
 @app.get("/")
@@ -180,6 +183,7 @@ def chat_turn(body: ChatRequest):
         products=result.get("products") or [],
         session_profile=result.get("session_profile") or {},
         meta=result.get("meta") or {},
+        action=result.get("action"),
     )
 
 
