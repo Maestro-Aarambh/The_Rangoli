@@ -39,6 +39,9 @@ export function apiHistory(messages) {
 /** Build one assistant message for client state from aqua-service response. */
 export function assistantMessageFromApi(result) {
   const cardsOnly = Boolean(result.meta?.cards_only);
+  const cardsFirst = Boolean(
+    result.meta?.cards_first || result.meta?.sku_lookup,
+  );
   const listComparison = Boolean(result.meta?.list_comparison_follow_up);
   const allProducts = result.products ?? [];
 
@@ -47,6 +50,7 @@ export function assistantMessageFromApi(result) {
     content: buildAssistantContent(cardsOnly ? "" : result.reply || "", allProducts),
     products: listComparison ? [] : allProducts,
     cardsOnly,
+    cardsFirst,
     listComparison,
   };
 }
@@ -58,6 +62,10 @@ export function shouldShowAssistantText(msg) {
   const visible = visibleAssistantContent(msg.content);
   if (msg.products?.length && !visible) return false;
   return Boolean(visible);
+}
+
+export function shouldRenderCardsFirst(msg) {
+  return Boolean(msg.cardsFirst && msg.products?.length);
 }
 
 export function shouldShowProductCards(msg) {

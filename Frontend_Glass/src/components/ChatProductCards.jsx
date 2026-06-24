@@ -104,38 +104,71 @@ function CartControl({ sku, product }) {
   );
 }
 
+function ProductCard({ p }) {
+  const href = categoryPath(p.category, p.id);
+  const img = p.image || p.images?.[0] || FALLBACK_IMG;
+  const price = formatPrice(p.price);
+  const sku = p.sku ? String(p.sku).toUpperCase() : "";
+
+  return (
+    <div className="flex gap-2 border border-line bg-surface/80 p-2 hover:border-brand/40 transition-colors theme-panel h-full">
+      <CardBody p={p} img={img} price={price} href={href} />
+      {sku && (
+        <CartControl
+          sku={sku}
+          product={{
+            sku,
+            name: p.name,
+            price: p.price,
+            image: img,
+            category: p.category,
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 export default function ChatProductCards({ products }) {
   if (!products?.length) return null;
 
+  const multi = products.length > 1;
+
+  if (multi) {
+    return (
+      <>
+        {/* Mobile — horizontal snap carousel */}
+        <div
+          className="lg:hidden mt-2 w-full max-w-[88%] flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 scrollbar-none overscroll-x-contain"
+          style={{ WebkitOverflowScrolling: "touch" }}
+        >
+          {products.map((p) => {
+            const sku = p.sku ? String(p.sku).toUpperCase() : "";
+            return (
+              <div
+                key={`${sku || p.id}-${p.name}`}
+                className="snap-center shrink-0 w-[min(82vw,18rem)]"
+              >
+                <ProductCard p={p} />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop — vertical stack */}
+        <div className="hidden lg:block mt-2 space-y-2 w-full max-w-[88%]">
+          {products.map((p) => {
+            const sku = p.sku ? String(p.sku).toUpperCase() : "";
+            return <ProductCard key={`${sku || p.id}-${p.name}`} p={p} />;
+          })}
+        </div>
+      </>
+    );
+  }
+
   return (
     <div className="mt-2 space-y-2 w-full max-w-[88%]">
-      {products.map((p) => {
-        const href = categoryPath(p.category, p.id);
-        const img = p.image || p.images?.[0] || FALLBACK_IMG;
-        const price = formatPrice(p.price);
-        const sku = p.sku ? String(p.sku).toUpperCase() : "";
-
-        return (
-          <div
-            key={`${sku || p.id}-${p.name}`}
-            className="flex gap-2 border border-line bg-surface/80 p-2 hover:border-brand/40 transition-colors theme-panel"
-          >
-            <CardBody p={p} img={img} price={price} href={href} />
-            {sku && (
-              <CartControl
-                sku={sku}
-                product={{
-                  sku,
-                  name: p.name,
-                  price: p.price,
-                  image: img,
-                  category: p.category,
-                }}
-              />
-            )}
-          </div>
-        );
-      })}
+      <ProductCard p={products[0]} />
     </div>
   );
 }

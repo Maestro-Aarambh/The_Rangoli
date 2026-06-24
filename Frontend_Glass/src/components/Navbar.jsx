@@ -39,19 +39,22 @@ function Navbar() {
     <>
       <nav
         className={[
-          "fixed top-0 left-0 right-0 z-50 theme-panel-strong border-b border-line h-18 flex items-center justify-between px-4 sm:px-6 lg:px-12 nav-ambient-blur",
+          "fixed top-0 left-0 right-0 z-50 theme-panel-strong border-b border-line h-[4.5rem] flex items-center px-4 sm:px-6 lg:px-12 nav-ambient-blur",
           productsOpen || searchOpen ? "nav-ambient-blur--deep" : "",
         ].join(" ")}
         aria-label="Main navigation"
       >
         <Link
           to="/"
-          className="font-display text-display text-[18px] sm:text-[22px] font-medium tracking-[0.1em] uppercase text-ink no-underline shrink-0 focus-ring rounded-sm"
+          className={[
+            "font-display text-display text-[18px] sm:text-[22px] font-medium tracking-[0.1em] uppercase text-ink no-underline shrink-0 focus-ring rounded-sm relative z-10",
+            searchOpen ? "hidden lg:block" : "",
+          ].join(" ")}
         >
           The Rangoli
         </Link>
 
-        <ul className="hidden lg:flex items-center gap-8 xl:gap-10 list-none m-0 p-0 h-full">
+        <ul className="hidden lg:flex items-center gap-8 xl:gap-10 list-none m-0 p-0 h-full absolute left-1/2 top-0 -translate-x-1/2">
           <li className="h-full flex items-center">
             <Link to="/" className={navLinkClass(isHomeActive)}>
               Home
@@ -87,18 +90,25 @@ function Navbar() {
           </li>
         </ul>
 
-        <div className="flex items-center gap-1 sm:gap-2 text-ink/80">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="lg:hidden ui-press"
-            aria-label="Open menu"
-            title="Menu"
-            onClick={() => setMobileOpen(true)}
-          >
-            <Menu className="w-5 h-5" strokeWidth={1.8} />
-          </Button>
+        <div
+          className={[
+            "flex items-center gap-0.5 sm:gap-1 text-ink/80 relative z-10",
+            searchOpen ? "flex-1 min-w-0 lg:flex-none lg:ml-auto" : "ml-auto shrink-0",
+          ].join(" ")}
+        >
+          {!searchOpen && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="lg:hidden ui-press shrink-0"
+              aria-label="Open menu"
+              title="Menu"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu className="w-5 h-5" strokeWidth={1.8} />
+            </Button>
+          )}
 
           {searchOpen ? (
             <SearchBar onClose={() => setSearchOpen(false)} />
@@ -106,7 +116,7 @@ function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              className="ui-press"
+              className="ui-press shrink-0"
               aria-label="Search products"
               title="Search products"
               onClick={() => setSearchOpen(true)}
@@ -115,35 +125,37 @@ function Navbar() {
             </Button>
           )}
 
-          <ThemeSwitcher />
+          <div className={searchOpen ? "hidden lg:contents" : "contents"}>
+            <ThemeSwitcher />
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="ui-press relative"
-            aria-label="Shopping cart"
-            title={itemCount > 0 ? `Cart (${itemCount} items)` : "Open cart"}
-            onClick={openCart}
-          >
-            <ShoppingCart className="w-5 h-5" strokeWidth={1.8} />
-            {itemCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ink text-white text-[10px] flex items-center justify-center font-semibold">
-                {itemCount > 9 ? "9+" : itemCount}
-              </span>
-            )}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className={`ui-press ${isAdminActive ? "text-brand" : ""}`}
-            aria-label="Admin orders"
-            title="Admin orders"
-            asChild
-          >
-            <Link to="/admin">
-              <LayoutDashboard className="w-5 h-5" strokeWidth={1.8} />
-            </Link>
-          </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ui-press relative shrink-0"
+              aria-label="Shopping cart"
+              title={itemCount > 0 ? `Cart (${itemCount} items)` : "Open cart"}
+              onClick={openCart}
+            >
+              <ShoppingCart className="w-5 h-5" strokeWidth={1.8} />
+              {itemCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ink text-white text-[10px] flex items-center justify-center font-semibold">
+                  {itemCount > 9 ? "9+" : itemCount}
+                </span>
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`ui-press shrink-0 ${isAdminActive ? "text-brand" : ""}`}
+              aria-label="Admin orders"
+              title="Admin orders"
+              asChild
+            >
+              <Link to="/admin">
+                <LayoutDashboard className="w-5 h-5" strokeWidth={1.8} />
+              </Link>
+            </Button>
+          </div>
         </div>
       </nav>
 

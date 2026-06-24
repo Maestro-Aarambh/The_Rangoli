@@ -36,7 +36,16 @@ export default function OrdersDashboardPage() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-950">Orders</h1>
+          <p className="text-sm text-slate-600 mt-0.5">
+            Quote requests from the storefront cart
+          </p>
+        </div>
+      </div>
+
       <div className="grid gap-3 lg:grid-cols-[1fr_minmax(220px,320px)] lg:items-stretch">
         <OrdersSummaryCards stats={stats} loading={statsLoading} />
         <OrdersVolumeChart
@@ -45,13 +54,13 @@ export default function OrdersDashboardPage() {
         />
       </div>
 
-      <section className="space-y-2.5 pt-1">
+      <section className="space-y-3 pt-1">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">All orders</h2>
+          <h2 className="text-base font-bold text-slate-900">All orders</h2>
           <button
             type="button"
             onClick={refreshAll}
-            className="inline-flex items-center gap-2 self-start rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs text-ink hover:bg-surface transition"
+            className="inline-flex items-center gap-2 self-start rounded-lg border-2 border-slate-400 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition shadow-sm"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Refresh

@@ -378,3 +378,39 @@ nav .contextual-reveal {
     inset -3px -3px 8px rgba(255, 255, 255, 0.85);
   transform: scale(0.98);
 }
+
+/* ── Mobile overlay: Z-axis page recede behind sheets ─────────────────── */
+@media (max-width: 1023px) {
+  #app-shell-content {
+    transform-origin: center top;
+    transition:
+      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.35s ease,
+      border-radius 0.4s ease;
+    will-change: transform;
+  }
+
+  #app-shell-content.mobile-overlay-active {
+    transform: scale(0.94) translateZ(0);
+    filter: brightness(0.94) saturate(0.98);
+    border-radius: 1.25rem;
+    overflow: clip;
+    pointer-events: none;
+  }
+}
+
+.mobile-skew-carousel {
+  scrollbar-width: none;
+}
+
+.mobile-skew-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

@@ -1,4 +1,5 @@
 import CategoryCard from "../components/CategoryCard";
+import MobileSkewCarousel from "../components/mobile/MobileSkewCarousel";
 import { Link } from "react-router-dom";
 
 const categories = [
@@ -47,12 +48,22 @@ function CuratedAisles() {
         </Link>
       </div>
 
-      <div className="theme-layout-aisles">
+      {/* Desktop grid */}
+      <div className="hidden lg:grid theme-layout-aisles">
         {categories.map((cat, index) => (
           <div key={cat.title} className="theme-layout-aisle-card">
             <CategoryCard {...cat} priority={index < 3} />
           </div>
         ))}
+      </div>
+
+      {/* Mobile — skew carousel with snap pagination feel */}
+      <div className="lg:hidden">
+        <MobileSkewCarousel>
+          {categories.map((cat, index) => (
+            <CategoryCard key={cat.title} {...cat} priority={index < 3} />
+          ))}
+        </MobileSkewCarousel>
       </div>
     </section>
   );

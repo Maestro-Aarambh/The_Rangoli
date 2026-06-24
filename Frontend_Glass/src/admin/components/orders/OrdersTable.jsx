@@ -60,10 +60,10 @@ function RowActions({ order, onStatusUpdated, onOpenDetail }) {
             side="bottom"
             sideOffset={6}
             collisionPadding={12}
-            className="z-[70] w-44 rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+            className="z-[70] w-48 rounded-lg border-2 border-slate-300 bg-white py-1 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <DropdownMenu.Label className="px-3 py-1.5 text-[10px] uppercase tracking-wide text-slate-400">
+            <DropdownMenu.Label className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
               Set status
             </DropdownMenu.Label>
             {ORDER_STATUSES.map((s) => (
@@ -72,8 +72,9 @@ function RowActions({ order, onStatusUpdated, onOpenDetail }) {
                 disabled={busy || order.status === s}
                 title={STATUS_META[s].description}
                 onSelect={() => changeStatus(s)}
-                className="px-3 py-2 text-sm text-slate-700 outline-none cursor-pointer hover:bg-slate-50 focus:bg-slate-50 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none"
+                className="px-3 py-2 text-sm text-slate-800 outline-none cursor-pointer hover:bg-slate-100 focus:bg-slate-100 data-[disabled]:opacity-40 data-[disabled]:pointer-events-none flex items-center gap-2.5"
               >
+                <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${STATUS_META[s].dotClass}`} aria-hidden />
                 {STATUS_META[s].label}
               </DropdownMenu.Item>
             ))}
@@ -95,9 +96,9 @@ export default function OrdersTable({
 }) {
   if (loading) {
     return (
-      <div className="rounded-lg border border-slate-200 overflow-hidden">
+      <div className="rounded-xl border-2 border-slate-300 overflow-hidden">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-14 border-b border-slate-100 bg-slate-50 animate-pulse" />
+          <div key={i} className="h-14 border-b border-slate-200 bg-slate-100 animate-pulse" />
         ))}
       </div>
     );
@@ -105,44 +106,44 @@ export default function OrdersTable({
 
   if (!orders.length) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-200 py-16 text-center text-sm text-slate-500">
+      <div className="rounded-xl border-2 border-dashed border-slate-400 py-16 text-center text-sm font-medium text-slate-600">
         No orders match your filters.
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white">
-      <div className="overflow-x-auto rounded-lg">
+    <div className="rounded-xl border-2 border-slate-300 bg-white shadow-sm">
+      <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80">
-              <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 w-[11rem]">
+            <tr className="border-b-2 border-slate-300 bg-slate-100">
+              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-[11rem]">
                 Customer
               </th>
-              <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                 Contact
               </th>
-              <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 w-28">
+              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-32">
                 Status
               </th>
-              <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 w-16 text-right">
+              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-16 text-right">
                 Items
               </th>
-              <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 w-28 text-right">
+              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-28 text-right">
                 Total
               </th>
-              <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 w-36">
+              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-36">
                 Placed
               </th>
-              <th className="px-4 py-2.5 w-24" />
+              <th className="px-4 py-3 w-24" />
             </tr>
           </thead>
           <tbody>
             {orders.map((order) => (
               <tr
                 key={order.id}
-                className="group border-b border-slate-100 last:border-0 hover:bg-slate-50/60 cursor-pointer"
+                className="group border-b border-slate-200 last:border-0 hover:bg-slate-50 cursor-pointer"
                 onClick={() => onOpenDetail(order)}
               >
                 <td className="px-4 py-3">
@@ -170,7 +171,7 @@ export default function OrdersTable({
                 </td>
                 <td className="px-4 py-3">
                   <AdminTooltip content={formatDateTime(order.createdAt)}>
-                    <span className="text-xs text-slate-600 whitespace-nowrap">
+                    <span className="text-xs font-medium text-slate-700 whitespace-nowrap">
                       {formatDateTime(order.createdAt)}
                     </span>
                   </AdminTooltip>
@@ -189,8 +190,8 @@ export default function OrdersTable({
       </div>
 
       {pagination && pagination.pages > 1 && (
-        <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200 bg-slate-50/50">
-          <p className="text-xs text-slate-500 tabular-nums">
+        <div className="flex items-center justify-between px-4 py-3 border-t-2 border-slate-300 bg-slate-100">
+          <p className="text-xs font-medium text-slate-600 tabular-nums">
             Page {pagination.page} of {pagination.pages}
           </p>
           <div className="flex gap-1">
@@ -198,7 +199,7 @@ export default function OrdersTable({
               type="button"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
-              className="p-1.5 rounded border border-slate-200 disabled:opacity-40 hover:bg-white"
+              className="p-1.5 rounded-lg border-2 border-slate-300 disabled:opacity-40 hover:bg-white bg-white"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -206,7 +207,7 @@ export default function OrdersTable({
               type="button"
               disabled={page >= pagination.pages}
               onClick={() => onPageChange(page + 1)}
-              className="p-1.5 rounded border border-slate-200 disabled:opacity-40 hover:bg-white"
+              className="p-1.5 rounded-lg border-2 border-slate-300 disabled:opacity-40 hover:bg-white bg-white"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

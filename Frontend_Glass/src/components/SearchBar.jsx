@@ -218,7 +218,7 @@ function SearchBar({ onClose }) {
   return (
     <div
       ref={containerRef}
-      className="relative flex items-center gap-2 bg-white border-b border-ink px-3 py-1.5 w-[340px]"
+      className="relative flex items-center gap-2 bg-white border border-line px-3 py-1.5 w-full min-w-0 lg:w-[340px] lg:shrink-0"
     >
       <Search className="w-4 h-4 text-gray-400 shrink-0" strokeWidth={1.8} />
 

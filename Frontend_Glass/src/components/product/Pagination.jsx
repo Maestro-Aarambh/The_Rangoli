@@ -2,6 +2,8 @@
  * Pagination — page controls for product listing grids.
  */
 
+import MagneticPagerDots from "@/components/mobile/MagneticPagerDots";
+
 function getPageNumbers(currentPage, totalPages) {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -50,9 +52,25 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
   if (totalPages <= 1) return null;
 
   const pages = getPageNumbers(currentPage, totalPages);
+  const useMagneticDots = totalPages <= 9;
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 mt-8 sm:mt-12 text-muted max-w-full px-1">
+    <div className="mt-8 sm:mt-12 max-w-full px-1">
+      {useMagneticDots && (
+        <div className="lg:hidden">
+          <MagneticPagerDots
+            current={currentPage}
+            total={totalPages}
+            onSelect={onPageChange}
+          />
+        </div>
+      )}
+
+      <div
+        className={`flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 text-muted max-w-full ${
+          useMagneticDots ? "hidden lg:flex" : "flex"
+        }`}
+      >
       <button
         type="button"
         onClick={() => onPageChange(currentPage - 1)}
@@ -94,6 +112,33 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
       >
         Next
       </button>
+      </div>
+
+      {useMagneticDots && (
+        <div className="lg:hidden flex items-center justify-center gap-4 mt-2">
+          <button
+            type="button"
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+            className={`min-h-10 px-4 py-2 text-[10px] uppercase tracking-[0.15em] ${inactiveBtn}
+              disabled:opacity-40 disabled:cursor-not-allowed`}
+          >
+            Prev
+          </button>
+          <span className="text-[11px] text-muted tabular-nums">
+            {currentPage} / {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => onPageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className={`min-h-10 px-4 py-2 text-[10px] uppercase tracking-[0.15em] ${inactiveBtn}
+              disabled:opacity-40 disabled:cursor-not-allowed`}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   );
 }

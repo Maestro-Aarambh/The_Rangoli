@@ -11,8 +11,9 @@ import { Toaster } from "./components/ui/toaster";
 import { ThemeProvider } from "@/theme";
 import { ChatProvider, useChat } from "@/context/ChatContext";
 import { CartProvider } from "@/context/CartContext";
+import { MobileOverlayProvider } from "@/context/MobileOverlayContext";
 import CartDrawer from "@/components/CartDrawer";
-import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 
 const Home          = lazy(() => import("./pages/Home"));
 const Faucets       = lazy(() => import("./pages/Faucets"));
@@ -48,38 +49,39 @@ function ChatLayer() {
 }
 
 function AppShell() {
-  const { pathname } = useLocation();
-  const onAdmin = pathname.startsWith("/admin");
-
   return (
-    <>
-      <ScrollToTop />
-      <Navbar />
+    <MobileOverlayProvider>
+      <div id="app-shell" className="min-h-screen">
+        <ScrollToTop />
+        <Navbar />
 
-      <Suspense fallback={<PageFallback />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/aqua" element={<Aqua />} />
-          <Route path="/admin" element={<AdminOrdersPage />} />
-          <Route path="/faucets" element={<Faucets />} />
-          <Route path="/basins"  element={<Basins />} />
-          <Route path="/showers" element={<Showers />} />
-          <Route path="/sanitaryware" element={<Sanitaryware />} />
-          <Route path="/showroom-wc" element={<Navigate to="/sanitaryware" replace />} />
-          <Route path="/faucets/:id" element={<ProductDetail category="faucets" />} />
-          <Route path="/basins/:id"  element={<ProductDetail category="basins"  />} />
-          <Route path="/showers/:id" element={<ProductDetail category="showers" />} />
-          <Route path="/sanitaryware/:id" element={<ProductDetail category="sanitaryware" />} />
-          <Route path="/showroom-wc/:id" element={<RedirectShowroomDetail />} />
-        </Routes>
-      </Suspense>
+        <div id="app-shell-content" className="min-h-screen">
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/aqua" element={<Aqua />} />
+              <Route path="/admin" element={<AdminOrdersPage />} />
+              <Route path="/faucets" element={<Faucets />} />
+              <Route path="/basins"  element={<Basins />} />
+              <Route path="/showers" element={<Showers />} />
+              <Route path="/sanitaryware" element={<Sanitaryware />} />
+              <Route path="/showroom-wc" element={<Navigate to="/sanitaryware" replace />} />
+              <Route path="/faucets/:id" element={<ProductDetail category="faucets" />} />
+              <Route path="/basins/:id"  element={<ProductDetail category="basins"  />} />
+              <Route path="/showers/:id" element={<ProductDetail category="showers" />} />
+              <Route path="/sanitaryware/:id" element={<ProductDetail category="sanitaryware" />} />
+              <Route path="/showroom-wc/:id" element={<RedirectShowroomDetail />} />
+            </Routes>
+          </Suspense>
+        </div>
 
-      {!onAdmin && <ChatLayer />}
-      <CartDrawer />
-      {!onAdmin && <ChatBubble />}
-      <Toaster />
-    </>
+        <ChatLayer />
+        <CartDrawer />
+        <ChatBubble />
+        <Toaster />
+      </div>
+    </MobileOverlayProvider>
   );
 }
 

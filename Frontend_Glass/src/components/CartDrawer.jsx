@@ -8,11 +8,15 @@
  */
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   X, Plus, Minus, Trash2, ShoppingCart,
   ChevronRight, Loader2, CheckCircle,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import MobileSheet from "@/components/mobile/MobileSheet";
+import SwipeToConfirm from "@/components/mobile/SwipeToConfirm";
+import { springSheet } from "@/lib/motionPresets";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
 
@@ -117,14 +121,187 @@ function Field({ label, id, type = "text", required, value, onChange, textarea }
 
 const EMPTY_FORM = { name: "", phone: "", email: "", address: "", notes: "" };
 
+function CartDrawerBody({
+  step,
+  setStep,
+  items,
+  total,
+  itemCount,
+  form,
+  set,
+  error,
+  submitting,
+  handleSubmit,
+  handleClose,
+}) {
+  return (
+    <>
+      <div className="flex items-center justify-between px-5 py-4 border-b border-line flex-shrink-0">
+        <div>
+          <h2 className="text-base font-semibold text-ink">
+            {step === "done" ? "Request Sent" : step === "form" ? "Your Details" : "Cart"}
+          </h2>
+          {step === "cart" && (
+            <p className="text-xs text-muted mt-0.5">
+              {itemCount === 0 ? "Empty" : `${itemCount} item${itemCount !== 1 ? "s" : ""}`}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={handleClose}
+          className="p-1.5 rounded hover:bg-surface-alt transition-colors text-muted hover:text-ink"
+          aria-label="Close cart"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {step === "cart" && (
+        <>
+          <div className="flex-1 overflow-y-auto px-5 py-2 min-h-0">
+            {items.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-center py-16">
+                <ShoppingCart className="w-10 h-10 text-muted mb-3" />
+                <p className="text-sm text-muted">Your cart is empty.</p>
+                <p className="text-xs text-muted mt-1">
+                  Ask Aqua to help you find the right products.
+                </p>
+              </div>
+            ) : (
+              items.map((item) => <CartItem key={item.sku} item={item} />)
+            )}
+          </div>
+
+          {items.length > 0 && (
+            <div className="flex-shrink-0 border-t border-line px-5 py-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted">Estimated Total</span>
+                <span className="text-base font-semibold text-ink">
+                  ₹{total.toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setStep("form")}
+                className="w-full py-2.5 rounded bg-ink text-white text-sm font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+              >
+                Request Quote
+                <ChevronRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleClose}
+                className="w-full py-2.5 rounded border border-line text-sm font-medium text-ink hover:bg-surface-alt transition-colors"
+              >
+                Continue Shopping
+              </button>
+
+              <p className="text-xs text-muted text-center leading-relaxed">
+                Prices shown are indicative. Our team will confirm before invoicing.
+              </p>
+            </div>
+          )}
+
+          {items.length === 0 && (
+            <div className="flex-shrink-0 border-t border-line px-5 py-4">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="w-full py-2.5 rounded border border-line text-sm font-medium text-ink hover:bg-surface-alt transition-colors"
+              >
+                Continue Shopping
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {step === "form" && (
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 min-h-0">
+            <p className="text-xs text-muted leading-relaxed">
+              Fill in your details and we&apos;ll get back to you with a quote for the{" "}
+              {itemCount} item{itemCount !== 1 ? "s" : ""} in your cart.
+            </p>
+
+            <Field label="Full Name"         id="name"    required value={form.name}    onChange={set("name")} />
+            <Field label="Phone"             id="phone"   type="tel" required value={form.phone}   onChange={set("phone")} />
+            <Field label="Email (optional)" id="email" type="email" value={form.email} onChange={set("email")} />
+            <Field label="Address"           id="address" value={form.address} onChange={set("address")} />
+            <Field label="Notes (optional)"  id="notes"   value={form.notes}   onChange={set("notes")} textarea />
+
+            {error && (
+              <p className="text-xs text-red-500 bg-red-50 border border-red-200 rounded px-3 py-2">
+                {error}
+              </p>
+            )}
+          </div>
+
+          <div className="flex-shrink-0 border-t border-line px-5 py-4 space-y-3">
+            <div className="lg:hidden">
+              <SwipeToConfirm
+                label="Slide to submit quote"
+                fallbackLabel="Tap to submit instead"
+                onConfirm={() => handleSubmit({ preventDefault: () => {} })}
+                disabled={submitting}
+                busy={submitting}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="hidden lg:flex w-full py-2.5 rounded bg-ink text-white text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity items-center justify-center gap-2"
+            >
+              {submitting ? (
+                <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</>
+              ) : (
+                "Submit Request"
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStep("cart")}
+              className="w-full py-2 text-xs text-muted hover:text-ink transition-colors"
+            >
+              ← Back to cart
+            </button>
+          </div>
+        </form>
+      )}
+
+      {step === "done" && (
+        <div className="flex-1 flex flex-col items-center justify-center text-center px-8 gap-4">
+          <CheckCircle className="w-12 h-12 text-green-500" />
+          <div>
+            <p className="text-base font-semibold text-ink">Request sent!</p>
+            <p className="text-sm text-muted mt-2 leading-relaxed">
+              Our team will reach out to you shortly to confirm pricing and availability.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="mt-4 px-6 py-2 rounded border border-line text-sm text-ink hover:bg-surface-alt transition-colors"
+          >
+            Continue browsing
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function CartDrawer() {
   const { items, total, itemCount, clearCart, closeCart, drawerOpen } = useCart();
   const [step, setStep]         = useState("cart"); // "cart" | "form" | "done"
   const [form, setForm]         = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]       = useState("");
-
-  if (!drawerOpen) return null;
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -162,163 +339,58 @@ export default function CartDrawer() {
     setTimeout(() => { setStep("cart"); setForm(EMPTY_FORM); setError(""); }, 300);
   };
 
+  const bodyProps = {
+    step,
+    setStep,
+    items,
+    total,
+    itemCount,
+    form,
+    set,
+    error,
+    submitting,
+    handleSubmit,
+    handleClose,
+  };
+
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/30 z-40 backdrop-blur-sm"
-        onClick={handleClose}
-      />
+      {/* Mobile — bottom sheet, swipe down to dismiss */}
+      <MobileSheet
+        open={drawerOpen}
+        onClose={handleClose}
+        side="bottom"
+        className="lg:hidden"
+        panelClassName="theme-panel-strong border-t border-line"
+      >
+        <CartDrawerBody {...bodyProps} />
+      </MobileSheet>
 
-      {/* Panel */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-sm z-50 flex flex-col theme-panel-strong border-l border-line shadow-2xl">
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-line flex-shrink-0">
-          <div>
-            <h2 className="text-base font-semibold text-ink">
-              {step === "done" ? "Request Sent" : step === "form" ? "Your Details" : "Cart"}
-            </h2>
-            {step === "cart" && (
-              <p className="text-xs text-muted mt-0.5">
-                {itemCount === 0 ? "Empty" : `${itemCount} item${itemCount !== 1 ? "s" : ""}`}
-              </p>
-            )}
-          </div>
-          <button
-            onClick={handleClose}
-            className="p-1.5 rounded hover:bg-surface-alt transition-colors text-muted hover:text-ink"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* ── Step: Cart ──────────────────────────────────────────────────── */}
-        {step === "cart" && (
-          <>
-            <div className="flex-1 overflow-y-auto px-5 py-2">
-              {items.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-center py-16">
-                  <ShoppingCart className="w-10 h-10 text-muted mb-3" />
-                  <p className="text-sm text-muted">Your cart is empty.</p>
-                  <p className="text-xs text-muted mt-1">
-                    Ask Aqua to help you find the right products.
-                  </p>
-                </div>
-              ) : (
-                items.map((item) => <CartItem key={item.sku} item={item} />)
-              )}
-            </div>
-
-            {items.length > 0 && (
-              <div className="flex-shrink-0 border-t border-line px-5 py-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted">Estimated Total</span>
-                  <span className="text-base font-semibold text-ink">
-                    ₹{total.toLocaleString("en-IN")}
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => setStep("form")}
-                  className="w-full py-2.5 rounded bg-ink text-white text-sm font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-                >
-                  Request Quote
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={handleClose}
-                  className="w-full py-2.5 rounded border border-line text-sm font-medium text-ink hover:bg-surface-alt transition-colors"
-                >
-                  Continue Shopping
-                </button>
-
-                <p className="text-xs text-muted text-center leading-relaxed">
-                  Prices shown are indicative. Our team will confirm before invoicing.
-                </p>
-              </div>
-            )}
-
-            {items.length === 0 && (
-              <div className="flex-shrink-0 border-t border-line px-5 py-4">
-                <button
-                  onClick={handleClose}
-                  className="w-full py-2.5 rounded border border-line text-sm font-medium text-ink hover:bg-surface-alt transition-colors"
-                >
-                  Continue Shopping
-                </button>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* ── Step: Form ──────────────────────────────────────────────────── */}
-        {step === "form" && (
-          <form onSubmit={handleSubmit} className="flex flex-col h-full overflow-hidden">
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-              <p className="text-xs text-muted leading-relaxed">
-                Fill in your details and we'll get back to you with a quote for the{" "}
-                {itemCount} item{itemCount !== 1 ? "s" : ""} in your cart.
-              </p>
-
-              <Field label="Full Name"         id="name"    required value={form.name}    onChange={set("name")} />
-              <Field label="Phone"             id="phone"   type="tel" required value={form.phone}   onChange={set("phone")} />
-              <Field label="Email (optional)" id="email" type="email" value={form.email} onChange={set("email")} />
-              <Field label="Address"           id="address" value={form.address} onChange={set("address")} />
-              <Field label="Notes (optional)"  id="notes"   value={form.notes}   onChange={set("notes")} textarea />
-
-              {error && (
-                <p className="text-xs text-red-500 bg-red-50 border border-red-200 rounded px-3 py-2">
-                  {error}
-                </p>
-              )}
-            </div>
-
-            <div className="flex-shrink-0 border-t border-line px-5 py-4 space-y-3">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-2.5 rounded bg-ink text-white text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center justify-center gap-2"
-              >
-                {submitting ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Sending…</>
-                ) : (
-                  "Submit Request"
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setStep("cart")}
-                className="w-full py-2 text-xs text-muted hover:text-ink transition-colors"
-              >
-                ← Back to cart
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* ── Step: Done ──────────────────────────────────────────────────── */}
-        {step === "done" && (
-          <div className="flex-1 flex flex-col items-center justify-center text-center px-8 gap-4">
-            <CheckCircle className="w-12 h-12 text-green-500" />
-            <div>
-              <p className="text-base font-semibold text-ink">Request sent!</p>
-              <p className="text-sm text-muted mt-2 leading-relaxed">
-                Our team will reach out to you shortly to confirm pricing and availability.
-              </p>
-            </div>
-            <button
+      {/* Desktop — right panel with spring enter */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="hidden lg:block">
+            <motion.button
+              type="button"
+              aria-label="Close cart"
+              className="fixed inset-0 bg-black/30 z-40 backdrop-blur-sm"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               onClick={handleClose}
-              className="mt-4 px-6 py-2 rounded border border-line text-sm text-ink hover:bg-surface-alt transition-colors"
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={springSheet}
+              className="fixed right-0 top-0 h-full w-full max-w-sm z-50 flex flex-col theme-panel-strong border-l border-line shadow-2xl"
             >
-              Continue browsing
-            </button>
+              <CartDrawerBody {...bodyProps} />
+            </motion.div>
           </div>
         )}
-
-      </div>
+      </AnimatePresence>
     </>
   );
 }

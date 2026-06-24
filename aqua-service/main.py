@@ -10,6 +10,7 @@ Or:
 from __future__ import annotations
 
 import os
+import socket
 import sys
 import threading
 from contextlib import asynccontextmanager
@@ -49,6 +50,37 @@ def _env_missing() -> list[str]:
         k for k in ("OPENAI_API_KEY", "VOYAGE_API_KEY", "MONGO_URI")
         if not os.environ.get(k)
     ]
+
+
+def _port_in_use(host: str, port: int) -> bool:
+    """Return True if something is already listening on host:port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind((host, port))
+        except OSError:
+            return True
+    return False
+
+
+def _assert_port_available(host: str, port: int) -> None:
+    if not _port_in_use(host, port):
+        return
+    print(
+        f"ERROR: port {port} is already in use on {host}.",
+        flush=True,
+    )
+    print(
+        "  Another Aqua instance may still be running. Stop it first, then retry:",
+        flush=True,
+    )
+    if sys.platform == "win32":
+        print(f"    netstat -ano | findstr :{port}", flush=True)
+        print("    taskkill /PID <pid> /F", flush=True)
+    else:
+        print(f"    lsof -i :{port}", flush=True)
+    print(f"  Or use a different port: set AQUA_PORT={port + 1}", flush=True)
+    sys.exit(1)
 
 
 def get_handle_turn():
@@ -93,8 +125,8 @@ app = FastAPI(
 
 _cors_origins = os.environ.get(
     "AQUA_CORS_ORIGINS",
-    "http://localhost:5173,http://localhost:5174,http://localhost:3000,"
-    "http://127.0.0.1:5173,http://127.0.0.1:5174",
+    "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:3000,"
+    "http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175",
 ).split(",")
 _cors_origin_regex = os.environ.get(
     "AQUA_CORS_ORIGIN_REGEX",
@@ -195,6 +227,7 @@ def chat_clear():
 if __name__ == "__main__":
     import uvicorn
 
+    host = os.environ.get("AQUA_HOST", "127.0.0.1")
     port = int(os.environ.get("AQUA_PORT", "8000"))
     missing = _env_missing()
     if missing:
@@ -202,17 +235,19 @@ if __name__ == "__main__":
         print(f"  Copy keys into {_env_showroom} or {_env_local}", flush=True)
         sys.exit(1)
 
+    _assert_port_available(host, port)
+
     use_reload = os.environ.get("AQUA_RELOAD", "").lower() in ("1", "true", "yes")
     if sys.platform == "win32" and "AQUA_RELOAD" not in os.environ:
         use_reload = False
 
-    print(f"Aqua: starting http://127.0.0.1:{port}", flush=True)
+    print(f"Aqua: starting http://{host}:{port}", flush=True)
     if use_reload:
         print("Aqua: reload enabled (set AQUA_RELOAD=0 to disable on Windows)", flush=True)
 
     uvicorn.run(
         "main:app",
-        host="127.0.0.1",
+        host=host,
         port=port,
         reload=use_reload,
         log_level="info",

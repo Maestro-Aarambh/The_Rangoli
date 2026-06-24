@@ -3,8 +3,9 @@ import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { sendChatMessage } from "@/api/chat";
 import ChatProductCards from "./ChatProductCards";
+import MobileSheet from "@/components/mobile/MobileSheet";
 import { useCart } from "@/context/CartContext";
-import { apiHistory, assistantMessageFromApi, shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent } from "@/lib/chatHistory";
+import { apiHistory, assistantMessageFromApi, shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown, scrollMessagesToBottom } from "@/lib/chatScroll";
 
 function formatMeta(meta) {
@@ -99,43 +100,49 @@ function PanelContent({
         {history.map((msg, i) => {
           const showText = shouldShowAssistantText(msg);
           const showCards = shouldShowProductCards(msg);
+          const cardsFirst = shouldRenderCardsFirst(msg);
           const assistantText =
             msg.role === "assistant" ? visibleAssistantContent(msg.content) : msg.content;
 
-          return (
-          <div key={`${msg.role}-${i}`}>
+          const cardsBlock = showCards && (
+            <div className="flex justify-start">
+              <ChatProductCards products={msg.products} />
+            </div>
+          );
+
+          const textBlock = showText && assistantText && (
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-              {showText && assistantText && (
-                msg.role === "user" ? (
-                  <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white">
-                    {msg.content}
-                  </div>
-                ) : (
-                  <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed bg-surface border border-line text-ink theme-panel">
-                    <ReactMarkdown
-                      components={{
-                        p:      ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-                        ul:     ({ children }) => <ul className="mb-2 pl-4 space-y-0.5 list-disc">{children}</ul>,
-                        ol:     ({ children }) => <ol className="mb-2 pl-4 space-y-0.5 list-decimal">{children}</ol>,
-                        li:     ({ children }) => <li className="leading-snug">{children}</li>,
-                        strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
-                        em:     ({ children }) => <em className="italic">{children}</em>,
-                        h3:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
-                        h4:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
-                        code:   ({ children }) => <span className="font-mono text-xs">{children}</span>,
-                      }}
-                    >
-                      {assistantText}
-                    </ReactMarkdown>
-                  </div>
-                )
+              {msg.role === "user" ? (
+                <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white">
+                  {msg.content}
+                </div>
+              ) : (
+                <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed bg-surface border border-line text-ink theme-panel">
+                  <ReactMarkdown
+                    components={{
+                      p:      ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                      ul:     ({ children }) => <ul className="mb-2 pl-4 space-y-0.5 list-disc">{children}</ul>,
+                      ol:     ({ children }) => <ol className="mb-2 pl-4 space-y-0.5 list-decimal">{children}</ol>,
+                      li:     ({ children }) => <li className="leading-snug">{children}</li>,
+                      strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
+                      em:     ({ children }) => <em className="italic">{children}</em>,
+                      h3:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
+                      h4:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
+                      code:   ({ children }) => <span className="font-mono text-xs">{children}</span>,
+                    }}
+                  >
+                    {assistantText}
+                  </ReactMarkdown>
+                </div>
               )}
             </div>
-            {showCards && (
-              <div className="flex justify-start">
-                <ChatProductCards products={msg.products} />
-              </div>
-            )}
+          );
+
+          return (
+          <div key={`${msg.role}-${i}`}>
+            {cardsFirst && cardsBlock}
+            {textBlock}
+            {!cardsFirst && cardsBlock}
           </div>
           );
         })}
@@ -215,6 +222,8 @@ export default function ChatPanel({ open, onClose }) {
 
   useEffect(() => {
     if (!open) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    if (!mq.matches) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -324,8 +333,6 @@ export default function ChatPanel({ open, onClose }) {
     }
   };
 
-  if (!open) return null;
-
   const metaLabel = formatMeta(lastMeta);
   const shared = {
     history,
@@ -347,23 +354,27 @@ export default function ChatPanel({ open, onClose }) {
 
   return (
     <>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Aqua bathroom advisor chat"
-        className="hidden lg:flex fixed bottom-24 right-6 z-50 w-[min(24rem,calc(100vw-3rem))] h-[min(70vh,32rem)] overflow-hidden bg-canvas border border-line elevation-popover flex-col theme-panel"
-      >
-        <PanelContent {...shared} />
-      </div>
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Aqua bathroom advisor chat"
+          className="hidden lg:flex fixed bottom-24 right-6 z-50 w-[min(24rem,calc(100vw-3rem))] h-[min(70vh,32rem)] overflow-hidden bg-canvas border border-line elevation-popover flex-col theme-panel"
+        >
+          <PanelContent {...shared} />
+        </div>
+      )}
 
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Aqua bathroom advisor chat"
-        className="lg:hidden fixed inset-0 z-[70] overflow-hidden bg-canvas flex flex-col"
+      <MobileSheet
+        open={open}
+        onClose={onClose}
+        side="bottom"
+        fullScreen
+        showHandle
+        panelClassName="bg-canvas theme-panel"
       >
         <PanelContent {...shared} />
-      </div>
+      </MobileSheet>
     </>
   );
 }

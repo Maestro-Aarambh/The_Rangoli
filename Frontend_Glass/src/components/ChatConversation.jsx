@@ -1,6 +1,6 @@
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ChatProductCards from "./ChatProductCards";
-import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent } from "@/lib/chatHistory";
+import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown } from "@/lib/chatScroll";
 
 export default function ChatConversation({
@@ -104,29 +104,35 @@ export default function ChatConversation({
         {history.map((msg, i) => {
           const showText = shouldShowAssistantText(msg);
           const showCards = shouldShowProductCards(msg);
+          const cardsFirst = shouldRenderCardsFirst(msg);
           const assistantText =
             msg.role === "assistant" ? visibleAssistantContent(msg.content) : msg.content;
 
+          const cardsBlock = showCards && (
+            <div className="flex justify-start">
+              <ChatProductCards products={msg.products} />
+            </div>
+          );
+
+          const textBlock = showText && assistantText && (
+            <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                className={
+                  msg.role === "user"
+                    ? "max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white"
+                    : "max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-surface border border-line text-ink theme-panel"
+                }
+              >
+                {assistantText}
+              </div>
+            </div>
+          );
+
           return (
           <div key={`${msg.role}-${i}`}>
-            <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-              {showText && assistantText && (
-                <div
-                  className={
-                    msg.role === "user"
-                      ? "max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white"
-                      : "max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-surface border border-line text-ink theme-panel"
-                  }
-                >
-                  {assistantText}
-                </div>
-              )}
-            </div>
-            {showCards && (
-              <div className="flex justify-start">
-                <ChatProductCards products={msg.products} />
-              </div>
-            )}
+            {cardsFirst && cardsBlock}
+            {textBlock}
+            {!cardsFirst && cardsBlock}
           </div>
           );
         })}

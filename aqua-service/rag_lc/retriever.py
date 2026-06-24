@@ -2,12 +2,11 @@
 rag_lc/retriever.py
 
 Fair-comparison retriever matching your custom pipeline:
-  ✅ voyage-4 with input_type="query" for products
-  ✅ voyage-3 for knowledge (voyage-context-3 not supported by langchain-voyageai)
-  ✅ 200 candidates → 20 pre-rerank → Voyage rerank-2 → top 5
-  ✅ MongoDB pre-filters (finish, collection, price, trap_type, concealed)
-  ✅ Filter fallback chain (relaxes filters progressively if no results)
-  ✅ Knowledge routing (skip products for pure knowledge queries)
+voyage-4 for products, voyage-3 for knowledge
+200 candidates → 20 pre-rerank → Voyage rerank-2 → top 5
+MongoDB pre-filters (finish, collection, price, trap_type, concealed)
+Filter fallback chain (relaxes filters progressively if no results)
+  Knowledge routing (skip products for pure knowledge queries)
 """
 
 from __future__ import annotations
@@ -25,7 +24,7 @@ from pydantic import Field
 _client = MongoClient(os.environ["MONGO_URI"])
 _db     = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]
 
-# voyage-4 with input_type="query" — matches embedder.py's model
+# voyage-4 for product vectors (input_type not supported by langchain-voyageai pydantic model)
 _product_embeddings = VoyageAIEmbeddings(
     voyage_api_key=os.environ["VOYAGE_API_KEY"],
     model="voyage-4",
@@ -92,10 +91,13 @@ def _is_knowledge_only(query: str) -> bool:
 # ── Filter fallback chain ─────────────────────────────────────────────────────
 
 def _fallback_chain(filters: dict) -> list[dict]:
-    """Progressively relax filters — same logic as router.py._filter_fallback_chain."""
+    """Progressively relax filters — preserves source_collection and
+    category_canonical as long as possible, relaxes finish first.
+    This ensures 'overhead showers' never falls back to body jets."""
     chain = [filters]
     relaxed = dict(filters)
-    for key in ("finish_canonical", "source_collection", "price"):
+    # Relax in this order: finish → price → category → collection
+    for key in ("finish_canonical", "price", "category_canonical", "source_collection"):
         if key in relaxed:
             relaxed = {k: v for k, v in relaxed.items() if k != key}
             if relaxed not in chain:

@@ -3,7 +3,7 @@ import { X, Phone, Mail, MapPin, FileText } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { fetchOrderById, patchOrderStatus } from "@/admin/api/ordersApi";
 import { formatINR, formatDateTime } from "@/admin/lib/format";
-import { ORDER_STATUSES, STATUS_META } from "@/admin/lib/orderStatus";
+import { ORDER_STATUSES, STATUS_META, statusBadgeClass } from "@/admin/lib/orderStatus";
 import OrderStatusChip from "./OrderStatusChip";
 import OrderLineItemsTable from "./OrderLineItemsTable";
 import CustomerAvatar from "@/admin/components/shared/CustomerAvatar";
@@ -128,22 +128,25 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
                     Update status
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {ORDER_STATUSES.map((s) => (
+                    {ORDER_STATUSES.map((s) => {
+                      const isCurrent = order.status === s;
+                      return (
                       <button
                         key={s}
                         type="button"
-                        disabled={statusBusy || order.status === s}
+                        disabled={statusBusy || isCurrent}
                         title={STATUS_META[s].description}
                         onClick={() => updateStatus(s)}
-                        className={`rounded-full px-3 py-1.5 text-xs font-medium border transition disabled:opacity-40 ${
-                          order.status === s
-                            ? "bg-slate-900 text-white border-slate-900"
-                            : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold border-2 transition disabled:opacity-100 ${
+                          isCurrent
+                            ? `${statusBadgeClass(s)} border-transparent shadow-sm`
+                            : "bg-white text-slate-800 border-slate-300 hover:border-slate-500"
                         }`}
                       >
                         {STATUS_META[s].label}
                       </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               </>
@@ -151,8 +154,7 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
           </div>
 
           {order && (
-            <div className="border-t border-slate-200 px-5 py-3 bg-slate-50 shrink-0 flex justify-between items-center text-xs text-slate-500">
-              <span className="font-mono truncate max-w-[60%]">ID {order.id}</span>
+            <div className="border-t border-slate-200 px-5 py-3 bg-slate-50 shrink-0 flex justify-end items-center text-xs text-slate-500">
               <NumericCell>{order.itemCount} items</NumericCell>
             </div>
           )}

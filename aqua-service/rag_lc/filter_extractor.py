@@ -10,7 +10,7 @@ import os
 from typing import Optional
 from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 class QueryFilters(BaseModel):
     rewritten_query: str = Field(
@@ -26,6 +26,16 @@ class QueryFilters(BaseModel):
         None,
         description="white|chrome|matte_black|shiny_black|deep_rose_gold|gun_metal|null"
     )
+    category_canonical: Optional[str] = Field(
+        None,
+        description=(
+            "Exact category from catalogue when user names a specific product type. "
+            "Examples: 'Overhead Shower', 'Hand Shower', 'Body Jet', "
+            "'Basin Mixer', 'Wall Hung Basin', 'Wall Hung WC', "
+            "'Floor Mounted Coupled WC', 'Pillar Cock', 'Bib Cock'. "
+            "Null if no specific sub-type mentioned."
+        )
+    )
     price_max: Optional[int] = Field(None)
     price_min: Optional[int] = Field(None)
     space_constraint: Optional[str] = Field(None, description="compact or null")
@@ -36,33 +46,53 @@ class QueryFilters(BaseModel):
 
 _SYSTEM = """You are a query analyser for The Rangoli sanitaryware showroom in India.
 
+Extract search parameters from the customer's CURRENT query, using the
+conversation history to resolve follow-up references and carry forward
+constraints the customer mentioned earlier (finish colour, budget, space).
+
+CRITICAL: If the customer stated a preference (finish, budget, space) in a
+prior turn, ALWAYS carry it forward into filters — even if they don't repeat
+it. For example:
+  Turn 1: "I have a small bathroom, matte black fittings, budget under 8000"
+  Turn 2: "show me basin mixers"
+  → finish_canonical=matte_black, price_max=8000, space_constraint=compact
+
 CATALOGUE COLLECTIONS: basins, faucets, sanitarywares, showers
 
 FINISH MAPPING:
 - "gold"/"golden"/"rose gold" → deep_rose_gold
 - "CP"/"silver"/"nickel"/"chrome plated" → chrome
-- "black"/"matte black" → matte_black (unless "shiny black" or "aztec black")
+- "black"/"matte black" → matte_black
 - "cream"/"off-white" → white
 
 CLASSIFICATION RULES:
-- "basin tap"/"basin mixer"/"basin faucet" → source_collection=faucets (basin is a modifier)
-- "smart WC"/"rimless WC"/"wall hung WC" → source_collection=sanitarywares
-- "overhead shower"/"hand shower"/"rain shower" → source_collection=showers
-- hard water/stains/maintenance + wanting a product → query_type="both"
-- tile/colour/lighting/design → query_type="knowledge"
+- "basin tap"/"basin mixer"/"basin faucet" → source_collection=faucets, category_canonical="Basin Mixer"
+- "overhead shower"/"rain shower" → source_collection=showers, category_canonical="Overhead Shower"
+- "hand shower" → source_collection=showers, category_canonical="Hand Shower"
+- "body jet" → source_collection=showers, category_canonical="Body Jet"
+- "smart WC"/"rimless WC"/"wall hung WC"/"wall hung commode" → source_collection=sanitarywares, category_canonical="Wall Hung WC"
+- "floor mounted WC"/"coupled closet"/"floor mounted coupled" → source_collection=sanitarywares, category_canonical="Floor Mounted Coupled WC"
+- "wall hung basin" → source_collection=basins, category_canonical="Wall Hung Basin"
+- "pedestal basin" → source_collection=basins, category_canonical="Pedestal Basin"
+- "pillar cock" → source_collection=faucets, category_canonical="Pillar Cock"
+- "bib cock" → source_collection=faucets, category_canonical="Bib Cock"
+- When finish filter returns no results but user named a specific category,
+  keep category_canonical and relax finish — never show wrong category products
+- hard water/stains/maintenance + product → query_type="both"
+- tile/colour/lighting/design only → query_type="knowledge"
 - "small bathroom"/"compact"/"tight space" → space_constraint="compact"
 - S-trap = drain through floor, P-trap = drain through wall
-- Bare SKU code (e.g. G58277C) → query_type="product", never out_of_scope
-- Off-topic (jokes, movies, recipes) → query_type="out_of_scope", needs_clarification=true
-- "what is X"/"difference between"/"how to"/"requisites"/"factors to check"
-  WITHOUT asking for a product → query_type="knowledge"
-- needs_clarification=true ONLY when query has zero product, design, or knowledge signal
+- Bare SKU code → query_type="product", never out_of_scope
+- Off-topic (jokes, movies) → query_type="out_of_scope", needs_clarification=true
+- needs_clarification=true ONLY when query has zero signal even with history
+- "suggest me a basin"/"show me options" after history with preferences →
+  needs_clarification=false, carry forward all prior constraints
 
-rewritten_query must be rich and descriptive — include product type, finish, use case,
-synonyms. Minimum 10 words. For knowledge queries describe the plumbing concept being asked."""
+rewritten_query: rich descriptive string including all constraints from history."""
 
 _PROMPT = ChatPromptTemplate.from_messages([
     ("system", _SYSTEM),
+    MessagesPlaceholder("chat_history"),
     ("human", "{query}"),
 ])
 
@@ -75,9 +105,12 @@ _llm = ChatOpenAI(
 _extractor = _PROMPT | _llm.with_structured_output(QueryFilters)
 
 
-def extract_filters(query: str) -> QueryFilters:
+def extract_filters(query: str, chat_history: list | None = None) -> QueryFilters:
     try:
-        return _extractor.invoke({"query": query})
+        return _extractor.invoke({
+            "query": query,
+            "chat_history": chat_history or [],
+        })
     except Exception:
         return QueryFilters(rewritten_query=query, query_type="product")
 
@@ -86,6 +119,8 @@ def filters_to_mongo(f: QueryFilters) -> dict:
     mongo = {}
     if f.source_collection:
         mongo["source_collection"] = {"$eq": f.source_collection}
+    if f.category_canonical:
+        mongo["category_canonical"] = {"$eq": f.category_canonical}
     if f.finish_canonical:
         mongo["finish_canonical"] = {"$eq": f.finish_canonical}
     if f.trap_type:

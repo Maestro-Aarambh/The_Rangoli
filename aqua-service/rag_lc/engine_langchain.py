@@ -3,7 +3,7 @@ engine_langchain.py — Fair comparison LangChain engine.
 
 Matches custom pipeline feature-for-feature:
   ✅ Filter extraction (replaces rewriter.py)
-  ✅ voyage-4 with input_type=query
+  ✅ voyage-4 product embeddings
   ✅ 20 candidates → Voyage rerank-2 → top 5
   ✅ MongoDB filters (finish, collection, price, trap)
   ✅ Filter fallback chain
@@ -29,12 +29,13 @@ from rag_lc.retriever import build_reranking_retriever, _is_knowledge_only
 from rag_lc.chain import build_qa_chain
 
 # Guardrails and cart — framework-agnostic, reuse as-is
-from rag.guardrails import check_input
+from rag.guardrails import check_input, wants_product_cards_only
 from cart_helpers import (
     _detect_cart_intent,
     _resolve_cart_product,
     _cart_confirmation,
 )
+from engine import _history_from_products
 from products import products_for_ui
 
 # SKU fast-path — same as router.py
@@ -92,6 +93,17 @@ def _trim_history(history: list[dict], max_messages: int = 20) -> list[dict]:
     return history[-max_messages:] if len(history) > max_messages else history
 
 
+def _assistant_history_content(response: str, ui_products: list[dict], *, cards_only: bool) -> str:
+    """Mirror engine.py — keep Products shown block in history for follow-ups."""
+    if cards_only and ui_products:
+        return _history_from_products(ui_products)
+    block = _history_from_products(ui_products) if ui_products else ""
+    response_text = (response or "").strip()
+    if response_text and block:
+        return f"{response_text}\n{block}"
+    return response_text or block
+
+
 def handle_turn(
     message: str,
     history: list[dict[str, str]] | None = None,
@@ -99,11 +111,13 @@ def handle_turn(
 ) -> dict[str, Any]:
     user_input = (message or "").strip()
     history    = list(history or [])
+    _session_profile = dict(session_profile or {})
 
     if not user_input:
         return {
             "reply": "", "history": history,
             "products": [], "action": None,
+            "session_profile": _session_profile,
             "meta": {"empty": True},
         }
 
@@ -119,6 +133,7 @@ def handle_turn(
             "history":  _trim_history(history),
             "products": [],
             "action":   None,
+            "session_profile": _session_profile,
             "meta": {
                 "blocked":       guard["blocked"],
                 "block_reason":  guard.get("block_reason", ""),
@@ -141,6 +156,7 @@ def handle_turn(
             "history":  _trim_history(history),
             "products": [],
             "action":   action,
+            "session_profile": _session_profile,
             "meta":     {"cart_action": True, "engine": "langchain"},
         }
 
@@ -159,22 +175,26 @@ def handle_turn(
             })
             response    = result if isinstance(result, str) else result.get("answer", "")
             ui_products = products_for_ui([doc], reply=response)
+            history_content = _assistant_history_content(response, ui_products, cards_only=False)
             history.append({"role": "user",      "content": user_input})
-            history.append({"role": "assistant",  "content": response})
+            history.append({"role": "assistant",  "content": history_content})
             return {
                 "reply":    response,
                 "history":  _trim_history(history),
                 "products": ui_products,
                 "action":   None,
+                "session_profile": _session_profile,
                 "meta": {
                     "engine":        "langchain",
                     "sku_lookup":    True,
+                    "cards_first":   True,
                     "product_count": len(ui_products),
                 },
             }
 
-    # ── 4. Filter extraction (replaces rewriter.py) ──────────────────────────
-    filters = extract_filters(user_input)
+    # ── 4. Filter extraction — pass history so prior preferences carry forward ──
+    lc_history = _history_to_lc(history)
+    filters = extract_filters(user_input, chat_history=lc_history)
 
     if filters.needs_clarification or filters.query_type == "out_of_scope":
         clarification = (
@@ -193,6 +213,7 @@ def handle_turn(
             "history":  _trim_history(history),
             "products": [],
             "action":   None,
+            "session_profile": _session_profile,
             "meta": {
                 "engine":       "langchain",
                 "query_type":   filters.query_type,
@@ -208,35 +229,65 @@ def handle_turn(
         knowledge_only=knowledge_only,
     )
 
-    lc_history  = _history_to_lc(history)
     search_query = filters.rewritten_query
 
     context_docs = reranking_retriever.invoke(search_query)
 
-    # ── 6. Generate answer ───────────────────────────────────────────────────
-    result = _qa_chain.invoke({
-        "input":        user_input,
-        "chat_history": lc_history,
-        "context":      context_docs,
-    })
-    response = result if isinstance(result, str) else result.get("answer", "")
+    raw_products = _extract_ui_products(context_docs)
+
+    cards_only = (
+        wants_product_cards_only(
+            user_input,
+            catalog_browse=guard.get("catalog_browse", False),
+            query_type=filters.query_type,
+        )
+        and not filters.needs_clarification
+        and filters.query_type not in ("knowledge", "both")
+        and len(raw_products) > 0
+    )
+
+    # ── 6. Generate answer (skip when cards carry the reply) ─────────────────
+    if cards_only:
+        response = ""
+    else:
+        result = _qa_chain.invoke({
+            "input":        user_input,
+            "chat_history": lc_history,
+            "context":      context_docs,
+        })
+        response = result if isinstance(result, str) else result.get("answer", "")
 
     # ── 7. Format products for UI ────────────────────────────────────────────
-    raw_products = _extract_ui_products(context_docs)
-    ui_products  = products_for_ui(raw_products, reply=response)
+    ui_products = products_for_ui(raw_products, reply=response)
+    if filters.query_type == "knowledge":
+        ui_products = []
+
+    cards_first = (
+        bool(ui_products)
+        and len(ui_products) == 1
+        and not cards_only
+        and filters.query_type in ("product", "both")
+    )
+
+    history_content = _assistant_history_content(
+        response, ui_products, cards_only=cards_only and bool(ui_products),
+    )
 
     history.append({"role": "user",      "content": user_input})
-    history.append({"role": "assistant",  "content": response})
+    history.append({"role": "assistant",  "content": history_content})
 
     return {
         "reply":    response,
         "history":  _trim_history(history),
         "products": ui_products,
         "action":   None,
+        "session_profile": _session_profile,
         "meta": {
             "engine":          "langchain",
             "query_type":      filters.query_type,
             "knowledge_only":  knowledge_only,
+            "cards_only":      cards_only and bool(ui_products),
+            "cards_first":     cards_first,
             "retrieved_count": len(raw_products),
             "product_count":   len(ui_products),
             "docs_total":      len(context_docs),
