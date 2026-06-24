@@ -42,6 +42,8 @@ export default defineConfig({
       "/aqua-api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
+        timeout: 180_000,
+        proxyTimeout: 180_000,
         rewrite: (path) => path.replace(/^\/aqua-api/, ""),
       },
     },
@@ -56,6 +58,8 @@ export default defineConfig({
       "/aqua-api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
+        timeout: 180_000,
+        proxyTimeout: 180_000,
         rewrite: (path) => path.replace(/^\/aqua-api/, ""),
       },
     },

@@ -83,10 +83,19 @@ def resolve_referenced_product(history: list | None) -> Optional[dict]:
     it') has grounded data instead of relying on the LLM to recall a number
     from raw chat text."""
     sku = find_last_mentioned_sku(history)
-    if not sku:
-        return None
-    from rag.retriever import fetch_product_by_sku
-    return fetch_product_by_sku(sku)
+    if sku:
+        from rag.retriever import fetch_product_by_sku
+        doc = fetch_product_by_sku(sku)
+        if doc:
+            return doc
+
+    # Single product from the most recent card-only list — "its dimensions", etc.
+    items = _most_recent_products_shown(history)
+    if len(items) == 1 and items[0].get("sku"):
+        from rag.retriever import fetch_product_by_sku
+        return fetch_product_by_sku(items[0]["sku"])
+
+    return None
 
 
 def _most_recent_parseable_list(history: list | None) -> list[dict]:

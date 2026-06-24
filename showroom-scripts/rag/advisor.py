@@ -10,7 +10,12 @@ _client = None
 def _openai():
     global _client
     if _client is None:
-        _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+        from rag.openai_config import openai_timeout_seconds
+
+        _client = OpenAI(
+            api_key=os.environ["OPENAI_API_KEY"],
+            timeout=openai_timeout_seconds(),
+        )
     return _client
 
 SYSTEM_PROMPT = """You are Aqua, a friendly and knowledgeable bathroom product advisor
@@ -283,7 +288,7 @@ def _call_llm(messages: list) -> str:
     response = _openai().chat.completions.create(
         model="gpt-4o-mini",
         temperature=0.3,
-        max_tokens=900,
+        max_tokens=700,
         messages=messages,
     )
     return response.choices[0].message.content

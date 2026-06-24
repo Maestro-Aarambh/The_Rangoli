@@ -11,7 +11,12 @@ _client = None
 def _openai():
     global _client
     if _client is None:
-        _client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+        from rag.openai_config import openai_timeout_seconds
+
+        _client = OpenAI(
+            api_key=os.environ["OPENAI_API_KEY"],
+            timeout=openai_timeout_seconds(),
+        )
     return _client
 
 CATALOGUE_CONTEXT = """
@@ -192,8 +197,10 @@ RULES:
        → source_collection = faucets, category_canonical = Sink Mixer, multi_category = false
      - "shower head", "rain shower", "overhead shower", "hand shower"
        → source_collection = showers, multi_category = false
-     - "smart WC", "rimless WC", "wall hung WC", "floor mount WC"
-       → source_collection = sanitarywares, multi_category = false
+     - "smart WC", "smart toilet", "smart commode"
+       → source_collection = sanitarywares, category_canonical = Smart Toilet, multi_category = false
+     - "rimless WC", "wall hung WC", "floor mount WC"
+       → source_collection = sanitarywares, set category_canonical to the matching WC type, multi_category = false
      Rule: if a product type word (tap/mixer/shower/WC/basin/faucet) is clearly
      the SUBJECT of the sentence with another product word as a MODIFIER,
      source_collection must be set to the subject's collection only.
@@ -265,6 +272,7 @@ RULES:
 16. STYLE + NAMED FAMILY — e.g. "smart wcs", "modern basin mixers", "sleek showers":
     - query_type = "product"; multi_category = false.
     - Set source_collection to the named family only (sanitarywares for wc/wcs/toilet).
+    - For "smart wcs" / "smart toilets" set category_canonical = Smart Toilet exactly.
     - Rewritten_query must include the style word AND the product family (smart toilet WC).
     - Do NOT pull basins, faucets, or showers when the customer named one family.
 """
@@ -397,12 +405,35 @@ def _infer_filters_from_history(combined: str, clean_filters: dict) -> None:
     elif re.search(r"\bsink\s+mixer\b", hl):
         clean_filters["category_canonical"] = {"$eq": "Sink Mixer"}
         clean_filters["source_collection"] = {"$eq": "faucets"}
+    elif re.search(r"\bsmart\s+(?:wc|wcs|toilet|commode)s?\b|\bintellectra\b", hl):
+        clean_filters["category_canonical"] = {"$eq": "Smart Toilet"}
+        clean_filters["source_collection"] = {"$eq": "sanitarywares"}
     elif re.search(r"\bwall\s+hung\s+wc\b|\bwall\s+hung\b.*\b(wc|toilet|closet)\b", hl):
         clean_filters["category_canonical"] = {"$eq": "Wall Hung WC"}
         clean_filters["source_collection"] = {"$eq": "sanitarywares"}
     elif re.search(r"\bwall\s+hung\s+basin\b", hl):
         clean_filters["category_canonical"] = {"$eq": "Wall Hung Basin"}
         clean_filters["source_collection"] = {"$eq": "basins"}
+
+
+def _apply_wc_category_rules(query: str, clean_filters: dict, result: dict) -> None:
+    from rag.category_inference import apply_sanitaryware_category
+
+    updated, rq = apply_sanitaryware_category(
+        query,
+        clean_filters,
+        rewritten_query=result.get("rewritten_query"),
+    )
+    clean_filters.clear()
+    clean_filters.update(updated)
+    if rq:
+        result["rewritten_query"] = rq
+    if updated.get("category_canonical", {}).get("$eq") == "Smart Toilet":
+        result["query_type"] = "product"
+        result["multi_category"] = False
+        result["broad_category_browse"] = False
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
 
 
 def _detect_catalog_browse(query: str) -> bool:
@@ -822,6 +853,24 @@ def rewrite(
         result["catalog_browse"] = False
         clean_filters.clear()
         result["filters"] = clean_filters
+
+    from rag.retrieval_strategy import plan_retrieval
+
+    _apply_wc_category_rules(query, clean_filters, result)
+
+    _plan = plan_retrieval(
+        rewritten_query=result.get("rewritten_query") or query,
+        mongo_filters=result.get("filters") or {},
+        space_constraint=result.get("space_constraint"),
+        query_type=result.get("query_type", "product"),
+        catalog_browse=bool(result.get("catalog_browse")),
+        multi_category=bool(result.get("multi_category")),
+        original_query=query,
+    )
+    result["filter_first"] = _plan["filter_first"]
+    result["vector_query"] = _plan["vector_query"]
+    result["rerank_query"] = _plan["rerank_query"]
+    result["retrieval_limits"] = _plan["limits"]
 
     return result
 

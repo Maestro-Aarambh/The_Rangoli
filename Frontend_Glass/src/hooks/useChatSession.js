@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sendChatMessage } from "@/api/chat";
+import { useCart } from "@/context/CartContext";
 import { useChat } from "@/context/ChatContext";
 import { apiHistory, assistantMessageFromApi } from "@/lib/chatHistory";
 import { scrollMessagesToBottom } from "@/lib/chatScroll";
@@ -12,10 +13,12 @@ export default function useChatSession({ active = true } = {}) {
     setSessionProfile,
     clearConversation,
   } = useChat();
+  const { addItem, getQty } = useCart();
 
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [lastMeta, setLastMeta] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const messagesRef = useRef(null);
   const bottomRef = useRef(null);
@@ -85,6 +88,7 @@ export default function useChatSession({ active = true } = {}) {
     clearConversation();
     setInput("");
     setError("");
+    setLastMeta(null);
     setMenuOpen(false);
     inputRef.current?.focus();
   };
@@ -104,6 +108,12 @@ export default function useChatSession({ active = true } = {}) {
 
     try {
       const result = await sendChatMessage(text, apiHistory(prior), sessionProfile);
+      if (result.action?.type === "ADD_TO_CART" && result.action?.product) {
+        const sku = result.action.product.sku || result.action.product.productCode;
+        const alreadyInCart = getQty(sku) > 0;
+        addItem(result.action.product, { openDrawer: !alreadyInCart });
+      }
+
       setHistory([
         ...prior,
         { role: "user", content: text },
@@ -113,6 +123,7 @@ export default function useChatSession({ active = true } = {}) {
         },
       ]);
       setSessionProfile(result.session_profile ?? {});
+      setLastMeta(result.meta ?? null);
     } catch (err) {
       setError(
         err.message ||
@@ -131,6 +142,7 @@ export default function useChatSession({ active = true } = {}) {
     setInput,
     loading,
     error,
+    lastMeta,
     menuOpen,
     setMenuOpen,
     messagesRef,

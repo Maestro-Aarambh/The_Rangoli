@@ -31,7 +31,7 @@ class QueryFilters(BaseModel):
         description=(
             "Exact category from catalogue when user names a specific product type. "
             "Examples: 'Overhead Shower', 'Hand Shower', 'Body Jet', "
-            "'Basin Mixer', 'Wall Hung Basin', 'Wall Hung WC', "
+            "'Basin Mixer', 'Wall Hung Basin', 'Wall Hung WC', 'Smart Toilet', "
             "'Floor Mounted Coupled WC', 'Pillar Cock', 'Bib Cock'. "
             "Null if no specific sub-type mentioned."
         )
@@ -70,7 +70,9 @@ CLASSIFICATION RULES:
 - "overhead shower"/"rain shower" → source_collection=showers, category_canonical="Overhead Shower"
 - "hand shower" → source_collection=showers, category_canonical="Hand Shower"
 - "body jet" → source_collection=showers, category_canonical="Body Jet"
-- "smart WC"/"rimless WC"/"wall hung WC"/"wall hung commode" → source_collection=sanitarywares, category_canonical="Wall Hung WC"
+- "smart WC"/"smart toilet"/"smart commode"/"intellectra" → source_collection=sanitarywares, category_canonical="Smart Toilet"
+- "rimless WC" (without "smart") → source_collection=sanitarywares, category_canonical="Wall Hung WC" (rimless is often wall-hung)
+- "wall hung WC"/"wall hung commode" → source_collection=sanitarywares, category_canonical="Wall Hung WC"
 - "floor mounted WC"/"coupled closet"/"floor mounted coupled" → source_collection=sanitarywares, category_canonical="Floor Mounted Coupled WC"
 - "wall hung basin" → source_collection=basins, category_canonical="Wall Hung Basin"
 - "pedestal basin" → source_collection=basins, category_canonical="Pedestal Basin"
@@ -80,6 +82,12 @@ CLASSIFICATION RULES:
   keep category_canonical and relax finish — never show wrong category products
 - hard water/stains/maintenance + product → query_type="both"
 - tile/colour/lighting/design only → query_type="knowledge"
+- Plumbing/material education (CPVC, UPVC, PVC pipes, traps, rough-in, concealed body,
+  crutch, diverter body, limescale, mounting types) with no product browse intent →
+  query_type="knowledge", needs_clarification=false — NEVER ask which basin/faucet/toilet
+- "what is/are X" / "explain X" / "how does X work" / "what qualifies as X" about
+  plumbing or product types → query_type="knowledge", needs_clarification=false — explain
+  using knowledge + web; do NOT re-show a product card unless they asked to browse
 - "small bathroom"/"compact"/"tight space" → space_constraint="compact"
 - S-trap = drain through floor, P-trap = drain through wall
 - Bare SKU code → query_type="product", never out_of_scope
@@ -88,7 +96,9 @@ CLASSIFICATION RULES:
 - "suggest me a basin"/"show me options" after history with preferences →
   needs_clarification=false, carry forward all prior constraints
 
-rewritten_query: rich descriptive string including all constraints from history."""
+rewritten_query: rich descriptive string for reranking (include constraints from history).
+When category_canonical or strong filters are set, filters drive retrieval accuracy;
+rewritten_query still helps rank the final top picks."""
 
 _PROMPT = ChatPromptTemplate.from_messages([
     ("system", _SYSTEM),
@@ -96,10 +106,13 @@ _PROMPT = ChatPromptTemplate.from_messages([
     ("human", "{query}"),
 ])
 
+from rag_lc.openai_config import openai_timeout_seconds
+
 _llm = ChatOpenAI(
     model="gpt-4o-mini",
     temperature=0,
     api_key=os.environ["OPENAI_API_KEY"],
+    timeout=openai_timeout_seconds(),
 )
 
 _extractor = _PROMPT | _llm.with_structured_output(QueryFilters)
@@ -107,12 +120,76 @@ _extractor = _PROMPT | _llm.with_structured_output(QueryFilters)
 
 def extract_filters(query: str, chat_history: list | None = None) -> QueryFilters:
     try:
-        return _extractor.invoke({
+        f = _extractor.invoke({
             "query": query,
             "chat_history": chat_history or [],
         })
     except Exception:
-        return QueryFilters(rewritten_query=query, query_type="product")
+        f = QueryFilters(rewritten_query=query, query_type="product")
+
+    return _normalize_filters(query, f)
+
+
+def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
+    """Deterministic fixes after LLM extraction."""
+    import re
+
+    from rag.category_inference import apply_sanitaryware_category, infer_sanitaryware_category
+    from rag.guardrails import is_educational_knowledge_query, is_in_scope
+    from rag_lc.retriever import _is_knowledge_only
+
+    mongo, rq = apply_sanitaryware_category(
+        query,
+        filters_to_mongo(f),
+        rewritten_query=f.rewritten_query,
+    )
+    cat = mongo.get("category_canonical", {}).get("$eq")
+    coll = mongo.get("source_collection", {}).get("$eq")
+    if cat:
+        f.category_canonical = cat
+    if coll:
+        f.source_collection = coll
+    if rq:
+        f.rewritten_query = rq
+
+    # Style + family: "options in smart WCs" must not become multi-category browse
+    if infer_sanitaryware_category(query) and not is_educational_knowledge_query(query):
+        f.query_type = "product" if f.query_type != "both" else f.query_type
+        f.needs_clarification = False
+
+    _EDUCATIONAL_RE = re.compile(
+        r"\b(what\s+is|what\s+are|what'?s|explain|how\s+(?:does|do|to|can)|"
+        r"difference\s+between|tell\s+me\s+about|why\s+(?:is|does|do))\b",
+        re.I,
+    )
+    _BROWSE_RE = re.compile(
+        r"\b(show|suggest|recommend|list|options?|buy|catalogue|under\s+[₹\d]|budget)\b",
+        re.I,
+    )
+    if (
+        _is_knowledge_only(query)
+        or is_educational_knowledge_query(query)
+        or (
+            is_in_scope(query)
+            and _EDUCATIONAL_RE.search(query)
+            and not _BROWSE_RE.search(query)
+        )
+    ):
+        f.query_type = "knowledge"
+        f.needs_clarification = False
+
+    if f.query_type == "knowledge" and is_educational_knowledge_query(query):
+        f.category_canonical = None
+        f.source_collection = None
+        f.finish_canonical = None
+        f.price_max = None
+        f.price_min = None
+
+    if f.query_type == "out_of_scope" and is_in_scope(query):
+        f.query_type = "knowledge"
+        f.needs_clarification = False
+
+    return f
 
 
 def filters_to_mongo(f: QueryFilters) -> dict:
@@ -135,3 +212,24 @@ def filters_to_mongo(f: QueryFilters) -> dict:
     if not f.include_concealed:
         mongo["is_concealed_part"] = {"$ne": True}
     return mongo
+
+
+def plan_retrieval_for_filters(
+    f: QueryFilters,
+    *,
+    original_query: str = "",
+    catalog_browse: bool = False,
+    multi_category: bool = False,
+) -> dict:
+    """Hybrid vector + rerank plan (shared with custom pipeline)."""
+    from rag.retrieval_strategy import plan_retrieval
+
+    return plan_retrieval(
+        rewritten_query=f.rewritten_query,
+        mongo_filters=filters_to_mongo(f),
+        space_constraint=f.space_constraint,
+        query_type=f.query_type,
+        catalog_browse=catalog_browse,
+        multi_category=multi_category,
+        original_query=original_query,
+    )

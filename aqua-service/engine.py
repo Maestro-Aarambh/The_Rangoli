@@ -171,6 +171,7 @@ def handle_turn(
             "curated_bundle": guard.get("curated_bundle", False),
             "cards_only": cards_only and bool(ui_products),
             "query_type": route_output.get("query_type"),
+            "filter_first": route_output.get("filter_first", False),
             "needs_clarification": route_output.get("needs_clarification", False),
             "product_count": len(ui_products),
             "retrieved_count": len(route_output.get("product_results") or []),

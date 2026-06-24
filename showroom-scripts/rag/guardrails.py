@@ -127,7 +127,7 @@ _NAMES_OWN_PRODUCT_RE = re.compile(
 _IN_SCOPE_RE = re.compile(
     r"\b("
     r"basin|faucet|tap|mixer|toilet|commode|pot\b|ewc|wcs?\b|shower|bathroom|bath\s*room|"
-    r"plumb|sanitary|sanitaryware|trap|s-trap|p-trap|pipe|piping|geyser|cistern|"
+    r"plumb|sanitary|sanitaryware|trap|s-trap|p-trap|pipe|piping|cpvc|upvc|pvc|geyser|cistern|"
     r"diverter|spout|cock\b|valve|chrome|pedestal|closet|bidet|spray|rough[\s-]?in|"
     r"parryware|cera|rangoli|showroom|catalogue|catalog|"
     r"limescale|limestone|hard\s*water|stain|leak|flush|flushing|"
@@ -187,7 +187,33 @@ _KNOWLEDGE_FOLLOW_UP_RE = re.compile(
     r"\b(why|what'?s?\s+the\s+difference|difference\s+between|which\s+is\s+better|"
     r"compare|compared\s+to|versus|vs\.?|\bover\b|better\s+for|pros?\s+and\s+cons?|"
     r"advantages?|disadvantages?|explain|how\s+(?:is|are|does|do)|when\s+should|"
-    r"what\s+do\s+you\s+mean|tell\s+me\s+more)\b",
+    r"what\s+do\s+you\s+mean|tell\s+me\s+more|what\s+(?:qualifies|counts|makes|defines))\b",
+    re.I,
+)
+
+_EDUCATIONAL_KNOWLEDGE_RE = re.compile(
+    r"\b("
+    r"what\s+(?:is|are)|what'?s|"
+    r"what\s+(?:qualifies|counts|makes|defines)(?:\s+as)?|"
+    r"explain|how\s+(?:does|do|to|can|would)|"
+    r"difference\s+between|tell\s+me\s+about|why\s+(?:is|are|does|do)|"
+    r"when\s+(?:should|to|not\s+to)\s+(?:install|use|choose|buy|get)|"
+    r"should\s+(?:i|we)\s+(?:install|use|choose|buy|get)|"
+    r"is\s+it\s+worth|worth\s+(?:installing|buying|getting)|"
+    r"which\s+is\s+better|pros?\s+and\s+cons?|"
+    r"advantages?|disadvantages?|what\s+do\s+you\s+mean|tell\s+me\s+more|"
+    r"or\s+not\b"
+    r")\b",
+    re.I,
+)
+
+_REFERENCE_PRODUCT_RE = re.compile(
+    r"\b(above\s+product|the\s+above|that\s+(?:one|product)|this\s+product|"
+    r"same\s+product|previous\s+product|the\s+one\s+(?:above|shown))\b",
+    re.I,
+)
+_SPEC_FOLLOW_UP_RE = re.compile(
+    r"\b(specification?s?|features?|details?|dims?|dimensions?)\b",
     re.I,
 )
 
@@ -207,6 +233,43 @@ _GENERAL_MOUNTING_KNOWLEDGE_RE = re.compile(
     r")\b",
     re.I,
 )
+
+
+_EDUCATIONAL_BROWSE_INTENT_RE = re.compile(
+    r"\b(show|suggest|recommend|list|options?|buy|catalogue|give\s+me|"
+    r"under\s+[₹\d]|budget|what\s+are\s+my\s+options)\b",
+    re.I,
+)
+
+
+def is_educational_knowledge_query(query: str) -> bool:
+    """General explainers (what qualifies as X, what is Y) — use knowledge + web, not product cards."""
+    q = query.strip()
+    if not q:
+        return False
+    if re.search(r"\boptions?\s+in\b", q, re.I):
+        return False
+    if _EDUCATIONAL_BROWSE_INTENT_RE.search(q):
+        return False
+    return bool(_EDUCATIONAL_KNOWLEDGE_RE.search(q))
+
+
+def is_reference_product_follow_up(query: str, history: list | None) -> bool:
+    """Follow-up about a product already shown (above / that one / its specs)."""
+    if not history or not history_has_product_context(history):
+        return False
+    if is_educational_knowledge_query(query):
+        return False
+    q = query.strip()
+    if _SPEC_FOLLOW_UP_RE.search(q) and (
+        _REFERENCE_PRODUCT_RE.search(q)
+        or re.search(r"\b(it|its|this|that)\b", q, re.I)
+        or len(q.split()) <= 14
+    ):
+        return True
+    if _REFERENCE_PRODUCT_RE.search(q) and len(q.split()) <= 16:
+        return True
+    return False
 
 
 def is_general_mounting_knowledge(query: str) -> bool:
@@ -307,6 +370,10 @@ def is_product_context_follow_up(query: str, history: list | None) -> bool:
     if not history or not history_has_product_context(history):
         return False
     q = query.strip()
+    if is_educational_knowledge_query(q):
+        return False
+    if is_reference_product_follow_up(q, history):
+        return True
     if is_finish_follow_up(q, history):
         return True
     if is_ordinal_follow_up(q):
@@ -340,7 +407,12 @@ def is_product_context_follow_up(query: str, history: list | None) -> bool:
         if is_general_mounting_knowledge(q):
             return False
         return True
-    if re.search(r"\b(cheaper|expensive|price|cost|dimension|size|trap|finish)\b", q, re.I):
+    if re.search(
+        r"\b(cheaper|expensive|price|cost|dimension|dimensio\w*|specification?s?|"
+        r"features?|size|trap|finish)\b",
+        q,
+        re.I,
+    ):
         return len(q.split()) <= 20
     return False
 

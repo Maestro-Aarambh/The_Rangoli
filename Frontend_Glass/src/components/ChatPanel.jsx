@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { sendChatMessage } from "@/api/chat";
 import ChatProductCards from "./ChatProductCards";
 import MobileSheet from "@/components/mobile/MobileSheet";
-import { useCart } from "@/context/CartContext";
-import { apiHistory, assistantMessageFromApi, shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
-import { handleChatInputKeyDown, scrollMessagesToBottom } from "@/lib/chatScroll";
+import useChatSession from "@/hooks/useChatSession";
+import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
+import { handleChatInputKeyDown } from "@/lib/chatScroll";
 
 function formatMeta(meta) {
   if (!meta || Object.keys(meta).length === 0) return null;
@@ -203,22 +202,8 @@ function PanelContent({
 }
 
 export default function ChatPanel({ open, onClose }) {
-  const [history, setHistory] = useState([]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [lastMeta, setLastMeta] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const messagesRef = useRef(null);
-  const bottomRef = useRef(null);
-  const inputRef = useRef(null);
-  const menuRef = useRef(null);
-  const { addItem, getQty } = useCart();
-
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
-    else setMenuOpen(false);
-  }, [open]);
+  const session = useChatSession({ active: open });
+  const { lastMeta, ...shared } = session;
 
   useEffect(() => {
     if (!open) return;
@@ -231,125 +216,11 @@ export default function ChatPanel({ open, onClose }) {
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const container = messagesRef.current;
-    if (container) scrollMessagesToBottom(container, "smooth");
-  }, [history, loading, open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (!["PageUp", "PageDown", "Home", "End"].includes(e.key)) return;
-      const container = messagesRef.current;
-      const chatRoot = container?.closest('[aria-label="Aqua bathroom advisor chat"]');
-      if (!chatRoot || !container) return;
-      const focused = document.activeElement;
-      if (!chatRoot.contains(focused) && !chatRoot.contains(e.target)) return;
-
-      e.preventDefault();
-      e.stopPropagation();
-
-      if (e.key === "Home") {
-        container.scrollTop = 0;
-      } else if (e.key === "End") {
-        scrollMessagesToBottom(container, "smooth");
-      } else {
-        const delta =
-          e.key === "PageUp"
-            ? -container.clientHeight * 0.85
-            : container.clientHeight * 0.85;
-        container.scrollBy({ top: delta, behavior: "smooth" });
-      }
-    };
-    document.addEventListener("keydown", onKey, { capture: true });
-    return () => document.removeEventListener("keydown", onKey, { capture: true });
-  }, [open]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDoc = (e) => {
-      if (!menuRef.current?.contains(e.target)) setMenuOpen(false);
-    };
-    const onKey = (e) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menuOpen]);
-
-  const handleClear = () => {
-    setHistory([]);
-    setInput("");
-    setError("");
-    setLastMeta(null);
-    setMenuOpen(false);
-    inputRef.current?.focus();
-  };
-
-  const handleSubmit = async (e) => {
-    e?.preventDefault();
-    const text = input.trim();
-    if (!text || loading) return;
-
-    setError("");
-    setInput("");
-    setLoading(true);
-
-    const prior = history;
-    setHistory([...prior, { role: "user", content: text }]);
-
-    try {
-      const result = await sendChatMessage(text, apiHistory(prior));
-
-      if (result.action?.type === "ADD_TO_CART" && result.action?.product) {
-        const sku = result.action.product.sku || result.action.product.productCode;
-        const alreadyInCart = getQty(sku) > 0;
-        addItem(result.action.product, { openDrawer: !alreadyInCart });
-      }
-
-      setHistory([
-        ...prior,
-        { role: "user", content: text },
-        {
-          role: "assistant",
-          ...assistantMessageFromApi(result),
-        },
-      ]);
-      setLastMeta(result.meta ?? null);
-    } catch (err) {
-      setError(
-        err.message ||
-          "Could not reach Aqua. Start aqua-service: cd aqua-service && python main.py"
-      );
-      setHistory(prior);
-      setInput(text);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const metaLabel = formatMeta(lastMeta);
-  const shared = {
-    history,
-    loading,
-    error,
+  const panelProps = {
+    ...shared,
     metaLabel,
-    input,
-    setInput,
-    handleSubmit,
-    handleClear,
     onClose,
-    menuOpen,
-    setMenuOpen,
-    menuRef,
-    inputRef,
-    bottomRef,
-    messagesRef,
   };
 
   return (
@@ -361,7 +232,7 @@ export default function ChatPanel({ open, onClose }) {
           aria-label="Aqua bathroom advisor chat"
           className="hidden lg:flex fixed bottom-24 right-6 z-50 w-[min(24rem,calc(100vw-3rem))] h-[min(70vh,32rem)] overflow-hidden bg-canvas border border-line elevation-popover flex-col theme-panel"
         >
-          <PanelContent {...shared} />
+          <PanelContent {...panelProps} />
         </div>
       )}
 
@@ -373,7 +244,7 @@ export default function ChatPanel({ open, onClose }) {
         showHandle
         panelClassName="bg-canvas theme-panel"
       >
-        <PanelContent {...shared} />
+        <PanelContent {...panelProps} />
       </MobileSheet>
     </>
   );

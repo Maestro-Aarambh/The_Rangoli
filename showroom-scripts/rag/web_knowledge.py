@@ -21,7 +21,7 @@ if _env_file.is_file():
 _TAVILY_URL = "https://api.tavily.com/search"
 _BATHROOM_HINT_RE = re.compile(
     r"\b(bathroom|bath\s*room|plumb|sanitary|faucet|tap|mixer|shower|basin|wc|toilet|"
-    r"commode|trap|chrome|valve|diverter|crutch)\b",
+    r"commode|trap|chrome|valve|diverter|crutch|cpvc|upvc|pvc|pipe)\b",
     re.I,
 )
 

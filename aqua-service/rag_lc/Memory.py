@@ -10,10 +10,13 @@ import os
 from langchain_openai import ChatOpenAI
 from langchain.memory import ConversationSummaryBufferMemory
 
+from rag_lc.openai_config import openai_timeout_seconds
+
 _summary_llm = ChatOpenAI(
     model="gpt-4o-mini",
     temperature=0,
     api_key=os.environ["OPENAI_API_KEY"],
+    timeout=openai_timeout_seconds(),
 )
 
 def create_memory() -> ConversationSummaryBufferMemory:

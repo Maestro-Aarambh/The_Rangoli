@@ -15,6 +15,8 @@ from rag.guardrails import (
 
 from typing import Optional
 
+from rag.retrieval_strategy import filter_fallback_chain
+
 KNOWLEDGE_READY = True
 
 # ── Deterministic SKU detection (Spec 1: SKU dead-end fix) ────────────────────
@@ -178,10 +180,11 @@ _COLLECTION_DIVERSIFY_QUERIES = {
         "rain shower chrome Parryware",
     ],
     "sanitarywares": [
+        "smart toilet intellectra automated WC Parryware",
         "wall hung WC toilet Parryware",
         "floor mounted water closet Parryware",
         "one piece WC toilet Parryware",
-        "smart toilet rimless Parryware",
+        "rimless wall hung WC Parryware",
     ],
 }
 
@@ -211,39 +214,29 @@ def _apply_space_constraint(results: list[dict], space_constraint: Optional[str]
     return ordered
 
 
-def _filter_fallback_chain(filters: dict) -> list[dict]:
-    """Progressively relax filters when strict combinations return no hits."""
-    if not filters:
-        return [{}]
-
-    chain = [filters]
-    relaxed = dict(filters)
-    for key in ("mounting_type", "category_canonical", "finish_canonical", "brand"):
-        if key in relaxed:
-            relaxed = {k: v for k, v in relaxed.items() if k != key}
-            if relaxed not in chain:
-                chain.append(relaxed)
-    if {} not in chain:
-        chain.append({})
-    return chain
-
-
 def _fetch_products(
     rewritten_query: str,
     filters: dict,
     include_concealed: bool = False,
     space_constraint: Optional[str] = None,
     top_k: int = 5,
+    vector_query: Optional[str] = None,
+    rerank_query: Optional[str] = None,
+    retrieval_limits: Optional[dict] = None,
 ) -> list[dict]:
-    search_query = _retrieval_query(rewritten_query, space_constraint)
+    limits = retrieval_limits or {"candidates": 75, "top_k": 10}
+    vq = vector_query or _retrieval_query(rewritten_query, space_constraint)
+    rq = rerank_query or vq
     rerank_k = top_k * 2 if space_constraint else top_k
 
     candidates = []
-    for attempt_filters in _filter_fallback_chain(filters):
+    for attempt_filters in filter_fallback_chain(filters):
         candidates = retrieve_for_reranking(
-            search_query,
+            vq,
             filters=attempt_filters or None,
             include_concealed=include_concealed,
+            candidates=limits["candidates"],
+            top_k=limits["top_k"],
         )
         if candidates:
             break
@@ -251,7 +244,7 @@ def _fetch_products(
     if not candidates:
         return []
 
-    reranked = rerank(search_query, candidates, top_k=rerank_k)
+    reranked = rerank(rq, candidates, top_k=rerank_k)
     reranked = _apply_space_constraint(reranked, space_constraint)
     return reranked[:top_k]
 
@@ -655,12 +648,18 @@ def route(
                         rq, filters,
                         include_concealed=include_concealed,
                         space_constraint=space_constraint,
+                        vector_query=rewriter_output.get("vector_query"),
+                        rerank_query=rewriter_output.get("rerank_query"),
+                        retrieval_limits=rewriter_output.get("retrieval_limits"),
                     )
             else:
                 product_results = _fetch_products(
                     rq, filters,
                     include_concealed=include_concealed,
                     space_constraint=space_constraint,
+                    vector_query=rewriter_output.get("vector_query"),
+                    rerank_query=rewriter_output.get("rerank_query"),
+                    retrieval_limits=rewriter_output.get("retrieval_limits"),
                 )
             if excluded_collections:
                 product_results = [
@@ -677,6 +676,9 @@ def route(
         "clarification_question": None,
         "query_type":             q_type,
         "rewritten_query":        rq,
+        "vector_query":           rewriter_output.get("vector_query"),
+        "rerank_query":           rewriter_output.get("rerank_query"),
+        "filter_first":           rewriter_output.get("filter_first", False),
         "space_constraint":       space_constraint,
         "catalog_browse":         catalog_browse,
         "curated_bundle":         curated_bundle,

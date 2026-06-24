@@ -9,7 +9,7 @@ import enquiryRouter      from './routes/enquiry.route.js';
 import orderRouter        from './routes/order.route.js';
 const app = express();
 
-const defaultOrigins = ['http://localhost:5173', 'http://localhost:5175'];
+const defaultOrigins = ['http://localhost:5175'];
 const corsOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim())
   : defaultOrigins;

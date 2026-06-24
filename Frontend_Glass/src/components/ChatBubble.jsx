@@ -1,10 +1,12 @@
 import { MessageSquare } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { useChat } from "@/context/ChatContext";
 
 function ChatBubble() {
+  const { pathname } = useLocation();
   const { openChat, chatOpen } = useChat();
 
-  if (chatOpen) return null;
+  if (pathname === "/aqua" || chatOpen) return null;
 
   return (
     <button

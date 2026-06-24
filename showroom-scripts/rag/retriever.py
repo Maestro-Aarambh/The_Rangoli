@@ -82,12 +82,19 @@ def retrieve(query, filters=None, top_k=5, candidates=50, include_concealed=Fals
     return list(_products_col().aggregate(pipeline))
 
 
-def retrieve_for_reranking(query, filters=None, include_concealed=False):
+def retrieve_for_reranking(
+    query,
+    filters=None,
+    include_concealed=False,
+    *,
+    candidates: int = 150,
+    top_k: int = 20,
+):
     return retrieve(
         query,
         filters=filters,
-        top_k=20,
-        candidates=200,
+        top_k=top_k,
+        candidates=candidates,
         include_concealed=include_concealed,
     )
 

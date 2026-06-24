@@ -24,12 +24,19 @@ import re
 from typing import Any
 from langchain_core.messages import HumanMessage, AIMessage
 
-from rag_lc.filter_extractor import extract_filters, filters_to_mongo
+from rag_lc.filter_extractor import extract_filters, filters_to_mongo, plan_retrieval_for_filters
+from rag_lc.follow_up import resolve_follow_up_products, products_to_context_docs
+from rag_lc.knowledge_context import append_web_knowledge_docs
 from rag_lc.retriever import build_reranking_retriever, _is_knowledge_only
 from rag_lc.chain import build_qa_chain
 
 # Guardrails and cart — framework-agnostic, reuse as-is
-from rag.guardrails import check_input, wants_product_cards_only
+from rag.guardrails import (
+    check_input,
+    wants_product_cards_only,
+    is_product_context_follow_up,
+    is_educational_knowledge_query,
+)
 from cart_helpers import (
     _detect_cart_intent,
     _resolve_cart_product,
@@ -192,6 +199,95 @@ def handle_turn(
                 },
             }
 
+    # ── 3b. Educational knowledge — before product follow-up / filter LLM ─────
+    if is_educational_knowledge_query(user_input):
+        lc_history = _history_to_lc(history)
+        reranking_retriever = build_reranking_retriever(
+            mongo_filter={},
+            knowledge_only=True,
+            filter_first=False,
+            rerank_query=user_input,
+        )
+        context_docs = reranking_retriever.invoke(user_input)
+        context_docs, web_knowledge_used = append_web_knowledge_docs(
+            context_docs,
+            user_input,
+            user_input,
+            "knowledge",
+        )
+        result = _qa_chain.invoke({
+            "input":        user_input,
+            "chat_history": lc_history,
+            "context":      context_docs,
+        })
+        response = result if isinstance(result, str) else result.get("answer", "")
+        history.append({"role": "user",      "content": user_input})
+        history.append({"role": "assistant",  "content": response})
+        return {
+            "reply":    response,
+            "history":  _trim_history(history),
+            "products": [],
+            "action":   None,
+            "session_profile": _session_profile,
+            "meta": {
+                "engine":             "langchain",
+                "query_type":         "knowledge",
+                "knowledge_only":     True,
+                "educational":        True,
+                "web_knowledge_used": web_knowledge_used,
+                "docs_total":         len(context_docs),
+            },
+        }
+
+    # ── 3c. Follow-up — reload product card(s) already discussed ─────────────
+    follow_up = resolve_follow_up_products(user_input, history)
+    if follow_up:
+        follow_up_products, follow_meta = follow_up
+        lc_history = _history_to_lc(history)
+        context_docs = products_to_context_docs(follow_up_products)
+        result = _qa_chain.invoke({
+            "input":        user_input,
+            "chat_history": lc_history,
+            "context":      context_docs,
+        })
+        response = result if isinstance(result, str) else result.get("answer", "")
+
+        list_comparison = follow_meta.get("list_comparison_follow_up", False)
+        reference_follow_up = follow_meta.get("reference_follow_up", False)
+        ordinal_follow_up = follow_meta.get("ordinal_follow_up", False)
+
+        if list_comparison:
+            resolved_ui = products_for_ui(follow_up_products, reply=response)
+            ui_products = []
+            history_content = _assistant_history_content(
+                response, resolved_ui, cards_only=False,
+            )
+        elif reference_follow_up or ordinal_follow_up:
+            ui_products = []
+            history_content = _assistant_history_content(response, [], cards_only=False)
+        else:
+            ui_products = products_for_ui(follow_up_products, reply=response)
+            history_content = _assistant_history_content(
+                response, ui_products, cards_only=False,
+            )
+
+        history.append({"role": "user",      "content": user_input})
+        history.append({"role": "assistant",  "content": history_content})
+        return {
+            "reply":    response,
+            "history":  _trim_history(history),
+            "products": ui_products,
+            "action":   None,
+            "session_profile": _session_profile,
+            "meta": {
+                "engine":          "langchain",
+                "follow_up":       True,
+                "product_count":   len(ui_products),
+                "retrieved_count": len(follow_up_products),
+                **follow_meta,
+            },
+        }
+
     # ── 4. Filter extraction — pass history so prior preferences carry forward ──
     lc_history = _history_to_lc(history)
     filters = extract_filters(user_input, chat_history=lc_history)
@@ -223,15 +319,30 @@ def handle_turn(
 
     # ── 5. Retrieval with reranking ──────────────────────────────────────────
     mongo_filter   = filters_to_mongo(filters)
-    knowledge_only = _is_knowledge_only(user_input) or filters.query_type == "knowledge"
+    knowledge_only = (
+        (_is_knowledge_only(user_input) or filters.query_type == "knowledge")
+        and not is_product_context_follow_up(user_input, history)
+    )
+    retrieval_plan = plan_retrieval_for_filters(
+        filters,
+        original_query=user_input,
+    )
     reranking_retriever = build_reranking_retriever(
         mongo_filter=mongo_filter,
         knowledge_only=knowledge_only,
+        filter_first=retrieval_plan["filter_first"],
+        rerank_query=retrieval_plan["rerank_query"],
     )
 
-    search_query = filters.rewritten_query
+    vector_query = retrieval_plan["vector_query"]
+    context_docs = reranking_retriever.invoke(vector_query)
 
-    context_docs = reranking_retriever.invoke(search_query)
+    context_docs, web_knowledge_used = append_web_knowledge_docs(
+        context_docs,
+        user_input,
+        filters.rewritten_query,
+        filters.query_type,
+    )
 
     raw_products = _extract_ui_products(context_docs)
 
@@ -286,10 +397,13 @@ def handle_turn(
             "engine":          "langchain",
             "query_type":      filters.query_type,
             "knowledge_only":  knowledge_only,
+            "filter_first":    retrieval_plan["filter_first"],
+            "vector_query":    vector_query,
             "cards_only":      cards_only and bool(ui_products),
             "cards_first":     cards_first,
             "retrieved_count": len(raw_products),
             "product_count":   len(ui_products),
             "docs_total":      len(context_docs),
+            "web_knowledge_used": web_knowledge_used,
         },
     }
