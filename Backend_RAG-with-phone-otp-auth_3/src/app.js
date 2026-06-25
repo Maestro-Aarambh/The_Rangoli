@@ -1,0 +1,42 @@
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import faucetRouter       from './routes/faucet.route.js';
+import showerRouter       from './routes/shower.route.js';
+import basinRouter        from './routes/basin.route.js';
+import sanitarywaredRouter from './routes/sanitaryware.route.js';
+import searchRouter       from './routes/search.route.js';
+import enquiryRouter      from './routes/enquiry.route.js';
+import orderRouter        from './routes/order.route.js';
+import authRouter         from './routes/auth.route.js';
+import accountRouter      from './routes/account.route.js';
+const app = express();
+
+const defaultOrigins = ['http://localhost:5175'];
+const corsOrigins = process.env.CLIENT_ORIGIN
+  ? process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim())
+  : defaultOrigins;
+
+// credentials: true is required for the browser to send/receive the httpOnly
+// accessToken cookie cross-origin (Frontend_Glass on :5175, this API on :3001).
+// The frontend fetch/axios calls must set { credentials: 'include' } / { withCredentials: true }.
+app.use(cors({ origin: corsOrigins, credentials: true }));
+app.use(express.json());
+app.use(cookieParser());
+
+app.use('/api', faucetRouter);
+app.use('/api', showerRouter);
+app.use('/api', basinRouter);
+app.use('/api', sanitarywaredRouter);
+app.use('/api', searchRouter);
+app.use('/api', enquiryRouter);
+app.use('/api', orderRouter);
+app.use('/api', authRouter);
+app.use('/api', accountRouter);
+
+app.use((err, req, res, next) => {  // eslint-disable-line no-unused-vars
+  console.error(err.stack);
+  res.status(err.status || 500).json({ message: err.message || 'Internal Server Error' });
+});
+
+export default app;

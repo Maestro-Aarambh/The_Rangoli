@@ -1,0 +1,382 @@
+[
+  {
+    "sku": "C8919",
+    "name": "Aquiline One Piece WC (P-180)",
+    "category": "sanitaryware",
+    "collection": "Aquiline",
+    "finish": "White",
+    "price": 23490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "p-trap",
+      "aquiline"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "P-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "P-180mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "680×390×740mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8958",
+    "name": "Marvel One Piece WC (P-180)",
+    "category": "sanitaryware",
+    "collection": "Marvel",
+    "finish": "White",
+    "price": 15990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "p-trap",
+      "marvel"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "P-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "P-180mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "645×345×700mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8650",
+    "name": "Claret One Piece WC (P-180)",
+    "category": "sanitaryware",
+    "collection": "Claret",
+    "finish": "White",
+    "price": 14490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "p-trap",
+      "claret"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "P-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "P-180mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "640×355×735mm"
+      }
+    ]
+  },
+  {
+    "sku": "C86X8",
+    "name": "Jupiter One Piece WC (P-180)",
+    "category": "sanitaryware",
+    "collection": "Jupiter",
+    "finish": "White",
+    "price": 14490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "p-trap",
+      "jupiter"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "P-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "P-180mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "650×350×705mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8854",
+    "name": "Prime One Piece WC (P-180)",
+    "category": "sanitaryware",
+    "collection": "Prime",
+    "finish": "White",
+    "price": 14490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "p-trap",
+      "prime"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "P-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "P-180mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "660×360×700mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8030",
+    "name": "Sutra One Piece WC (P-180)",
+    "category": "sanitaryware",
+    "collection": "Sutra",
+    "finish": "White",
+    "price": 13990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "p-trap",
+      "sutra"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "P-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "P-180mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "680×360×710mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8901",
+    "name": "Aquiline One Piece WC (S-290)",
+    "category": "sanitaryware",
+    "collection": "Aquiline",
+    "finish": "White",
+    "price": 23490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "s-trap",
+      "aquiline"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "S-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "S-290mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "690×380×750mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8902",
+    "name": "Aquiline One Piece WC (S-220)",
+    "category": "sanitaryware",
+    "collection": "Aquiline",
+    "finish": "White",
+    "price": 23490,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "s-trap",
+      "aquiline"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "S-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "S-220mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "690×380×750mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8935",
+    "name": "Inslim One Piece WC (S-220)",
+    "category": "sanitaryware",
+    "collection": "Inslim",
+    "finish": "White",
+    "price": 22990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "s-trap",
+      "inslim"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "S-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "S-220mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "750×405×780mm"
+      }
+    ]
+  },
+  {
+    "sku": "C8905",
+    "name": "Inslim One Piece WC (S-290)",
+    "category": "sanitaryware",
+    "collection": "Inslim",
+    "finish": "White",
+    "price": 22990,
+    "tags": [
+      "sanitaryware",
+      "toilet",
+      "wc",
+      "one-piece",
+      "s-trap",
+      "inslim"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "One Piece WC"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Floor Mounted"
+      },
+      {
+        "k": "trap_type",
+        "v": "S-Trap"
+      },
+      {
+        "k": "rough_in_distance",
+        "v": "S-290mm"
+      },
+      {
+        "k": "dimensions",
+        "v": "710×365×750mm"
+      }
+    ]
+  }
+]

@@ -1,0 +1,303 @@
+[
+  {
+    "sku": "C041X_C0320",
+    "name": "Sutra Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Sutra",
+    "finish": "White",
+    "price": 4700,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "sutra",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C041X"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0320 Sutra Short"
+      }
+    ]
+  },
+  {
+    "sku": "C042J_C0320",
+    "name": "Helix Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Helix",
+    "finish": "White",
+    "price": 4500,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "helix",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042J"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0320 Short"
+      }
+    ]
+  },
+  {
+    "sku": "C8982_C8989",
+    "name": "Resolute Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Resolute",
+    "finish": "White",
+    "price": 4200,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "resolute",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C8982"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C8989 Short"
+      }
+    ]
+  },
+  {
+    "sku": "C0460_C0316",
+    "name": "Flair Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Flair",
+    "finish": "White",
+    "price": 4100,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "flair",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C0460"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0316 Short"
+      }
+    ]
+  },
+  {
+    "sku": "C042Q_C0323",
+    "name": "Cooper Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Cooper",
+    "finish": "White",
+    "price": 4000,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "cooper",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042Q"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0323 Short"
+      }
+    ]
+  },
+  {
+    "sku": "C8981_C8988",
+    "name": "Revive Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Revive",
+    "finish": "White",
+    "price": 3900,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "revive",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C8981"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C8988 Short"
+      }
+    ]
+  },
+  {
+    "sku": "C042P_C0323",
+    "name": "Kolar Sumo Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Kolar",
+    "finish": "White",
+    "price": 3900,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "kolar-sumo",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "model",
+        "v": "Kolar Sumo"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042P"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0323 Short"
+      }
+    ]
+  },
+  {
+    "sku": "C042A_C0323",
+    "name": "Shine Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Shine",
+    "finish": "White",
+    "price": 3850,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "shine",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042A"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0323 Short"
+      }
+    ]
+  },
+  {
+    "sku": "C0404_C0379",
+    "name": "Casa Wash Basin with Half Pedestal (Short)",
+    "category": "basins",
+    "collection": "Casa",
+    "finish": "White",
+    "price": 3750,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "half-pedestal",
+      "casa",
+      "short-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Half Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Half / Short Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C0404"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0379 Short"
+      }
+    ]
+  }
+]
