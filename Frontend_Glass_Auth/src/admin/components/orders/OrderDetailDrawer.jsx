@@ -1,0 +1,165 @@
+import { useEffect, useState } from "react";
+import { X, Phone, Mail, MapPin, FileText } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { fetchOrderById, patchOrderStatus } from "@/admin/api/ordersApi";
+import { formatINR, formatDateTime } from "@/admin/lib/format";
+import { ORDER_STATUSES, STATUS_META, statusBadgeClass } from "@/admin/lib/orderStatus";
+import OrderStatusChip from "./OrderStatusChip";
+import OrderLineItemsTable from "./OrderLineItemsTable";
+import CustomerAvatar from "@/admin/components/shared/CustomerAvatar";
+import CopyOnHover from "@/admin/components/shared/CopyOnHover";
+import NumericCell from "@/admin/components/shared/NumericCell";
+
+export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [statusBusy, setStatusBusy] = useState(false);
+
+  useEffect(() => {
+    if (!orderId) return;
+    setLoading(true);
+    setError("");
+    fetchOrderById(orderId)
+      .then((res) => setOrder(res.order))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [orderId]);
+
+  const updateStatus = async (status) => {
+    if (!order) return;
+    setStatusBusy(true);
+    try {
+      const res = await patchOrderStatus(order.id, status);
+      setOrder(res.order);
+      onUpdated?.();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setStatusBusy(false);
+    }
+  };
+
+  return (
+    <Dialog.Root open={Boolean(orderId)} onOpenChange={(open) => !open && onClose?.()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex w-[calc(100%-2rem)] max-w-xl max-h-[min(90vh,820px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-bottom-4 data-[state=open]:slide-in-from-bottom-4 duration-200">
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 shrink-0">
+            <div>
+              <Dialog.Title className="text-base font-semibold text-slate-900">
+                Order detail
+              </Dialog.Title>
+              <Dialog.Description className="text-xs text-slate-500 mt-0.5">
+                {order ? `Placed ${formatDateTime(order.createdAt)}` : "Loading…"}
+              </Dialog.Description>
+            </div>
+            <Dialog.Close className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+              <X className="w-5 h-5" />
+            </Dialog.Close>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+            {loading && (
+              <div className="space-y-3 animate-pulse">
+                <div className="h-20 bg-slate-100 rounded-lg" />
+                <div className="h-32 bg-slate-100 rounded-lg" />
+              </div>
+            )}
+
+            {error && (
+              <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                {error}
+              </p>
+            )}
+
+            {order && !loading && (
+              <>
+                <section className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <CustomerAvatar name={order.customer?.name} email={order.customer?.email} size="lg" />
+                    <div>
+                      <p className="font-medium text-slate-900">{order.customer?.name}</p>
+                      <OrderStatusChip status={order.status} />
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-slate-500 uppercase tracking-wide">Total</p>
+                    <p className="text-xl font-semibold tabular-nums text-slate-900">
+                      {formatINR(order.total)}
+                    </p>
+                  </div>
+                </section>
+
+                <section className="rounded-lg border border-slate-200 divide-y divide-slate-100">
+                  <div className="flex items-center gap-2 px-3 py-2.5 text-sm">
+                    <Phone className="w-4 h-4 text-slate-400 shrink-0" />
+                    <CopyOnHover value={order.customer?.phone} label="Copy phone" />
+                  </div>
+                  {order.customer?.email && (
+                    <div className="flex items-center gap-2 px-3 py-2.5 text-sm">
+                      <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                      <CopyOnHover value={order.customer.email} label="Copy email" />
+                    </div>
+                  )}
+                  {order.customer?.address && (
+                    <div className="flex items-start gap-2 px-3 py-2.5 text-sm text-slate-700">
+                      <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                      <span className="line-clamp-3">{order.customer.address}</span>
+                    </div>
+                  )}
+                  {order.customer?.notes && (
+                    <div className="flex items-start gap-2 px-3 py-2.5 text-sm text-slate-600 italic">
+                      <FileText className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                      <span>{order.customer.notes}</span>
+                    </div>
+                  )}
+                </section>
+
+                <section>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+                    Line items
+                  </h3>
+                  <OrderLineItemsTable items={order.items} />
+                </section>
+
+                <section>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+                    Update status
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {ORDER_STATUSES.map((s) => {
+                      const isCurrent = order.status === s;
+                      return (
+                      <button
+                        key={s}
+                        type="button"
+                        disabled={statusBusy || isCurrent}
+                        title={STATUS_META[s].description}
+                        onClick={() => updateStatus(s)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold border-2 transition disabled:opacity-100 ${
+                          isCurrent
+                            ? `${statusBadgeClass(s)} border-transparent shadow-sm`
+                            : "bg-white text-slate-800 border-slate-300 hover:border-slate-500"
+                        }`}
+                      >
+                        {STATUS_META[s].label}
+                      </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
+
+          {order && (
+            <div className="border-t border-slate-200 px-5 py-3 bg-slate-50 shrink-0 flex justify-end items-center text-xs text-slate-500">
+              <NumericCell>{order.itemCount} items</NumericCell>
+            </div>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

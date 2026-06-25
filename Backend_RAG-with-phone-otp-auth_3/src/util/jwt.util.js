@@ -39,7 +39,7 @@ export const ACCESS_TOKEN_MAX_AGE_MS = parseExpiresInToMs(ACCESS_TOKEN_EXPIRES_I
 export const ACCESS_TOKEN_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
+  sameSite: 'strict',
   maxAge: ACCESS_TOKEN_MAX_AGE_MS,
 };
 

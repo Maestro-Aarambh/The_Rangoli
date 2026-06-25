@@ -36,9 +36,12 @@ if _env_showroom.is_file():
 if _env_local.is_file():
     load_dotenv(_env_local, override=False)
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 _handle_turn = None
 _pipeline_error: str | None = None
@@ -123,6 +126,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_chat_rate_limit = os.environ.get("AQUA_CHAT_RATE_LIMIT", "30/minute")
+limiter = Limiter(key_func=get_remote_address, default_limits=[])
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
 _cors_origins = os.environ.get(
     "AQUA_CORS_ORIGINS",
     "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:3000,"
@@ -187,7 +195,6 @@ def health():
     ]
     return {
         "ok": len(missing) == 0,
-        "showroom_scripts": str(_SHOWROOM_SCRIPTS),
         "missing_env": missing,
         "pipeline_loaded": _handle_turn is not None,
         "pipeline_error": _pipeline_error,
@@ -195,7 +202,8 @@ def health():
 
 
 @app.post("/v1/chat", response_model=ChatResponse)
-def chat_turn(body: ChatRequest):
+@limiter.limit(_chat_rate_limit)
+def chat_turn(request: Request, body: ChatRequest):
     if not body.message.strip() and not body.history:
         raise HTTPException(status_code=400, detail="message is required")
 

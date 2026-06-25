@@ -80,7 +80,6 @@ const verifiedUserSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-verifiedUserSchema.index({ phone: 1 });
 verifiedUserSchema.index({ email: 1 }, { sparse: true });
 
 verifiedUserSchema.virtual('activeOrders').get(function activeOrders() {
