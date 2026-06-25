@@ -39,7 +39,7 @@ function PanelContent({
       <header className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line bg-surface shrink-0">
         <div className="min-w-0">
           <p className="font-display text-lg leading-tight text-ink">Aqua</p>
-          <p className="text-xs text-muted truncate">The Rangoli bathroom advisor</p>
+          <p className="text-xs text-muted truncate">The Rangoli advisor</p>
         </div>
         <div className="flex items-center gap-0.5 shrink-0">
           <div ref={menuRef} className="relative">
@@ -229,7 +229,7 @@ export default function ChatPanel({ open, onClose }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Aqua bathroom advisor chat"
+          aria-label="Aqua advisor chat"
           className="hidden lg:flex fixed bottom-24 right-6 z-50 w-[min(24rem,calc(100vw-3rem))] h-[min(70vh,32rem)] overflow-hidden bg-canvas border border-line elevation-popover flex-col theme-panel"
         >
           <PanelContent {...panelProps} />

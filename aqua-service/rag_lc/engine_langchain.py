@@ -28,7 +28,7 @@ from rag_lc.filter_extractor import extract_filters, filters_to_mongo, plan_retr
 from rag_lc.follow_up import resolve_follow_up_products, products_to_context_docs
 from rag_lc.knowledge_context import append_web_knowledge_docs
 from rag_lc.retriever import build_reranking_retriever, _is_knowledge_only
-from rag_lc.chain import build_qa_chain
+from rag_lc.chain import build_qa_chain, qa_chain_inputs, qa_chain_inputs, qa_chain_inputs
 
 # Guardrails and cart — framework-agnostic, reuse as-is
 from rag.guardrails import (
@@ -175,11 +175,11 @@ def handle_turn(
         if doc:
             lc_history = _history_to_lc(history)
             context_text = doc.get("advisor_context", "")
-            result = _qa_chain.invoke({
-                "input":        user_input,
-                "chat_history": lc_history,
-                "context":      [type("Doc", (), {"page_content": context_text, "metadata": {}})()],
-            })
+            result = _qa_chain.invoke(qa_chain_inputs(
+                user_input, lc_history,
+                [type("Doc", (), {"page_content": context_text, "metadata": {}})()],
+                history,
+            ))
             response    = result if isinstance(result, str) else result.get("answer", "")
             ui_products = products_for_ui([doc], reply=response)
             history_content = _assistant_history_content(response, ui_products, cards_only=False)
@@ -215,11 +215,9 @@ def handle_turn(
             user_input,
             "knowledge",
         )
-        result = _qa_chain.invoke({
-            "input":        user_input,
-            "chat_history": lc_history,
-            "context":      context_docs,
-        })
+        result = _qa_chain.invoke(qa_chain_inputs(
+            user_input, lc_history, context_docs, history,
+        ))
         response = result if isinstance(result, str) else result.get("answer", "")
         history.append({"role": "user",      "content": user_input})
         history.append({"role": "assistant",  "content": response})
@@ -245,11 +243,9 @@ def handle_turn(
         follow_up_products, follow_meta = follow_up
         lc_history = _history_to_lc(history)
         context_docs = products_to_context_docs(follow_up_products)
-        result = _qa_chain.invoke({
-            "input":        user_input,
-            "chat_history": lc_history,
-            "context":      context_docs,
-        })
+        result = _qa_chain.invoke(qa_chain_inputs(
+            user_input, lc_history, context_docs, history,
+        ))
         response = result if isinstance(result, str) else result.get("answer", "")
 
         list_comparison = follow_meta.get("list_comparison_follow_up", False)
@@ -361,11 +357,9 @@ def handle_turn(
     if cards_only:
         response = ""
     else:
-        result = _qa_chain.invoke({
-            "input":        user_input,
-            "chat_history": lc_history,
-            "context":      context_docs,
-        })
+        result = _qa_chain.invoke(qa_chain_inputs(
+            user_input, lc_history, context_docs, history,
+        ))
         response = result if isinstance(result, str) else result.get("answer", "")
 
     # ── 7. Format products for UI ────────────────────────────────────────────

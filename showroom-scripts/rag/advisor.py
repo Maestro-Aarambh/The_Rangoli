@@ -612,6 +612,12 @@ def advise(
             "with that instead of the price.\n"
         )
 
+    from rag.language import language_instruction_for_turn
+
+    language_note = language_instruction_for_turn(
+        route_output["original_query"], conversation_history
+    )
+
     if route_output.get("ordinal_follow_up") or route_output.get("single_product_lookup"):
         product_intro = (
             "Single-product detail turn: describe this one item clearly using the "
@@ -628,7 +634,7 @@ def advise(
     user_message = f"""Customer's exact message: "{route_output['original_query']}"
 
 (Search interpretation used for retrieval: {route_output['rewritten_query']})
-{profile_note}{follow_up_note}{space_note}{browse_note}{broad_note}{combo_note}{web_note}{list_note}{bundle_note}{multi_note}{finish_note}{mismatch_note}{sku_lookup_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}
+{profile_note}{follow_up_note}{space_note}{browse_note}{broad_note}{combo_note}{web_note}{list_note}{bundle_note}{multi_note}{finish_note}{mismatch_note}{sku_lookup_note}{ordinal_note}{scope_note}{knowledge_note}{interior_note}{stock_note}{language_note}
 === ALLOWLIST — you may ONLY recommend these products ===
 {allowlist}
 === END ALLOWLIST ===

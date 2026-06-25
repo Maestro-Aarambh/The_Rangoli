@@ -111,7 +111,7 @@ function ProductCard({ p }) {
   const sku = p.sku ? String(p.sku).toUpperCase() : "";
 
   return (
-    <div className="flex items-center gap-1.5 border border-line bg-surface px-2 py-1.5 hover:border-brand/40 transition-colors theme-panel w-[15.5rem] max-w-full shrink-0">
+    <div className="flex items-center gap-1.5 border border-line bg-surface px-2 py-1.5 hover:border-brand/40 transition-colors theme-panel w-full">
       <CardBody p={p} img={img} price={price} href={href} />
       {sku && (
         <CartControl
@@ -133,10 +133,7 @@ export default function ChatProductCards({ products }) {
   if (!products?.length) return null;
 
   return (
-    <div
-      className="mt-1.5 flex gap-2 overflow-x-auto pb-0.5 scrollbar-none overscroll-x-contain max-w-full"
-      style={{ WebkitOverflowScrolling: "touch" }}
-    >
+    <div className="mt-1.5 flex flex-col gap-2 w-full max-w-full">
       {products.map((p) => {
         const sku = p.sku ? String(p.sku).toUpperCase() : "";
         return <ProductCard key={`${sku || p.id}-${p.name}`} p={p} />;

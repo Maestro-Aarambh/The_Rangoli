@@ -43,7 +43,7 @@ export default function useChatSession({ active = true } = {}) {
       if (!["PageUp", "PageDown", "Home", "End"].includes(e.key)) return;
       const container = messagesRef.current;
       const chatRoot = container?.closest(
-        '[aria-label="Aqua chat"], [aria-label="Aqua bathroom advisor chat"]'
+        '[aria-label="Aqua chat"], [aria-label="Aqua advisor chat"]'
       );
       if (!chatRoot || !container) return;
       const focused = document.activeElement;

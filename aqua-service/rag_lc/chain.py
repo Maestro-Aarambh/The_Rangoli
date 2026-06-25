@@ -52,9 +52,12 @@ PRODUCT SPECS:
 
 LANGUAGE:
 - Explain technical terms in plain language for non-technical customers.
-- Respond in the same language the customer uses.
+- Match the customer's language: English → English; Hinglish → Hinglish; Hindi → Hindi.
+- Hinglish = natural Hindi-English mix (e.g. "Yeh basin ₹4,500 ka hai, chhote bathroom ke liye
+  theek hai") — not stiff translated Hindi or pure English when they mixed both.
 - "commode"/"pot"/"EWC" = toilet. "CP fittings" = chrome faucets.
 - S-trap = drain through floor. P-trap = drain through wall.
+{language_instruction}
 
 INDIAN CONTEXT:
 - Prices in ₹. Hard water and limescale are common — mention care only if asked.
@@ -83,3 +86,22 @@ _QA_PROMPT = ChatPromptTemplate.from_messages([
 def build_qa_chain():
     """QA chain — takes context docs + question → answer string."""
     return create_stuff_documents_chain(_llm, _QA_PROMPT)
+
+
+def qa_chain_inputs(
+    user_input: str,
+    chat_history: list,
+    context_docs: list,
+    conversation_history: list | None = None,
+) -> dict:
+    """Build invoke kwargs including per-turn language instructions."""
+    from rag.language import language_instruction_for_turn
+
+    return {
+        "input": user_input,
+        "chat_history": chat_history,
+        "context": context_docs,
+        "language_instruction": language_instruction_for_turn(
+            user_input, conversation_history
+        ),
+    }
