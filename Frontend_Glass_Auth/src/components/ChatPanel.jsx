@@ -109,7 +109,7 @@ function PanelContent({
             </div>
           );
 
-          const textBlock = showText && assistantText && (
+          const textBlock = showText && (assistantText || msg.streaming) && (
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               {msg.role === "user" ? (
                 <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white">

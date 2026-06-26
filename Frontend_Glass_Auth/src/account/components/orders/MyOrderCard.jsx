@@ -1,5 +1,5 @@
 import OrderStatusChip from "@/admin/components/orders/OrderStatusChip";
-import { formatINR, formatDateTime } from "@/admin/lib/format";
+import { formatINR, formatDateTime, formatOrderRef } from "@/admin/lib/format";
 import { ChevronRight, Package } from "lucide-react";
 
 export default function MyOrderCard({ order, onSelect }) {
@@ -16,7 +16,11 @@ export default function MyOrderCard({ order, onSelect }) {
           </div>
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink">
-              Order · {order.itemCount} item{order.itemCount === 1 ? "" : "s"}
+              {formatOrderRef(order.uuid)
+                ? `Order ${formatOrderRef(order.uuid)}`
+                : "Order"}
+              {" · "}
+              {order.itemCount} item{order.itemCount === 1 ? "" : "s"}
             </p>
             <p className="text-xs text-muted mt-0.5">
               Placed {formatDateTime(order.placedAt)}

@@ -135,7 +135,7 @@ def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
     import re
 
     from rag.category_inference import apply_sanitaryware_category, infer_sanitaryware_category
-    from rag.guardrails import is_educational_knowledge_query, is_in_scope
+    from rag.guardrails import is_educational_knowledge_query, is_finish_choice_query, is_in_scope, is_product_focused_query
     from rag_lc.retriever import _is_knowledge_only
 
     mongo, rq = apply_sanitaryware_category(
@@ -155,6 +155,10 @@ def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
     # Style + family: "options in smart WCs" must not become multi-category browse
     if infer_sanitaryware_category(query) and not is_educational_knowledge_query(query):
         f.query_type = "product" if f.query_type != "both" else f.query_type
+        f.needs_clarification = False
+
+    if is_finish_choice_query(query) and is_product_focused_query(query):
+        f.query_type = "both"
         f.needs_clarification = False
 
     _EDUCATIONAL_RE = re.compile(

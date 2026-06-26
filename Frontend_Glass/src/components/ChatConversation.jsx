@@ -210,7 +210,7 @@ export default function ChatConversation({
             </div>
           );
 
-          const textBlock = showText && assistantText && (
+          const textBlock = showText && (assistantText || msg.streaming) && (
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
                 className={

@@ -148,6 +148,7 @@ function CartDrawerBody({
   isAuthenticated,
   isAdmin,
   onRequestQuote,
+  submittedOrderUuid,
 }) {
   return (
     <>
@@ -340,6 +341,11 @@ function CartDrawerBody({
             <p className="text-sm text-muted mt-2 leading-relaxed">
               Our team will reach out to you shortly to confirm pricing and availability.
             </p>
+            {submittedOrderUuid && (
+              <p className="text-xs text-muted mt-3 font-mono">
+                Reference: {submittedOrderUuid.split("-")[0]?.toUpperCase()}
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -371,6 +377,7 @@ export default function CartDrawer() {
   const [form, setForm]         = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]       = useState("");
+  const [submittedOrderUuid, setSubmittedOrderUuid] = useState("");
 
   useEffect(() => {
     if (isAdmin && drawerOpen) {
@@ -423,7 +430,7 @@ export default function CartDrawer() {
     setError("");
     setSubmitting(true);
     try {
-      await postEnquiry({
+      const result = await postEnquiry({
         address: user?.address?.trim() ? undefined : form.address.trim(),
         notes: form.notes,
         items: items.map((i) => ({
@@ -436,6 +443,7 @@ export default function CartDrawer() {
           productId:  i.productId || "",
         })),
       });
+      setSubmittedOrderUuid(result.uuid || "");
       await refreshMe();
       setStep("done");
       clearCart();
@@ -448,7 +456,7 @@ export default function CartDrawer() {
 
   const handleClose = () => {
     closeCart();
-    setTimeout(() => { setStep("cart"); setForm(EMPTY_FORM); setError(""); }, 300);
+    setTimeout(() => { setStep("cart"); setForm(EMPTY_FORM); setError(""); setSubmittedOrderUuid(""); }, 300);
   };
 
   const bodyProps = {
@@ -467,6 +475,7 @@ export default function CartDrawer() {
     isAuthenticated,
     isAdmin,
     onRequestQuote: handleRequestQuote,
+    submittedOrderUuid,
   };
 
   if (isAdmin) {

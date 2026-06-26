@@ -298,6 +298,42 @@ _FINISH_FOLLOW_UP_RE = re.compile(
     re.I,
 )
 
+_FINISH_CHOICE_RE = re.compile(
+    r"\b(chrome|matte\s*black|shiny\s*black|aztec\s*black|\bblack\b|white|safed|"
+    r"gold|golden|rose\s*gold|deep\s*rose\s*gold|ivory|cream|gun\s*metal|nickel|"
+    r"silver|cp\b|finish|colou?r)\b",
+    re.I,
+)
+
+
+def is_finish_choice_query(query: str) -> bool:
+    """Which finish/colour to pick — needs advice text, not cards-only."""
+    q = query.strip()
+    if not q:
+        return False
+    hits = _FINISH_CHOICE_RE.findall(q)
+    if len({h.lower() for h in hits}) >= 2 and re.search(
+        r"\b(le|la|lo|ya|yah|or|versus|vs\.?|better|choose|pick|should|"
+        r"recommend|suggest|which|kya|kaun\s?sa|kaunsi|toh|tak)\b",
+        q,
+        re.I,
+    ):
+        return True
+    if re.search(
+        r"\b(which|better|choose|pick|should\s+i|recommend|suggest|"
+        r"kya\s+le|kaun\s?sa|kaunsi)\b.*\b(finish|chrome|black|gold|colou?r)\b",
+        q,
+        re.I,
+    ):
+        return True
+    if re.search(
+        r"\b(finish|chrome|black|gold|colou?r)\b.*\b(or|ya|yah|versus|vs\.?|better)\b",
+        q,
+        re.I,
+    ):
+        return True
+    return False
+
 _HISTORY_PRODUCT_RE = re.compile(
     r"\b(basin|faucet|tap|mixer|shower|wcs?\b|toilet|commode|sink|kitchen|"
     r"parryware|sku|₹|rs\.?|price|chrome|mounting|mount(?:ed)?|cock)\b",
@@ -495,6 +531,8 @@ def wants_product_cards_only(
     if not q:
         return False
     if combo_browse or query_type in ("knowledge", "both"):
+        return False
+    if is_finish_choice_query(q):
         return False
     if re.search(r"\b(show|tell)\s+me\s+how\b", q, re.I):
         return False

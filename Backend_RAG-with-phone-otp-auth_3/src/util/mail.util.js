@@ -82,12 +82,16 @@ function itemRows(items) {
     .join('');
 }
 
-function buildEmailHtml({ customer, items, total, submittedAt }) {
+function buildEmailHtml({ customer, items, total, submittedAt, orderUuid }) {
   const dateStr = new Date(submittedAt || Date.now()).toLocaleString('en-IN', {
     dateStyle: 'long',
     timeStyle: 'short',
     timeZone: 'Asia/Kolkata',
   });
+  const refLine = orderUuid
+    ? `<p style="margin:0 0 4px;font-size:12px;color:#999;text-transform:uppercase;letter-spacing:.8px">Order reference</p>
+          <p style="margin:0 0 28px;font-size:14px;color:#111;font-family:monospace">${orderUuid}</p>`
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -110,6 +114,7 @@ function buildEmailHtml({ customer, items, total, submittedAt }) {
 
           <p style="margin:0 0 4px;font-size:12px;color:#999;text-transform:uppercase;letter-spacing:.8px">Received</p>
           <p style="margin:0 0 28px;font-size:14px;color:#555">${dateStr}</p>
+          ${refLine}
 
           <!-- Customer details -->
           <p style="margin:0 0 12px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#111;border-bottom:2px solid #f0f0f0;padding-bottom:8px">Customer Details</p>
@@ -190,24 +195,26 @@ function buildEmailHtml({ customer, items, total, submittedAt }) {
 }
 
 
-export async function sendEnquiryEmail({ customer, items, total, submittedAt }) {
+export async function sendEnquiryEmail({ customer, items, total, submittedAt, orderUuid }) {
   const vendorEmail = process.env.VENDOR_EMAIL?.trim();
   if (!vendorEmail) {
     throw new Error('VENDOR_EMAIL is not set in Backend_RAG/.env');
   }
 
   const { user } = smtpAuth();
-  const html = buildEmailHtml({ customer, items, total, submittedAt });
+  const html = buildEmailHtml({ customer, items, total, submittedAt, orderUuid });
 
   const itemList = items
     .map((i) => `${i.name || i.sku} ×${i.qty} — ${formatINR((i.price || 0) * (i.qty || 1))}`)
     .join(', ');
 
+  const refPrefix = orderUuid ? `[${orderUuid}] ` : '';
+
   await getTransporter().sendMail({
     from:    `"The Rangoli Website" <${user}>`,
     to:      vendorEmail,
-    subject: `New Quote Request — ${customer.name} (${customer.phone})`,
-    text:    `New quote request from ${customer.name} (${customer.phone}${customer.email ? `, ${customer.email}` : ''}).\n\nProducts: ${itemList}\n\nTotal: ${formatINR(total)}\n\nAddress: ${customer.address || 'not provided'}\nNotes: ${customer.notes || 'none'}`,
+    subject: `${refPrefix}New Quote Request — ${customer.name} (${customer.phone})`,
+    text:    `${orderUuid ? `Order reference: ${orderUuid}\n\n` : ''}New quote request from ${customer.name} (${customer.phone}${customer.email ? `, ${customer.email}` : ''}).\n\nProducts: ${itemList}\n\nTotal: ${formatINR(total)}\n\nAddress: ${customer.address || 'not provided'}\nNotes: ${customer.notes || 'none'}`,
     html,
   });
 }

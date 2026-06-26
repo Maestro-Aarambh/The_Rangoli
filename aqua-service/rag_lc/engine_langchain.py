@@ -371,7 +371,7 @@ def handle_turn(
         bool(ui_products)
         and len(ui_products) == 1
         and not cards_only
-        and filters.query_type in ("product", "both")
+        and filters.query_type == "product"
     )
 
     history_content = _assistant_history_content(

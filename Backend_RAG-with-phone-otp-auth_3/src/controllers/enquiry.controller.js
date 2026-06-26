@@ -59,6 +59,7 @@ export async function submitEnquiry(req, res, next) {
       items,
       total,
       submittedAt: order.createdAt,
+      orderUuid: order.uuid,
     }).catch((mailErr) => {
       console.error('[mail] Failed to send enquiry email:', mailErr.message);
     });
@@ -66,6 +67,7 @@ export async function submitEnquiry(req, res, next) {
     return res.status(201).json({
       message: 'Quote request received. Our team will contact you shortly.',
       id: order._id,
+      uuid: order.uuid,
     });
   } catch (err) {
     next(err);

@@ -107,7 +107,7 @@ def handle_turn(
             list_comparison_follow_up=list_comparison,
         )
         and not route_output.get("needs_clarification")
-        and route_output.get("query_type") != "knowledge"
+        and route_output.get("query_type") not in ("knowledge", "both")
         and not list_comparison
     )
 

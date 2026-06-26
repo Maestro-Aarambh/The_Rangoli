@@ -4,10 +4,12 @@
 
 import Order from '../models/order.model.js';
 import { ACTIVE_ORDER_STATUSES } from '../models/verified_user.model.js';
+import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
 
 function serializeOrderSummary(entry) {
   return {
     id: String(entry.order),
+    uuid: entry.orderUuid || '',
     status: entry.status,
     total: entry.total,
     itemCount: entry.itemCount,
@@ -19,6 +21,7 @@ function serializeOrderDetail(entry, orderDoc) {
   const items = orderDoc?.items || [];
   return {
     id: String(entry.order),
+    uuid: orderDoc?.uuid || entry.orderUuid || '',
     status: entry.status,
     total: entry.total ?? orderDoc?.total ?? 0,
     itemCount:
@@ -63,19 +66,27 @@ export async function getMyOrderById(req, res, next) {
   try {
     const orderId = req.params.id;
     const entry = (req.user.orders || []).find(
-      (row) => String(row.order) === String(orderId),
+      (row) =>
+        String(row.order) === String(orderId)
+        || (row.orderUuid && row.orderUuid === orderId),
     );
 
     if (!entry) {
       return res.status(404).json({ message: 'Order not found for your account.' });
     }
 
-    const orderDoc = await Order.findById(orderId).lean();
+    let orderDoc = await findOrderByIdOrUuid(orderId);
+    if (!orderDoc) {
+      orderDoc = await Order.findById(entry.order).lean();
+    }
     if (!orderDoc) {
       return res.status(404).json({ message: 'Order not found.' });
     }
 
-    return res.json({ order: serializeOrderDetail(entry, orderDoc) });
+    orderDoc = await ensureOrderUuid(orderDoc);
+    const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
+
+    return res.json({ order: serializeOrderDetail(entry, plain) });
   } catch (err) {
     next(err);
   }

@@ -28,6 +28,17 @@ export function formatDateShort(iso) {
   });
 }
 
+export function formatOrderRef(uuid) {
+  if (!uuid) return "";
+  const short = uuid.split("-")[0]?.toUpperCase();
+  return short ? `#${short}` : "";
+}
+
+export function formatOrderUuid(uuid) {
+  if (!uuid) return "—";
+  return uuid;
+}
+
 export function initials(name = "") {
   return name
     .trim()

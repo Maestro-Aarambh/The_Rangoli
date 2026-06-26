@@ -12,6 +12,7 @@ export async function attachOrderToUser(userDoc, order) {
 
   userDoc.orders.push({
     order: order._id,
+    orderUuid: order.uuid || '',
     status: order.status || 'pending',
     total: order.total ?? 0,
     itemCount,

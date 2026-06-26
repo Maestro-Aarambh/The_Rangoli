@@ -37,6 +37,11 @@ const userOrderSchema = new mongoose.Schema(
       ref: 'Order',
       required: true,
     },
+    orderUuid: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     status: {
       type: String,
       enum: ORDER_STATUSES,

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { X, Phone, Mail, MapPin, FileText } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { fetchOrderById, patchOrderStatus } from "@/admin/api/ordersApi";
-import { formatINR, formatDateTime } from "@/admin/lib/format";
+import { formatINR, formatDateTime, formatOrderRef, formatOrderUuid } from "@/admin/lib/format";
 import { ORDER_STATUSES, STATUS_META, statusBadgeClass } from "@/admin/lib/orderStatus";
 import OrderStatusChip from "./OrderStatusChip";
 import OrderLineItemsTable from "./OrderLineItemsTable";
@@ -51,7 +51,9 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
                 Order detail
               </Dialog.Title>
               <Dialog.Description className="text-xs text-slate-500 mt-0.5">
-                {order ? `Placed ${formatDateTime(order.createdAt)}` : "Loading…"}
+                {order
+                  ? `${formatOrderRef(order.uuid) ? `Ref ${formatOrderRef(order.uuid)} · ` : ""}Placed ${formatDateTime(order.createdAt)}`
+                  : "Loading…"}
               </Dialog.Description>
             </div>
             <Dialog.Close className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
@@ -115,6 +117,17 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
                     </div>
                   )}
                 </section>
+
+                {order.uuid && (
+                  <section className="rounded-lg border border-slate-200 px-3 py-2.5">
+                    <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">
+                      Order reference
+                    </p>
+                    <CopyOnHover value={order.uuid} label="Copy reference">
+                      <span className="text-sm font-mono text-slate-800">{formatOrderUuid(order.uuid)}</span>
+                    </CopyOnHover>
+                  </section>
+                )}
 
                 <section>
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">

@@ -38,9 +38,11 @@ export function apiHistory(messages) {
 
 /** Build one assistant message for client state from aqua-service response. */
 export function assistantMessageFromApi(result) {
-  const cardsOnly = Boolean(result.meta?.cards_only);
+  const queryType = result.meta?.query_type || "product";
+  const isBoth = queryType === "both";
+  const cardsOnly = Boolean(result.meta?.cards_only) && !isBoth;
   const cardsFirst = Boolean(
-    result.meta?.cards_first || result.meta?.sku_lookup,
+    (result.meta?.cards_first || result.meta?.sku_lookup) && !isBoth,
   );
   const listComparison = Boolean(result.meta?.list_comparison_follow_up);
   const allProducts = result.products ?? [];
@@ -52,12 +54,17 @@ export function assistantMessageFromApi(result) {
     cardsOnly,
     cardsFirst,
     listComparison,
+    queryType,
   };
 }
 
 export function shouldShowAssistantText(msg) {
   if (msg.role !== "assistant") return Boolean(msg.content);
+  if (msg.streaming) return true;
   if (msg.listComparison) return Boolean(visibleAssistantContent(msg.content));
+  if (msg.queryType === "both") {
+    return Boolean(visibleAssistantContent(msg.content));
+  }
   if (msg.cardsOnly && msg.products?.length) return false;
   const visible = visibleAssistantContent(msg.content);
   if (msg.products?.length && !visible) return false;
@@ -65,6 +72,7 @@ export function shouldShowAssistantText(msg) {
 }
 
 export function shouldRenderCardsFirst(msg) {
+  if (msg.queryType === "both") return false;
   return Boolean(msg.cardsFirst && msg.products?.length);
 }
 

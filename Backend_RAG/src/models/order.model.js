@@ -3,6 +3,7 @@
  * Collection: RangoliRAG.orders
  */
 
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 
 const lineItemSchema = new mongoose.Schema({
@@ -15,6 +16,11 @@ const lineItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema({
+  uuid: {
+    type: String,
+    unique: true,
+    default: () => crypto.randomUUID(),
+  },
   customer: {
     name:    { type: String, required: true, trim: true },
     phone:   { type: String, required: true, trim: true },

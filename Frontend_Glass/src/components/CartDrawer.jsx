@@ -133,6 +133,7 @@ function CartDrawerBody({
   submitting,
   handleSubmit,
   handleClose,
+  submittedOrderUuid,
 }) {
   return (
     <>
@@ -282,6 +283,11 @@ function CartDrawerBody({
             <p className="text-sm text-muted mt-2 leading-relaxed">
               Our team will reach out to you shortly to confirm pricing and availability.
             </p>
+            {submittedOrderUuid && (
+              <p className="text-xs text-muted mt-3 font-mono">
+                Reference: {submittedOrderUuid.split("-")[0]?.toUpperCase()}
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -302,6 +308,7 @@ export default function CartDrawer() {
   const [form, setForm]         = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]       = useState("");
+  const [submittedOrderUuid, setSubmittedOrderUuid] = useState("");
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -314,7 +321,7 @@ export default function CartDrawer() {
     setError("");
     setSubmitting(true);
     try {
-      await postEnquiry({
+      const result = await postEnquiry({
         customer: form,
         items: items.map((i) => ({
           sku:      i.sku,
@@ -325,6 +332,7 @@ export default function CartDrawer() {
           image:    i.image || "",
         })),
       });
+      setSubmittedOrderUuid(result.uuid || "");
       setStep("done");
       clearCart();
     } catch (err) {
@@ -336,7 +344,7 @@ export default function CartDrawer() {
 
   const handleClose = () => {
     closeCart();
-    setTimeout(() => { setStep("cart"); setForm(EMPTY_FORM); setError(""); }, 300);
+    setTimeout(() => { setStep("cart"); setForm(EMPTY_FORM); setError(""); setSubmittedOrderUuid(""); }, 300);
   };
 
   const bodyProps = {
@@ -351,6 +359,7 @@ export default function CartDrawer() {
     submitting,
     handleSubmit,
     handleClose,
+    submittedOrderUuid,
   };
 
   return (

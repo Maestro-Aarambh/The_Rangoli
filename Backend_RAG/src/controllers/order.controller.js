@@ -3,6 +3,7 @@
  */
 
 import Order from '../models/order.model.js';
+import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
 
 const VALID_STATUSES = ['pending', 'contacted', 'in_progress', 'shipped', 'closed'];
 const DEFAULT_LIMIT = 20;
@@ -12,6 +13,7 @@ function serializeOrder(doc) {
   const o = doc.toObject ? doc.toObject() : doc;
   return {
     id:        String(o._id),
+    uuid:      o.uuid || '',
     customer:  o.customer,
     items:     o.items,
     total:     o.total,
@@ -36,6 +38,7 @@ export async function listOrders(req, res, next) {
     if (search) {
       const re = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       filter.$or = [
+        { uuid: search.toLowerCase() },
         { 'customer.name': re },
         { 'customer.phone': re },
         { 'customer.email': re },
@@ -133,11 +136,13 @@ export async function getOrderStats(req, res, next) {
 
 export async function getOrderById(req, res, next) {
   try {
-    const doc = await Order.findById(req.params.id).lean();
+    let doc = await findOrderByIdOrUuid(req.params.id);
     if (!doc) {
       return res.status(404).json({ message: 'Order not found.' });
     }
-    return res.json({ order: serializeOrder(doc) });
+    doc = await ensureOrderUuid(doc);
+    const plain = doc.toObject ? doc.toObject() : doc;
+    return res.json({ order: serializeOrder(plain) });
   } catch (err) {
     next(err);
   }
@@ -152,8 +157,13 @@ export async function updateOrderStatus(req, res, next) {
       });
     }
 
-    const doc = await Order.findByIdAndUpdate(
-      req.params.id,
+    let doc = await findOrderByIdOrUuid(req.params.id);
+    if (!doc) {
+      return res.status(404).json({ message: 'Order not found.' });
+    }
+
+    doc = await Order.findByIdAndUpdate(
+      doc._id,
       { status },
       { new: true, runValidators: true },
     ).lean();

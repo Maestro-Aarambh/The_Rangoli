@@ -4,7 +4,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { fetchMyOrderById } from "@/api/authApi";
 import OrderStatusChip from "@/admin/components/orders/OrderStatusChip";
 import OrderLineItemsTable from "@/admin/components/orders/OrderLineItemsTable";
-import { formatINR, formatDateTime } from "@/admin/lib/format";
+import { formatINR, formatDateTime, formatOrderRef, formatOrderUuid } from "@/admin/lib/format";
+import CopyOnHover from "@/admin/components/shared/CopyOnHover";
 import NumericCell from "@/admin/components/shared/NumericCell";
 
 export default function MyOrderDetailDrawer({ orderId, onClose }) {
@@ -39,7 +40,9 @@ export default function MyOrderDetailDrawer({ orderId, onClose }) {
                 Order details
               </Dialog.Title>
               <Dialog.Description className="text-xs text-muted mt-0.5">
-                {order ? `Placed ${formatDateTime(order.placedAt)}` : "Loading…"}
+                {order
+                  ? `${formatOrderRef(order.uuid) ? `Ref ${formatOrderRef(order.uuid)} · ` : ""}Placed ${formatDateTime(order.placedAt)}`
+                  : "Loading…"}
               </Dialog.Description>
             </div>
             <Dialog.Close className="p-1.5 text-muted hover:text-ink hover:bg-canvas transition">
@@ -78,10 +81,18 @@ export default function MyOrderDetailDrawer({ orderId, onClose }) {
                   </div>
                 </section>
 
+                {order.uuid && (
+                  <section>
+                    <p className="text-xs text-muted uppercase tracking-wide mb-1.5">
+                      Order reference
+                    </p>
+                    <CopyOnHover value={order.uuid} label="Copy reference">
+                      <span className="text-xs font-mono text-ink">{formatOrderUuid(order.uuid)}</span>
+                    </CopyOnHover>
+                  </section>
+                )}
+
                 <section>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
-                    Products
-                  </h3>
                   <OrderLineItemsTable
                     items={order.items}
                     linkProducts
