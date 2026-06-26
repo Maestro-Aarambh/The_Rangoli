@@ -1,12 +1,19 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { RefreshCw } from "lucide-react";
 import useOrdersList from "@/admin/hooks/useOrdersList";
 import useOrderStats from "@/admin/hooks/useOrderStats";
 import OrdersSummaryCards from "@/admin/components/orders/OrdersSummaryCards";
 import OrdersVolumeChart from "@/admin/components/orders/OrdersVolumeChart";
+import StatsRangePicker from "@/admin/components/orders/StatsRangePicker";
 import OrdersToolbar from "@/admin/components/orders/OrdersToolbar";
 import OrdersTable from "@/admin/components/orders/OrdersTable";
 import OrderDetailDrawer from "@/admin/components/orders/OrderDetailDrawer";
+
+import {
+  defaultMonthYearIST,
+  joinMonthKey,
+  statsRangeSummary,
+} from "@/admin/lib/format";
 
 const PAGE_SIZE = 20;
 
@@ -16,8 +23,19 @@ export default function OrdersDashboardPage() {
   const [search, setSearch] = useState("");
   const [searchApplied, setSearchApplied] = useState("");
   const [selectedId, setSelectedId] = useState(null);
+  const [statsRange, setStatsRange] = useState("7d");
+  const [statsMonthPart, setStatsMonthPart] = useState(() => defaultMonthYearIST().month);
+  const [statsYear, setStatsYear] = useState(() => Number(defaultMonthYearIST().year));
 
-  const { stats, loading: statsLoading, reload: reloadStats } = useOrderStats();
+  const statsMonth = useMemo(
+    () => joinMonthKey(statsYear, statsMonthPart),
+    [statsYear, statsMonthPart],
+  );
+
+  const { stats, loading: statsLoading, reload: reloadStats } = useOrderStats(
+    statsRange,
+    statsRange === "month" ? statsMonth : "",
+  );
   const { data, loading, error, reload } = useOrdersList({
     page,
     limit: PAGE_SIZE,
@@ -35,6 +53,23 @@ export default function OrdersDashboardPage() {
     setPage(1);
   };
 
+  const handleStatsRangeChange = (nextRange) => {
+    setStatsRange(nextRange);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    if (!value.trim()) {
+      setSearchApplied("");
+      setPage(1);
+    }
+  };
+
+  const handleSearchSubmit = () => {
+    setSearchApplied(search.trim());
+    setPage(1);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
@@ -46,11 +81,29 @@ export default function OrdersDashboardPage() {
         </div>
       </div>
 
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <p className="text-xs font-medium text-slate-600">
+          Summary for {statsRangeSummary(stats?.range ?? statsRange, stats?.month ?? statsMonth)}
+        </p>
+        <StatsRangePicker
+          value={statsRange}
+          monthPart={statsMonthPart}
+          year={statsYear}
+          onChange={handleStatsRangeChange}
+          onMonthPartChange={setStatsMonthPart}
+          onYearChange={setStatsYear}
+          disabled={statsLoading}
+        />
+      </div>
+
       <div className="grid gap-3 lg:grid-cols-[1fr_minmax(220px,320px)] lg:items-stretch">
         <OrdersSummaryCards stats={stats} loading={statsLoading} />
         <OrdersVolumeChart
           volumeByDay={stats?.volumeByDay}
           loading={statsLoading}
+          range={stats?.range ?? statsRange}
+          granularity={stats?.granularity ?? "day"}
+          month={stats?.month ?? statsMonth}
         />
       </div>
 
@@ -71,11 +124,8 @@ export default function OrdersDashboardPage() {
           status={status}
           onStatusChange={handleStatusFilter}
           search={search}
-          onSearchChange={setSearch}
-          onSearchSubmit={() => {
-            setSearchApplied(search);
-            setPage(1);
-          }}
+          onSearchChange={handleSearchChange}
+          onSearchSubmit={handleSearchSubmit}
           total={data?.pagination?.total}
         />
 

@@ -1,6 +1,7 @@
 /**
  * GET  /api/orders        — paginated list (admin)
- * GET  /api/orders/stats  — summary + 7-day volume (admin)
+ * GET  /api/orders/stats  — summary + volume chart (admin; ?range=7d|month|all&month=YYYY-MM)
+ * GET  /api/orders/stats/months — months with orders (admin)
  * GET  /api/orders/:id/invoice — download quote PDF (admin)
  * GET  /api/orders/:id    — single order (admin)
  * PATCH /api/orders/:id   — update status (admin)
@@ -12,6 +13,7 @@ import { Router } from 'express';
 import {
   listOrders,
   getOrderStats,
+  getOrderStatsMonths,
   getOrderById,
   downloadOrderInvoice,
   updateOrderStatus,
@@ -23,6 +25,7 @@ const router = Router();
 
 router.use('/orders', authenticate, requireAdmin);
 
+router.get('/orders/stats/months', getOrderStatsMonths);
 router.get('/orders/stats', getOrderStats);
 router.get('/orders', listOrders);
 router.get('/orders/:id/invoice', downloadOrderInvoice);

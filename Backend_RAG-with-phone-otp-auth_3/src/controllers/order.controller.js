@@ -8,8 +8,71 @@ import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js'
 import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
 
 const VALID_STATUSES = ['pending', 'contacted', 'in_progress', 'shipped', 'closed'];
+const VALID_STATS_RANGES = ['7d', 'month', 'all'];
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
+const IST_TIMEZONE = 'Asia/Kolkata';
+
+function normalizeStatsRange(raw) {
+  const range = String(raw || '7d').trim().toLowerCase();
+  return VALID_STATS_RANGES.includes(range) ? range : '7d';
+}
+
+function currentMonthKeyIST() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: IST_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(new Date());
+
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  return `${year}-${month}`;
+}
+
+function parseMonthKey(raw) {
+  const value = String(raw || '').trim();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return null;
+  return value;
+}
+
+function monthBoundsIST(monthKey) {
+  const [year, month] = monthKey.split('-').map(Number);
+  const start = new Date(`${monthKey}-01T00:00:00+05:30`);
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? '01' : String(month + 1).padStart(2, '0');
+  const end = new Date(`${nextYear}-${nextMonth}-01T00:00:00+05:30`);
+  return { start, end };
+}
+
+function buildStatsVolumeConfig(range, monthParam) {
+  if (range === 'month') {
+    const month = parseMonthKey(monthParam) || currentMonthKeyIST();
+    const { start, end } = monthBoundsIST(month);
+    return {
+      match: { createdAt: { $gte: start, $lt: end } },
+      groupFormat: '%Y-%m-%d',
+      granularity: 'day',
+      month,
+    };
+  }
+
+  if (range === 'all') {
+    return {
+      match: {},
+      groupFormat: '%Y-%m',
+      granularity: 'month',
+      month: null,
+    };
+  }
+
+  return {
+    match: { createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } },
+    groupFormat: '%Y-%m-%d',
+    granularity: 'day',
+    month: null,
+  };
+}
 
 function serializeOrder(doc) {
   const o = doc.toObject ? doc.toObject() : doc;
@@ -71,24 +134,49 @@ export async function listOrders(req, res, next) {
   }
 }
 
+export async function getOrderStatsMonths(req, res, next) {
+  try {
+    const rows = await Order.aggregate([
+      {
+        $group: {
+          _id: {
+            $dateToString: { format: '%Y-%m', date: '$createdAt', timezone: IST_TIMEZONE },
+          },
+        },
+      },
+      { $sort: { _id: -1 } },
+    ]);
+
+    const months = rows.map((r) => r._id).filter(Boolean);
+    if (!months.length) {
+      months.push(currentMonthKeyIST());
+    }
+
+    return res.json({ months });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getOrderStats(req, res, next) {
   try {
-    const [byStatus, recent] = await Promise.all([
+    const range = normalizeStatsRange(req.query.range);
+    const { match, groupFormat, granularity, month } = buildStatsVolumeConfig(
+      range,
+      req.query.month,
+    );
+
+    const [byStatus, volumeRows] = await Promise.all([
       Order.aggregate([
+        ...(Object.keys(match).length ? [{ $match: match }] : []),
         { $group: { _id: '$status', count: { $sum: 1 }, revenue: { $sum: '$total' } } },
       ]),
       Order.aggregate([
-        {
-          $match: {
-            createdAt: {
-              $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-            },
-          },
-        },
+        ...(Object.keys(match).length ? [{ $match: match }] : []),
         {
           $group: {
             _id: {
-              $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Kolkata' },
+              $dateToString: { format: groupFormat, date: '$createdAt', timezone: IST_TIMEZONE },
             },
             count: { $sum: 1 },
             revenue: { $sum: '$total' },
@@ -116,6 +204,9 @@ export async function getOrderStats(req, res, next) {
     }
 
     return res.json({
+      range,
+      granularity,
+      month,
       totals: {
         orders: totalOrders,
         revenue: totalRevenue,
@@ -125,7 +216,7 @@ export async function getOrderStats(req, res, next) {
         shipped: statusMap.shipped,
         closed: statusMap.closed,
       },
-      volumeByDay: recent.map((r) => ({
+      volumeByDay: volumeRows.map((r) => ({
         date: r._id,
         orders: r.count,
         revenue: r.revenue || 0,

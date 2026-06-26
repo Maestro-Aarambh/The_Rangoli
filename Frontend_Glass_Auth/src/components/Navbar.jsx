@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Search, ShoppingCart, Menu, LayoutDashboard, User, LogOut, Package } from "lucide-react";
+import { ShoppingCart, Menu, LayoutDashboard, User, LogOut, Package } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,6 @@ function Navbar() {
   const { pathname } = useLocation();
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
 
   const closeMobile = () => setMobileOpen(false);
   const { itemCount, openCart } = useCart();
@@ -48,21 +47,18 @@ function Navbar() {
           isAquaPage
             ? "aqua-page-nav bg-canvas border-b-0"
             : "theme-panel-strong border-b border-line nav-ambient-blur",
-          !isAquaPage && (productsOpen || searchOpen) ? "nav-ambient-blur--deep" : "",
+          !isAquaPage && productsOpen ? "nav-ambient-blur--deep" : "",
         ].join(" ")}
         aria-label="Main navigation"
       >
         <Link
           to="/"
-          className={[
-            "font-display text-display text-[18px] sm:text-[22px] font-medium tracking-[0.1em] uppercase text-ink no-underline shrink-0 focus-ring rounded-sm relative z-10",
-            searchOpen ? "hidden lg:block" : "",
-          ].join(" ")}
+          className="font-display text-display text-[18px] sm:text-[22px] font-medium tracking-[0.1em] uppercase text-ink no-underline shrink-0 focus-ring rounded-sm relative z-10"
         >
           The Rangoli
         </Link>
 
-        <ul className="hidden lg:flex items-center gap-8 xl:gap-10 list-none m-0 p-0 h-full absolute left-1/2 top-0 -translate-x-1/2">
+        <ul className="hidden lg:flex items-center gap-6 xl:gap-8 list-none m-0 p-0 h-full absolute left-1/2 top-0 -translate-x-1/2 z-20 max-w-[calc(100vw-17rem)] xl:max-w-[calc(100vw-19rem)] justify-center">
           <li className="h-full flex items-center">
             <Link to="/" className={navLinkClass(isHomeActive)}>
               Home
@@ -88,7 +84,7 @@ function Navbar() {
             </Link>
           </li>
           <li className="h-full flex items-center">
-          <Link
+            <Link
               to="/aqua"
               className={navLinkClass(pathname === "/aqua")}
               title="Chat with Aqua, our bathroom advisor"
@@ -98,43 +94,22 @@ function Navbar() {
           </li>
         </ul>
 
-        <div
-          className={[
-            "flex items-center gap-0.5 sm:gap-1 text-ink/80 relative z-10",
-            searchOpen ? "flex-1 min-w-0 lg:flex-none lg:ml-auto" : "ml-auto shrink-0",
-          ].join(" ")}
-        >
-          {!searchOpen && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="lg:hidden ui-press shrink-0"
-              aria-label="Open menu"
-              title="Menu"
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu className="w-5 h-5" strokeWidth={1.8} />
-            </Button>
-          )}
+        <div className="flex items-center gap-0.5 sm:gap-1 text-ink/80 relative z-10 ml-auto shrink-0">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="lg:hidden ui-press shrink-0"
+            aria-label="Open menu"
+            title="Menu"
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu className="w-5 h-5" strokeWidth={1.8} />
+          </Button>
 
-          {searchOpen ? (
-            <SearchBar onClose={() => setSearchOpen(false)} />
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="ui-press shrink-0"
-              aria-label="Search products"
-              title="Search products"
-              onClick={() => setSearchOpen(true)}
-            >
-              <Search className="w-5 h-5" strokeWidth={1.8} />
-            </Button>
-          )}
+          <SearchBar />
 
-          <div className={searchOpen ? "hidden lg:contents" : "contents"}>
-            <ThemeSwitcher />
+          <ThemeSwitcher />
 
             {!isAdmin && (
               <Button
@@ -216,7 +191,6 @@ function Navbar() {
                 </Link>
               </Button>
             )}
-          </div>
         </div>
       </nav>
 

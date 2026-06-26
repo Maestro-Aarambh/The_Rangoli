@@ -67,6 +67,10 @@ function SearchBar({ onClose }) {
   const navigate      = useNavigate();
   const debouncedQ = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
 
+  const clearSearch = useCallback(() => {
+    setQuery("");
+  }, []);
+
   const updateDropdownPos = useCallback(() => {
     if (!containerRef.current) return;
     const nav = document.querySelector("nav");
@@ -78,25 +82,32 @@ function SearchBar({ onClose }) {
     });
   }, []);
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
-
-  // Close on Escape
+  // Escape clears the query (or closes modal search when onClose is provided).
   useEffect(() => {
-    const handler = (e) => { if (e.key === "Escape") onClose(); };
+    const handler = (e) => {
+      if (e.key !== "Escape") return;
+      if (query.trim()) {
+        clearSearch();
+        return;
+      }
+      onClose?.();
+    };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
+  }, [onClose, query, clearSearch]);
 
-  // Close on outside click
+  // Outside click dismisses results by clearing the query.
   useEffect(() => {
     const handler = (e) => {
       const insideInput = containerRef.current?.contains(e.target);
       const insideDropdown = dropdownRef.current?.contains(e.target);
-      if (!insideInput && !insideDropdown) onClose();
+      if (!insideInput && !insideDropdown && query.trim()) {
+        clearSearch();
+      }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
-  }, [onClose]);
+  }, [query, clearSearch]);
 
   // Reset and fetch page 1 on new query (debounced)
   useEffect(() => {
@@ -201,41 +212,44 @@ function SearchBar({ onClose }) {
 
   // Smart "View More" navigation
   const handleViewMore = () => {
-    onClose();
+    const q = query.trim();
+    clearSearch();
+    onClose?.();
     const activeCategories = breakdown.filter(b => b.total > 0);
     if (activeCategories.length === 1) {
-      navigate(`/${activeCategories[0].category}?search=${encodeURIComponent(query.trim())}`);
+      navigate(`/${activeCategories[0].category}?search=${encodeURIComponent(q)}`);
     } else {
-      navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+      navigate(`/search?q=${encodeURIComponent(q)}`);
     }
   };
 
   const handleResultClick = (product) => {
-    onClose();
+    clearSearch();
+    onClose?.();
     navigate(`/${product.category}/${product._id}`);
   };
 
   return (
     <div
       ref={containerRef}
-      className="relative flex items-center gap-2 bg-white border border-line px-3 py-1.5 w-full min-w-0 lg:w-[340px] lg:shrink-0"
+      className="relative flex items-center gap-1 bg-white border border-line px-2 py-1 w-[88px] sm:w-[104px] lg:w-[120px] xl:w-[136px] shrink-0"
     >
-      <Search className="w-4 h-4 text-gray-400 shrink-0" strokeWidth={1.8} />
+      <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" strokeWidth={1.8} />
 
       <input
         ref={inputRef}
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search products…"
-        className="flex-1 text-[12px] tracking-wide outline-none bg-transparent text-ink placeholder:text-gray-400"
+        placeholder="Search…"
+        className="flex-1 min-w-0 w-0 text-[11px] tracking-wide outline-none bg-transparent text-ink placeholder:text-gray-400"
       />
 
       {loading
-        ? <Loader2 className="w-4 h-4 text-gray-400 animate-spin shrink-0" />
+        ? <Loader2 className="w-3.5 h-3.5 text-gray-400 animate-spin shrink-0" />
         : query && (
-          <button onClick={() => setQuery("")} className="text-gray-400 hover:text-ink">
-            <X className="w-4 h-4" strokeWidth={1.8} />
+          <button onClick={() => setQuery("")} className="text-gray-400 hover:text-ink shrink-0">
+            <X className="w-3.5 h-3.5" strokeWidth={1.8} />
           </button>
         )
       }

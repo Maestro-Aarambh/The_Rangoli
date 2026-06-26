@@ -20,8 +20,10 @@ export function fetchOrders({ page = 1, limit = 20, status = "", search = "" } =
   return request(`/orders?${params}`);
 }
 
-export function fetchOrderStats() {
-  return request("/orders/stats");
+export function fetchOrderStats({ range = "7d", month = "" } = {}) {
+  const params = new URLSearchParams({ range });
+  if (range === "month" && month) params.set("month", month);
+  return request(`/orders/stats?${params}`);
 }
 
 export function fetchOrderById(id) {

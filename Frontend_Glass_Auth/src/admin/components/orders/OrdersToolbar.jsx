@@ -45,7 +45,13 @@ export default function OrdersToolbar({
             onSearchSubmit?.();
           }}
         >
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <button
+            type="submit"
+            className="absolute left-3 top-1/2 -translate-y-1/2 p-0.5 text-slate-500 hover:text-slate-800 transition-colors"
+            aria-label="Search orders"
+          >
+            <Search className="w-4 h-4" />
+          </button>
           <input
             type="text"
             value={search}
