@@ -75,9 +75,6 @@ export default function OrdersDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-950">Orders</h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Quote requests from the storefront cart
-          </p>
         </div>
       </div>
 

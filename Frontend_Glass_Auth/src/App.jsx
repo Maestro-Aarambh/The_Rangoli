@@ -26,7 +26,7 @@ const Sanitaryware  = lazy(() => import("./pages/Sanitaryware"));
 const About         = lazy(() => import("./pages/About"));
 const Aqua          = lazy(() => import("./pages/Aqua"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
-const AdminOrdersPage = lazy(() => import("./admin/pages/AdminOrdersPage"));
+const AdminShell = lazy(() => import("./admin/pages/AdminShell"));
 const Login = lazy(() => import("./pages/Login"));
 const MyOrdersPage = lazy(() => import("./account/pages/MyOrdersPage"));
 
@@ -76,10 +76,10 @@ function AppShell() {
                 )}
               />
               <Route
-                path="/admin"
+                path="/admin/*"
                 element={(
                   <AdminRoute>
-                    <AdminOrdersPage />
+                    <AdminShell />
                   </AdminRoute>
                 )}
               />

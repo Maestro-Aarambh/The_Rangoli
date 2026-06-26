@@ -156,6 +156,20 @@ function Navbar() {
                     <User className="w-5 h-5" strokeWidth={1.8} />
                   </Link>
                 </Button>
+                {isAdmin && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`ui-press shrink-0 ${isAdminActive ? "text-brand" : ""}`}
+                    aria-label="Admin orders"
+                    title="Admin orders"
+                    asChild
+                  >
+                    <Link to="/admin">
+                      <LayoutDashboard className="w-5 h-5" strokeWidth={1.8} />
+                    </Link>
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon"
@@ -175,20 +189,6 @@ function Navbar() {
                 asChild
               >
                 <Link to="/login">Sign in</Link>
-              </Button>
-            )}
-            {isAdmin && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`ui-press shrink-0 ${isAdminActive ? "text-brand" : ""}`}
-                aria-label="Admin orders"
-                title="Admin orders"
-                asChild
-              >
-                <Link to="/admin">
-                  <LayoutDashboard className="w-5 h-5" strokeWidth={1.8} />
-                </Link>
               </Button>
             )}
         </div>
@@ -270,6 +270,18 @@ function Navbar() {
                   </span>
                 </Link>
               )}
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className={mobileNavClass(isAdminActive)}
+                  onClick={closeMobile}
+                >
+                  <span className="mobile-drawer-link-title flex items-center gap-2">
+                    <LayoutDashboard className="w-4 h-4" />
+                    Orders dashboard
+                  </span>
+                </Link>
+              )}
               <button
                 type="button"
                 className={mobileNavClass(false)}
@@ -278,11 +290,11 @@ function Navbar() {
                   closeMobile();
                 }}
               >
-              <span className="mobile-drawer-link-title flex items-center gap-2">
-                <LogOut className="w-4 h-4" />
-                Sign out ({user?.name})
-              </span>
-            </button>
+                <span className="mobile-drawer-link-title flex items-center gap-2">
+                  <LogOut className="w-4 h-4" />
+                  Sign out ({user?.name})
+                </span>
+              </button>
             </>
           ) : (
             <Link
@@ -293,18 +305,6 @@ function Navbar() {
               <span className="mobile-drawer-link-title flex items-center gap-2">
                 <User className="w-4 h-4" />
                 Sign in
-              </span>
-            </Link>
-          )}
-          {isAdmin && (
-            <Link
-              to="/admin"
-              className={mobileNavClass(isAdminActive)}
-              onClick={closeMobile}
-            >
-              <span className="mobile-drawer-link-title flex items-center gap-2">
-                <LayoutDashboard className="w-4 h-4" />
-                Orders dashboard
               </span>
             </Link>
           )}

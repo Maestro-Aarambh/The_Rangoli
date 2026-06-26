@@ -22,10 +22,11 @@ import { validatePhone } from '../util/phone.util.js';
 import { sendOtp as sendTwilioOtp, checkOtp as checkTwilioOtp } from '../services/twilio.service.js';
 import { generateAccessToken, ACCESS_TOKEN_COOKIE, ACCESS_TOKEN_COOKIE_OPTIONS } from '../util/jwt.util.js';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { resolveUserRole, ROLE_USER } from '../config/roles.js';
 
 function serializeUser(doc) {
   const u = doc.toObject ? doc.toObject() : doc;
+  const role = resolveUserRole(u);
   return {
     id: String(u._id),
     name: u.name,
@@ -33,10 +34,21 @@ function serializeUser(doc) {
     email: u.email || '',
     address: u.address || '',
     isVerified: u.isVerified,
-    isAdmin: !!u.isAdmin,
+    role,
+    isAdmin: role === 1,
     createdAt: u.createdAt,
   };
 }
+
+/** Reject privilege fields from client payloads — role is DB-only. */
+function stripPrivilegeFields(body = {}) {
+  const next = { ...body };
+  delete next.role;
+  delete next.isAdmin;
+  return next;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function sendOtp(req, res, next) {
   try {
@@ -85,7 +97,12 @@ export async function verifyOtp(req, res, next) {
       if (!name) {
         return res.status(400).json({ message: 'Name is required to create an account.' });
       }
-      user = await VerifiedUser.create({ name, phone, isVerified: true });
+      user = await VerifiedUser.create({
+        name,
+        phone,
+        isVerified: true,
+        role: ROLE_USER,
+      });
     } else if (!user.isVerified) {
       user.isVerified = true;
       await user.save();
@@ -118,7 +135,8 @@ export async function getMe(req, res) {
 /** Add/update name, email, or address any time after phone login — all optional. */
 export async function updateProfile(req, res, next) {
   try {
-    const { name, email, address } = req.body;
+    const safeBody = stripPrivilegeFields(req.body);
+    const { name, email, address } = safeBody;
     const user = req.user;
 
     if (name !== undefined) {

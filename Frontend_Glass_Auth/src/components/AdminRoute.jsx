@@ -10,7 +10,7 @@ function RouteFallback() {
   );
 }
 
-/** Requires OTP login + isAdmin on the verified_users document. */
+/** Requires OTP login + admin role (1) on the verified_users document. */
 export default function AdminRoute({ children }) {
   const { isAuthenticated, isAdmin, loading } = useAuth();
   const location = useLocation();

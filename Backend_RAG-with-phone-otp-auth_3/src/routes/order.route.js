@@ -6,7 +6,7 @@
  * GET  /api/orders/:id    — single order (admin)
  * PATCH /api/orders/:id   — update status (admin)
  *
- * All routes require a logged-in VerifiedUser with isAdmin: true.
+ * All routes require a logged-in VerifiedUser with role admin (1).
  */
 
 import { Router } from 'express';

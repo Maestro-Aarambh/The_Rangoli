@@ -2,16 +2,16 @@
  * Registered customers — profile, OTP verification, and order tracking.
  * Collection: RangoliRAG.verified_users
  *
- * `isAdmin` is false for everyone by default. There's no signup flow for it —
- * a user registers normally via phone+OTP, then the owner flips this field
- * directly in MongoDB to promote them. Same login (phone+OTP), just gains
- * access to the admin order-management endpoints once true.
+ * `role` defaults to 3 (user). Admin (1) and employee (2) are assigned only
+ * directly in MongoDB — no signup or profile API can change role.
+ * Legacy `isAdmin: true` is migrated to role 1 on server startup.
  *
  * `orders[].status` mirrors Order.status for the user dashboard; keep in sync when
  * admin updates an order (PATCH /api/orders/:id).
  */
 
 import mongoose from 'mongoose';
+import { ROLE_IDS, ROLE_USER } from '../config/roles.js';
 
 /** Same lifecycle as order.model.js */
 export const ORDER_STATUSES = [
@@ -82,9 +82,11 @@ const verifiedUserSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    isAdmin: {
-      type: Boolean,
-      default: false,
+    role: {
+      type: Number,
+      enum: ROLE_IDS,
+      default: ROLE_USER,
+      required: true,
     },
     orders: {
       type: [userOrderSchema],

@@ -10,6 +10,7 @@ import enquiryRouter      from './routes/enquiry.route.js';
 import orderRouter        from './routes/order.route.js';
 import authRouter         from './routes/auth.route.js';
 import accountRouter      from './routes/account.route.js';
+import adminRouter        from './routes/admin.route.js';
 const app = express();
 
 const defaultOrigins = ['http://localhost:5175'];
@@ -33,6 +34,7 @@ app.use('/api', enquiryRouter);
 app.use('/api', orderRouter);
 app.use('/api', authRouter);
 app.use('/api', accountRouter);
+app.use('/api', adminRouter);
 
 app.use((err, req, res, next) => {  // eslint-disable-line no-unused-vars
   console.error(err.stack);
