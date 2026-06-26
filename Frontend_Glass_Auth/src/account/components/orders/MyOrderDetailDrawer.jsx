@@ -82,7 +82,11 @@ export default function MyOrderDetailDrawer({ orderId, onClose }) {
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">
                     Products
                   </h3>
-                  <OrderLineItemsTable items={order.items} />
+                  <OrderLineItemsTable
+                    items={order.items}
+                    linkProducts
+                    onNavigate={onClose}
+                  />
                 </section>
 
                 <p className="text-xs text-muted leading-relaxed">

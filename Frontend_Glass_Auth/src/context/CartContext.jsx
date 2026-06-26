@@ -15,6 +15,7 @@ function loadStoredItems() {
 function normalizeProduct(product) {
   const sku = product?.sku || product?.productCode;
   if (!sku) return null;
+  const productId = product._id || product.id || product.productId || "";
   return {
     sku: String(sku).toUpperCase(),
     name: product.name || sku,
@@ -22,6 +23,7 @@ function normalizeProduct(product) {
     qty: 1,
     category: product.category || product.source_collection || "",
     image: product.image || product.images?.[0] || "",
+    productId: productId ? String(productId) : "",
   };
 }
 
@@ -50,7 +52,9 @@ export function CartProvider({ children }) {
       const existing = prev.find((i) => i.sku === entry.sku);
       const next = existing
         ? prev.map((i) =>
-            i.sku === entry.sku ? { ...i, qty: i.qty + 1 } : i
+            i.sku === entry.sku
+              ? { ...i, qty: i.qty + 1, productId: i.productId || entry.productId }
+              : i
           )
         : [...prev, entry];
       try {

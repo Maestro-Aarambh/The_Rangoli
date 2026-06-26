@@ -427,12 +427,13 @@ export default function CartDrawer() {
         address: user?.address?.trim() ? undefined : form.address.trim(),
         notes: form.notes,
         items: items.map((i) => ({
-          sku:      i.sku,
-          name:     i.name,
-          price:    i.price,
-          qty:      i.qty,
-          category: i.category || "",
-          image:    i.image || "",
+          sku:        i.sku,
+          name:       i.name,
+          price:      i.price,
+          qty:        i.qty,
+          category:   i.category || "",
+          image:      i.image || "",
+          productId:  i.productId || "",
         })),
       });
       await refreshMe();

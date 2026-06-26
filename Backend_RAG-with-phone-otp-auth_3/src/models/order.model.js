@@ -6,12 +6,13 @@
 import mongoose from 'mongoose';
 
 const lineItemSchema = new mongoose.Schema({
-  sku:      { type: String, required: true },
-  name:     { type: String, default: '' },
-  price:    { type: Number, default: 0 },
-  qty:      { type: Number, default: 1 },
-  category: { type: String, default: '' },
-  image:    { type: String, default: '' },
+  sku:        { type: String, required: true },
+  name:       { type: String, default: '' },
+  price:      { type: Number, default: 0 },
+  qty:        { type: Number, default: 1 },
+  category:   { type: String, default: '' },
+  image:      { type: String, default: '' },
+  productId:  { type: String, default: '' },
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema({

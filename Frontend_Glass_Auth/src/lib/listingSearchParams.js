@@ -1,4 +1,25 @@
-const VALID_SORTS = ["price_asc", "price_desc", "name_asc"];
+const VALID_SORTS = ["random", "price_asc", "price_desc", "name_asc"];
+const DEFAULT_SORT = "random";
+
+export function getListingSeed(category) {
+  if (typeof sessionStorage === "undefined") return "0";
+  const key = `rangoli_listing_seed_${category}`;
+  let seed = sessionStorage.getItem(key);
+  if (!seed) {
+    seed = String(Math.floor(Math.random() * 2147483646) + 1);
+    sessionStorage.setItem(key, seed);
+  }
+  return seed;
+}
+
+/** New shuffle when the user picks Featured again. */
+export function refreshListingSeed(category) {
+  if (typeof sessionStorage === "undefined") return "0";
+  const key = `rangoli_listing_seed_${category}`;
+  const seed = String(Math.floor(Math.random() * 2147483646) + 1);
+  sessionStorage.setItem(key, seed);
+  return seed;
+}
 
 export function encodeFilterOrderToken(id, value) {
   return `${id}:${value}`;
@@ -20,7 +41,7 @@ export function parseFilterOrder(searchParams) {
 
 export function parseListingSearch(searchParams, filterConfig, priceRange = {}) {
   const sortParam = searchParams.get("sort");
-  const sort = VALID_SORTS.includes(sortParam) ? sortParam : "price_asc";
+  const sort = VALID_SORTS.includes(sortParam) ? sortParam : DEFAULT_SORT;
   const filters = {};
   const filterOrder = parseFilterOrder(searchParams);
 
@@ -54,7 +75,7 @@ export function parseListingSearch(searchParams, filterConfig, priceRange = {}) 
 
 export function serializeListingSearch({
   filters = {},
-  sort = "price_asc",
+  sort = DEFAULT_SORT,
   page = 1,
   filterConfig,
   priceRange = {},
@@ -63,7 +84,7 @@ export function serializeListingSearch({
   const entries = [];
 
   if (page > 1) entries.push(["page", String(page)]);
-  if (sort && sort !== "price_asc") entries.push(["sort", sort]);
+  if (sort && sort !== DEFAULT_SORT) entries.push(["sort", sort]);
 
   for (const f of filterConfig) {
     if (f.type === "range" && f.id === "price") {

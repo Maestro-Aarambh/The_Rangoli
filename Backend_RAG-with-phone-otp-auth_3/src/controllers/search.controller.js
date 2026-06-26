@@ -1,12 +1,13 @@
 import Product from '../models/product.model.js';
 import { MODEL_REGISTRY } from '../config/modelRegistry.js';
-import { toCatalogList } from '../util/catalog.util.js';
+import { toCatalogList, SOURCE_BY_API, API_BY_SOURCE } from '../util/catalog.util.js';
 import {
   SEARCH_QUERY_MAX_LEN,
   SEARCH_MIN_QUERY_LEN,
   SEARCH_FETCH_CAP,
   buildSearchFilter,
   scoreSearchResult,
+  escapeRegex,
 } from '../util/search.util.js';
 
 export const searchProducts = async (req, res, next) => {
@@ -65,6 +66,49 @@ export const searchProducts = async (req, res, next) => {
     const breakdown = results.map((r) => ({ category: r.category, total: r.count }));
 
     res.status(200).json({ data, total, breakdown });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/** Resolve a catalog product id from SKU (and optional category) for order line-item links. */
+export const lookupProductBySku = async (req, res, next) => {
+  try {
+    const sku = String(req.query.sku || '').trim().toUpperCase();
+    const category = String(req.query.category || '').trim().toLowerCase();
+    if (!sku) return res.status(400).json({ message: 'sku is required' });
+
+    const visible = { is_concealed_part: { $ne: true } };
+    const exactSku = { sku: { $regex: new RegExp(`^${escapeRegex(sku)}$`, 'i') } };
+    const tokenSku = { sku: { $regex: new RegExp(`\\b${escapeRegex(sku)}\\b`, 'i') } };
+
+    const findInScope = async (scope) => {
+      const filter = { ...visible, ...scope };
+      let doc = await Product.findOne({ ...filter, ...exactSku })
+        .select('_id source_collection')
+        .lean();
+      if (!doc) {
+        doc = await Product.findOne({ ...filter, ...tokenSku })
+          .select('_id source_collection')
+          .lean();
+      }
+      return doc;
+    };
+
+    let doc = null;
+    if (category && SOURCE_BY_API[category]) {
+      doc = await findInScope({ source_collection: SOURCE_BY_API[category] });
+    }
+    if (!doc) {
+      doc = await findInScope({});
+    }
+
+    if (!doc) return res.status(404).json({ message: 'Product not found' });
+
+    const apiCategory = API_BY_SOURCE[doc.source_collection] || category;
+    res.status(200).json({
+      data: { id: String(doc._id), category: apiCategory },
+    });
   } catch (error) {
     next(error);
   }

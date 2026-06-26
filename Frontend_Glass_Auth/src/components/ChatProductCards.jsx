@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Minus, Plus } from "lucide-react";
+import { ChevronRight, Minus, Plus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 
@@ -23,7 +23,7 @@ function ProductThumb({ src, alt }) {
       alt={alt}
       loading="lazy"
       decoding="async"
-      className="w-full h-full object-contain p-0.5"
+      className="w-full h-full object-contain p-1.5"
       onError={(e) => {
         if (e.currentTarget.src !== FALLBACK_IMG) {
           e.currentTarget.src = FALLBACK_IMG;
@@ -33,66 +33,35 @@ function ProductThumb({ src, alt }) {
   );
 }
 
-function CardBody({ p, img, price, href }) {
-  const inner = (
-    <>
-      <div className="w-10 h-10 shrink-0 bg-canvas border border-line/60 overflow-hidden rounded-sm">
-        <ProductThumb src={img} alt={p.name} />
-      </div>
-      <div className="min-w-0 flex-1">
-        {price && (
-          <p className="text-[11px] font-semibold text-ink leading-none mb-0.5">{price}</p>
-        )}
-        <p className="text-[10px] text-ink leading-snug line-clamp-2">{p.name}</p>
-        {p.sku && (
-          <p className="text-[9px] text-muted-light mt-0.5 truncate">SKU {p.sku}</p>
-        )}
-      </div>
-    </>
-  );
-
-  if (href) {
-    return (
-      <Link to={href} className="flex gap-2 min-w-0 flex-1 hover:opacity-90 items-center">
-        {inner}
-      </Link>
-    );
-  }
-
-  return <div className="flex gap-2 min-w-0 flex-1 items-center">{inner}</div>;
-}
-
 function CartControl({ sku, product }) {
   const { isAdmin } = useAuth();
   const { getQty, addItem, updateQty } = useCart();
 
-  if (isAdmin) {
-    return null;
-  }
+  if (isAdmin) return null;
 
   const qty = getQty(sku);
 
   if (qty > 0) {
     return (
-      <div className="shrink-0 flex items-center gap-0.5 border border-line bg-canvas rounded-sm px-0.5">
+      <div className="flex items-center gap-1 border border-line bg-surface rounded px-1 py-0.5">
         <button
           type="button"
           onClick={() => updateQty(sku, qty - 1)}
-          className="p-0.5 text-muted hover:text-ink transition ui-press"
+          className="p-1 text-muted hover:text-ink transition ui-press rounded"
           aria-label="Decrease quantity"
         >
-          <Minus className="w-3 h-3" strokeWidth={1.8} />
+          <Minus className="w-3.5 h-3.5" strokeWidth={2} />
         </button>
-        <span className="text-[10px] font-medium text-ink min-w-[1.25rem] text-center">
+        <span className="text-xs font-medium text-ink min-w-[1.25rem] text-center tabular-nums">
           {qty}
         </span>
         <button
           type="button"
           onClick={() => updateQty(sku, qty + 1)}
-          className="p-0.5 text-muted hover:text-ink transition ui-press"
+          className="p-1 text-muted hover:text-ink transition ui-press rounded"
           aria-label="Increase quantity"
         >
-          <Plus className="w-3 h-3" strokeWidth={1.8} />
+          <Plus className="w-3.5 h-3.5" strokeWidth={2} />
         </button>
       </div>
     );
@@ -102,11 +71,11 @@ function CartControl({ sku, product }) {
     <button
       type="button"
       onClick={() => addItem(product, { openDrawer: false })}
-      className="shrink-0 p-1 text-muted hover:text-ink hover:bg-canvas border border-line rounded-sm transition ui-press"
+      className="flex items-center justify-center w-9 h-9 text-muted hover:text-ink hover:bg-surface border border-line rounded transition ui-press"
       aria-label={`Add ${product.name} to cart`}
       title="Add to cart"
     >
-      <Plus className="w-3.5 h-3.5" strokeWidth={1.8} />
+      <Plus className="w-4 h-4" strokeWidth={2} />
     </button>
   );
 }
@@ -116,23 +85,67 @@ function ProductCard({ p }) {
   const img = p.image || p.images?.[0] || FALLBACK_IMG;
   const price = formatPrice(p.price);
   const sku = p.sku ? String(p.sku).toUpperCase() : "";
+  const meta = [p.brand, p.finish].filter(Boolean).join(" · ");
 
-  return (
-    <div className="flex items-center gap-1.5 border border-line bg-surface px-2 py-1.5 hover:border-brand/40 transition-colors theme-panel w-full">
-      <CardBody p={p} img={img} price={price} href={href} />
-      {sku && (
-        <CartControl
-          sku={sku}
-          product={{
-            sku,
-            name: p.name,
-            price: p.price,
-            image: img,
-            category: p.category,
-          }}
+  const productPayload = {
+    _id: p.id,
+    sku,
+    name: p.name,
+    price: p.price,
+    image: img,
+    category: p.category,
+  };
+
+  const details = (
+    <>
+      <div className="w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 shrink-0 bg-gray-50 border border-line/50 overflow-hidden">
+        <ProductThumb src={img} alt={p.name} />
+      </div>
+      <div className="min-w-0 flex-1 flex flex-col justify-center gap-1 py-0.5">
+        <p className="text-[13px] sm:text-sm font-medium text-ink leading-snug line-clamp-2">
+          {p.name}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          {price && (
+            <span className="text-sm font-semibold text-ink tabular-nums">{price}</span>
+          )}
+          {sku && (
+            <span className="text-[11px] text-muted font-mono tracking-tight">{sku}</span>
+          )}
+        </div>
+        {meta && (
+          <p className="text-[11px] text-muted truncate">{meta}</p>
+        )}
+      </div>
+      {href && (
+        <ChevronRight
+          className="w-4 h-4 text-muted/70 shrink-0 self-center group-hover:text-brand transition-colors"
+          strokeWidth={2}
         />
       )}
-    </div>
+    </>
+  );
+
+  return (
+    <article className="group flex w-full max-w-md items-stretch border border-line bg-surface overflow-hidden hover:border-brand/45 hover:shadow-sm transition-all theme-panel">
+      {href ? (
+        <Link
+          to={href}
+          className="flex flex-1 items-center gap-3 min-w-0 px-3 py-3 hover:bg-canvas/50 transition-colors"
+        >
+          {details}
+        </Link>
+      ) : (
+        <div className="flex flex-1 items-center gap-3 min-w-0 px-3 py-3">
+          {details}
+        </div>
+      )}
+      {sku && (
+        <div className="shrink-0 flex items-center px-2.5 border-l border-line/70 bg-canvas/40">
+          <CartControl sku={sku} product={productPayload} />
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -140,7 +153,7 @@ export default function ChatProductCards({ products }) {
   if (!products?.length) return null;
 
   return (
-    <div className="mt-1.5 flex flex-col gap-2 w-full max-w-full">
+    <div className="mt-2 flex flex-col gap-2.5 w-full max-w-full">
       {products.map((p) => {
         const sku = p.sku ? String(p.sku).toUpperCase() : "";
         return <ProductCard key={`${sku || p.id}-${p.name}`} p={p} />;

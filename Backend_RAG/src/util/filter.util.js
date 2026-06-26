@@ -283,6 +283,52 @@ export const CATALOG_SORT_MAP = {
   name_asc:   { name: 1,   _id: 1 },
 };
 
+function isRandomSort(sortKey) {
+  return !sortKey || sortKey === 'random';
+}
+
+/** Deterministic shuffle — stable across pages for the same seed. */
+function seededShuffle(items, seed) {
+  const arr = items.slice();
+  let state = (Math.abs(Number(seed)) || 1) % 2147483646;
+  if (state === 0) state = 1;
+
+  const next = () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(next() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildRandomOrderFields(seed) {
+  const seedNum = Math.abs(Number(seed)) || 0;
+  return {
+    _rand: {
+      $mod: [
+        {
+          $add: [
+            {
+              $convert: {
+                input: { $substrCP: [{ $toString: '$_id' }, 14, 8] },
+                to: 'long',
+                onError: 0,
+                onNull: 0,
+              },
+            },
+            seedNum,
+          ],
+        },
+        2147483647,
+      ],
+    },
+  };
+}
+
 function selectToProjection(select) {
   return Object.fromEntries(
     String(select)
@@ -313,39 +359,64 @@ export async function listCatalogProducts(model, {
   applyUnionCatalogFilters(query, clauses);
 
   const filterOrder = resolveFilterOrder(reqQuery, fieldKeys, attrKeys);
-  const sort = CATALOG_SORT_MAP[sortKey] || CATALOG_SORT_MAP.price_asc;
+  const useRandom = isRandomSort(sortKey);
+  const catalogSort = CATALOG_SORT_MAP[sortKey] || (useRandom ? null : CATALOG_SORT_MAP.price_asc);
   const page = Math.max(1, parseInt(pageRaw, 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(limitRaw, 10) || 16));
   const skip = (page - 1) * limit;
+  const seed = Math.abs(parseInt(reqQuery?.seed, 10) || 0) % 2147483647;
 
   const priorityExpr = buildFilterPriorityExpr(filterOrder, attrKeys);
   const projection = selectToProjection(select);
 
-  if (!priorityExpr) {
+  if (useRandom && !priorityExpr) {
+    const idDocs = await model.find(query).select('_id').lean();
+    const shuffled = seededShuffle(idDocs.map((d) => d._id), seed);
+    const pageIds = shuffled.slice(skip, skip + limit);
+    const total = shuffled.length;
+
+    let data = [];
+    if (pageIds.length) {
+      const docs = await model.find({ _id: { $in: pageIds } }).select(select).lean();
+      const order = new Map(pageIds.map((id, idx) => [String(id), idx]));
+      data = docs.sort((a, b) => order.get(String(a._id)) - order.get(String(b._id)));
+    }
+
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };
+  }
+
+  if (!useRandom && !priorityExpr) {
     const [data, total] = await Promise.all([
-      model.find(query).select(select).sort(sort).skip(skip).limit(limit).lean(),
+      model.find(query).select(select).sort(catalogSort).skip(skip).limit(limit).lean(),
       model.countDocuments(query),
     ]);
     return { data, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };
   }
 
-  const sortStage = { _filterPriority: -1, ...sort };
-  const [result] = await model.aggregate([
-    { $match: query },
-    { $addFields: { _filterPriority: priorityExpr } },
-    { $sort: sortStage },
-    {
-      $facet: {
-        data: [
-          { $skip: skip },
-          { $limit: limit },
-          { $project: { ...projection, _filterPriority: 0 } },
-        ],
-        total: [{ $count: 'count' }],
-      },
-    },
-  ]);
+  const pipeline = [{ $match: query }];
+  const addFields = {};
+  if (priorityExpr) addFields._filterPriority = priorityExpr;
+  if (useRandom) Object.assign(addFields, buildRandomOrderFields(seed));
+  if (Object.keys(addFields).length) pipeline.push({ $addFields: addFields });
 
+  const sortStage = {};
+  if (priorityExpr) sortStage._filterPriority = -1;
+  if (useRandom) sortStage._rand = 1;
+  else Object.assign(sortStage, catalogSort);
+  pipeline.push({ $sort: sortStage });
+
+  pipeline.push({
+    $facet: {
+      data: [
+        { $skip: skip },
+        { $limit: limit },
+        { $project: { ...projection, _filterPriority: 0, _rand: 0 } },
+      ],
+      total: [{ $count: 'count' }],
+    },
+  });
+
+  const [result] = await model.aggregate(pipeline);
   const data = result?.data ?? [];
   const total = result?.total?.[0]?.count ?? 0;
   return { data, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };

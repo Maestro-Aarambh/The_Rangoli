@@ -95,7 +95,7 @@ function ProductCard({
             initial={false}
             animate={{ y: showCartBar ? "0%" : "100%" }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="hidden lg:flex absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm items-center justify-center gap-3 py-2.5"
+            className="hidden lg:flex absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/85 via-black/70 to-transparent items-center justify-center gap-3 py-2.5"
             onClick={(e) => e.stopPropagation()}
           >
             {inCartQty > 0 ? (
@@ -104,18 +104,18 @@ function ProductCard({
                   type="button"
                   aria-label="Decrease quantity"
                   onClick={() => updateQty(cartSku, inCartQty - 1)}
-                  className="w-7 h-7 border border-line flex items-center justify-center text-ink hover:bg-canvas transition"
+                  className="w-7 h-7 border border-white/35 flex items-center justify-center text-white hover:bg-white/10 transition"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-caption font-medium text-ink min-w-[4.5rem] text-center">
+                <span className="text-caption font-medium text-white min-w-[4.5rem] text-center">
                   {inCartQty}
                 </span>
                 <button
                   type="button"
                   aria-label="Increase quantity"
                   onClick={() => updateQty(cartSku, inCartQty + 1)}
-                  className="w-7 h-7 border border-line flex items-center justify-center text-ink hover:bg-canvas transition"
+                  className="w-7 h-7 border border-white/35 flex items-center justify-center text-white hover:bg-white/10 transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -124,7 +124,7 @@ function ProductCard({
               <button
                 type="button"
                 onClick={() => addItem(productPayload)}
-                className="w-full text-ink text-caption hover:bg-white"
+                className="w-full text-[10px] uppercase tracking-[0.15em] text-white/90 hover:text-white transition"
               >
                 Add to cart
               </button>

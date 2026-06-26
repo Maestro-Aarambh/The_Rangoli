@@ -31,9 +31,12 @@ import {
   serializeListingSearch,
   syncFilterOrder,
   applyFilterToggle,
+  getListingSeed,
+  refreshListingSeed,
 } from "@/lib/listingSearchParams";
 
 const SORTS = [
+  { label: "Featured",           value: "random"     },
   { label: "Price: Low to High", value: "price_asc"  },
   { label: "Price: High to Low", value: "price_desc" },
   { label: "Name: A–Z",          value: "name_asc"   },
@@ -69,6 +72,7 @@ function ProductGrid({
   const [totalPages,    setTotalPages]    = useState(0);
   const [filterOptions, setFilterOptions] = useState({});
   const [filtersOpen,   setFiltersOpen]   = useState(false);
+  const [shuffleKey,    setShuffleKey]    = useState(0);
 
   const parsedPage = parseInt(searchParams.get("page") || "1", 10);
   const currentPage = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
@@ -125,7 +129,12 @@ function ProductGrid({
     try {
       setLoadError(false);
       const data = await fetchFn(
-        { ...filters, sort: sortVal, filterOrder: orderTokens },
+        {
+          ...filters,
+          sort: sortVal,
+          filterOrder: orderTokens,
+          ...(sortVal === "random" ? { seed: getListingSeed(apiCategory) } : {}),
+        },
         page
       );
 
@@ -145,14 +154,14 @@ function ProductGrid({
     } finally {
       if (requestId === loadIdRef.current) setLoading(false);
     }
-  }, [fetchFn, category]);
+  }, [fetchFn, category, apiCategory]);
 
   useEffect(() => {
     const orderTokens = filterOrder.map((entry) =>
       typeof entry === "string" ? entry : `${entry.id}:${entry.value}`
     );
     load(activeFilters, sort, currentPage, orderTokens);
-  }, [activeFilters, sort, currentPage, filterOrder, load]);
+  }, [activeFilters, sort, currentPage, filterOrder, shuffleKey, load]);
 
   useEffect(() => {
     if (products.length === 0) return;
@@ -201,6 +210,10 @@ function ProductGrid({
   };
 
   const handleSortChange = (value) => {
+    if (value === "random") {
+      refreshListingSeed(apiCategory);
+      if (sort === "random") setShuffleKey((k) => k + 1);
+    }
     updateListingSearch(activeFilters, value, 1);
   };
 
@@ -277,7 +290,9 @@ function ProductGrid({
                     ? "Nothing here yet"
                     : total === 0
                       ? "Nothing here yet"
-                      : `Shortlisted ${products.length} of ${total} for you`}
+                      : sort === "random"
+                        ? `${total} featured picks · showing ${products.length}`
+                        : `Shortlisted ${products.length} of ${total} for you`}
             </p>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -285,7 +300,7 @@ function ProductGrid({
                 Sort by
               </span>
               <Select value={sort} onValueChange={handleSortChange}>
-                <SelectTrigger className="h-auto border-0 border-b border-ink rounded-none bg-transparent px-0 py-0.5 text-[10px] uppercase tracking-[0.15em] text-ink focus:ring-0 shadow-none w-auto gap-1">
+                <SelectTrigger className="h-auto border-0 border-b border-ink rounded-none bg-transparent px-0 py-0.5 text-[10px] uppercase tracking-[0.15em] text-ink focus:ring-0 shadow-none w-auto gap-1 min-w-[7rem]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-canvas border-line shadow-xl">

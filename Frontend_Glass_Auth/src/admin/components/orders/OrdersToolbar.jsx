@@ -47,11 +47,12 @@ export default function OrdersToolbar({
         >
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
-            type="search"
+            type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search name, phone, email, SKU…"
             className="w-full rounded-xl border-2 border-slate-400 bg-white py-2.5 pl-10 pr-10 text-sm font-medium text-slate-900 shadow-sm placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-4 focus:ring-slate-900/10"
+            autoComplete="off"
           />
           {search && (
             <button

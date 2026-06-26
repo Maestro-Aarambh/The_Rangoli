@@ -94,6 +94,21 @@ export function prefetchProduct(category, id) {
   fetchJson(url, { ttl: CACHE_TTL.detail }).catch(() => {});
 }
 
+/** Resolve catalog id from SKU for order line-item links. */
+export async function lookupProductBySku(sku, category = "") {
+  if (!sku?.trim()) throw new Error("SKU is required");
+
+  const params = new URLSearchParams({ sku: sku.trim() });
+  if (category) params.set("category", category);
+
+  const url = `${BASE}/products/lookup?${params}`;
+  const res = await fetch(url, { credentials: "include" });
+  if (!res.ok) throw new Error("Product not found");
+
+  const json = await res.json();
+  return json.data;
+}
+
 /**
  * Search products by name across all categories.
  * q: search query string
