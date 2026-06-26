@@ -128,7 +128,7 @@ def main():
         title  = get_title(filename, text)
         pieces = chunk_text(text)
 
-        print(f"[{filename}] → '{title}' → {len(pieces)} chunks")
+        print(f"[{filename}] -> '{title}' -> {len(pieces)} chunks")
 
         for i, piece in enumerate(pieces, 1):
             by_article[filename].append({

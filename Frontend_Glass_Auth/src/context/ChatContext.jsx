@@ -1,19 +1,37 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { clearChatState, loadChatState, saveChatState } from "@/lib/chatStorage";
 
 const ChatContext = createContext(null);
 
 export function ChatProvider({ children }) {
   const [chatOpen, setChatOpen] = useState(false);
-  const [history, setHistory] = useState([]);
-  const [sessionProfile, setSessionProfile] = useState({});
+  const [{ history, sessionProfile }, setChatState] = useState(() => loadChatState());
+
+  const setHistory = useCallback((next) => {
+    setChatState((prev) => ({
+      ...prev,
+      history: typeof next === "function" ? next(prev.history) : next,
+    }));
+  }, []);
+
+  const setSessionProfile = useCallback((next) => {
+    setChatState((prev) => ({
+      ...prev,
+      sessionProfile: typeof next === "function" ? next(prev.sessionProfile) : next,
+    }));
+  }, []);
+
+  useEffect(() => {
+    saveChatState({ history, sessionProfile });
+  }, [history, sessionProfile]);
 
   const openChat = useCallback(() => setChatOpen(true), []);
   const closeChat = useCallback(() => setChatOpen(false), []);
   const toggleChat = useCallback(() => setChatOpen((v) => !v), []);
 
   const clearConversation = useCallback(() => {
-    setHistory([]);
-    setSessionProfile({});
+    setChatState({ history: [], sessionProfile: {} });
+    clearChatState();
   }, []);
 
   const value = useMemo(

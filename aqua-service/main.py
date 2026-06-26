@@ -100,7 +100,7 @@ def get_handle_turn():
 
             _handle_turn = handle_turn
             _pipeline_error = None
-            print("Aqua: pipeline ready", flush=True)
+            print("Aqua: LangChain pipeline ready", flush=True)
         except Exception as exc:
             _pipeline_error = str(exc)
             print(f"Aqua: pipeline load failed — {exc}", flush=True)

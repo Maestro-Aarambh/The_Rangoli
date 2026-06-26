@@ -300,8 +300,13 @@ With the information of this chapter, design your own bathroom and tell the plum
 
 **1.** This is the most basic and most common category of bathroom. In this, the least materials are used and it costs the least to build. Materials used in it are the following:
 
-**i) Indian Seat (Orissa Pan)**
-This comes in two sizes: 20" (510mm×400mm) and 23" (585mm×445mm). There are two designs for it: one deeper type used on the ground or ground floor and the less deep type used on the upper floor. The deep type seat we call "Orissa Pan" and the less deep type is called "Rajasthan Pan." If we install the Rajasthan Pan on a second floor, a bump will form — which can give knee pain. And the weight on the upper floor also increases. This is available from all branded companies only in white colour.
+**i) Indian Seat (Orissa Pan / Rajasthan Pan)**
+This comes in two sizes: 20" (510mm×400mm) and 23" (585mm×445mm). There are two depth designs for Indian-style squat pans:
+
+- **Orissa Pan** — the **deeper** seat. Use on the **ground floor only**.
+- **Rajasthan Pan** — the **shallower** seat. Use on **upper floors** (first floor and above).
+
+**Important:** Do **not** install Orissa Pan on an upper floor. The extra depth creates a bump at floor level, which can cause knee pain and adds unnecessary weight upstairs. Rajasthan Pan is the correct choice for upper levels. Both types are available from branded companies in white only.
 
 **ii) Cistern or Flush Tank (Flush Cistern)**
 This is installed on the rear wall of the Indian seat and is connected to the seat via a pipe from below. It is made of plastic.

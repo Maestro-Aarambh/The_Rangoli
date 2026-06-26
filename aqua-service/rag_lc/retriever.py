@@ -2,7 +2,7 @@
 rag_lc/retriever.py
 
 Fair-comparison retriever matching your custom pipeline:
-voyage-4 for products, voyage-3 for knowledge
+voyage-4 for products, voyage-context-3 for knowledge (via rag.knowledge_retriever)
 Hybrid filter-first vector search + full-query rerank
 MongoDB pre-filters with unified fallback chain
 """
@@ -32,27 +32,12 @@ _product_embeddings = VoyageAIEmbeddings(
     batch_size=1,
 )
 
-_knowledge_embeddings = VoyageAIEmbeddings(
-    voyage_api_key=os.environ["VOYAGE_API_KEY"],
-    model="voyage-3",
-    batch_size=1,
-)
-
 _product_vs = MongoDBAtlasVectorSearch(
     collection=_db["products"],
     embedding=_product_embeddings,
     index_name="products_vector_index",
     embedding_key="embedding",
     text_key="advisor_context",
-    relevance_score_fn="cosine",
-)
-
-_knowledge_vs = MongoDBAtlasVectorSearch(
-    collection=_db["knowledge"],
-    embedding=_knowledge_embeddings,
-    index_name="knowledge_vector_index",
-    embedding_key="embedding",
-    text_key="text",
     relevance_score_fn="cosine",
 )
 
@@ -85,6 +70,56 @@ def _is_knowledge_only(query: str) -> bool:
     if _KNOWLEDGE_ONLY_RE.search(query):
         return not bool(_PRODUCT_SIGNAL_RE.search(query))
     return False
+
+
+def _knowledge_chunks_to_documents(chunks: list[dict]) -> list[Document]:
+    """Map showroom knowledge_retriever rows to LangChain documents."""
+    docs: list[Document] = []
+    for chunk in chunks:
+        text = (chunk.get("text") or "").strip()
+        if not text:
+            continue
+        title = chunk.get("article_title") or "Knowledge"
+        docs.append(
+            Document(
+                page_content=f"[{title}]\n{text}",
+                metadata={
+                    "_source": "knowledge",
+                    "article_file": chunk.get("article_file"),
+                    "article_title": title,
+                    "chunk_id": chunk.get("chunk_id"),
+                    "chunk_position": chunk.get("chunk_position"),
+                    "score": chunk.get("score"),
+                },
+            )
+        )
+    return docs
+
+
+def _retrieve_knowledge_docs(query: str, top_k: int) -> list[Document]:
+    """Vector search knowledge with voyage-context-3 — matches embed_new_knowledge.py."""
+    from rag.knowledge_retriever import retrieve_knowledge
+
+    try:
+        chunks = retrieve_knowledge(query, top_k=top_k, candidates=15)
+    except Exception:
+        return []
+    return _knowledge_chunks_to_documents(chunks)
+
+
+class KnowledgeContextRetriever(BaseRetriever):
+    """LangChain retriever — voyage-context-3 vector search + rerank (matches embedded KB)."""
+
+    top_k: int = 4
+    candidates: int = 15
+
+    def _get_relevant_documents(
+        self,
+        query: str,
+        *,
+        run_manager: CallbackManagerForRetrieverRun,
+    ) -> list[Document]:
+        return _retrieve_knowledge_docs(query, self.top_k)
 
 
 class FixedQueryReranker(BaseDocumentCompressor):
@@ -135,10 +170,8 @@ class AquaRetriever(BaseRetriever):
                 doc.metadata["_source"] = "product"
                 docs.append(doc)
 
-        knowledge_docs = _knowledge_vs.similarity_search(query, k=self.knowledge_k)
-        for doc in knowledge_docs:
-            doc.metadata["_source"] = "knowledge"
-            docs.append(doc)
+        knowledge_retriever = KnowledgeContextRetriever(top_k=self.knowledge_k)
+        docs.extend(knowledge_retriever.invoke(query))
 
         return docs
 

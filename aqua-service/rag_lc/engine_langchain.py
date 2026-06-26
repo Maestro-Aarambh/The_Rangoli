@@ -1,21 +1,10 @@
 """
-engine_langchain.py — Fair comparison LangChain engine.
+engine_langchain.py — Production LangChain engine (used by main.py and ui.py).
 
-Matches custom pipeline feature-for-feature:
-  ✅ Filter extraction (replaces rewriter.py)
-  ✅ voyage-4 product embeddings
-  ✅ 20 candidates → Voyage rerank-2 → top 5
-  ✅ MongoDB filters (finish, collection, price, trap)
-  ✅ Filter fallback chain
-  ✅ Knowledge routing (skip products for pure knowledge queries)
-  ✅ SKU fast-path before chain
-  ✅ Guardrails (off-topic, security, meta-catalog blocking)
-  ✅ Cart intent detection
-  ✅ ConversationSummaryBufferMemory (genuine LangChain advantage)
+LangChain handles conversation via chat_history in the QA chain, filter extraction
+with prior turns, follow-up resolution, and ContextualCompressionRetriever reranking.
 
-To switch: change one line in main.py:
-  from engine import handle_turn
-  → from engine_langchain import handle_turn
+Knowledge articles use voyage-context-3 through KnowledgeContextRetriever.
 """
 
 from __future__ import annotations
@@ -28,7 +17,7 @@ from rag_lc.filter_extractor import extract_filters, filters_to_mongo, plan_retr
 from rag_lc.follow_up import resolve_follow_up_products, products_to_context_docs
 from rag_lc.knowledge_context import append_web_knowledge_docs
 from rag_lc.retriever import build_reranking_retriever, _is_knowledge_only
-from rag_lc.chain import build_qa_chain, qa_chain_inputs, qa_chain_inputs, qa_chain_inputs
+from rag_lc.chain import build_qa_chain, qa_chain_inputs
 
 # Guardrails and cart — framework-agnostic, reuse as-is
 from rag.guardrails import (

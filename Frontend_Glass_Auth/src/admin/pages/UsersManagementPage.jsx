@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw, Search, UserPlus } from "lucide-react";
-import { fetchAdminUsers, promoteUserToEmployee } from "@/admin/api/usersApi";
+import { RefreshCw, Search, Trash2, UserPlus } from "lucide-react";
+import { deleteUser, fetchAdminUsers, promoteUserToEmployee } from "@/admin/api/usersApi";
 import AdminConfirmDialog from "@/admin/components/shared/AdminConfirmDialog";
 import { formatDateTime } from "@/admin/lib/format";
 
@@ -14,7 +14,9 @@ export default function UsersManagementPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionId, setActionId] = useState(null);
+  const [actionType, setActionType] = useState(null);
   const [promoteTarget, setPromoteTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,6 +43,7 @@ export default function UsersManagementPage() {
   const handlePromoteConfirm = async () => {
     if (!promoteTarget) return;
     setActionId(promoteTarget.id);
+    setActionType("promote");
     try {
       await promoteUserToEmployee(promoteTarget.id);
       setPromoteTarget(null);
@@ -49,6 +52,23 @@ export default function UsersManagementPage() {
       setError(err.message);
     } finally {
       setActionId(null);
+      setActionType(null);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setActionId(deleteTarget.id);
+    setActionType("delete");
+    try {
+      await deleteUser(deleteTarget.id);
+      setDeleteTarget(null);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setActionId(null);
+      setActionType(null);
     }
   };
 
@@ -134,15 +154,26 @@ export default function UsersManagementPage() {
                     <td className="px-4 py-3 text-slate-600">{user.email || "—"}</td>
                     <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{formatDateTime(user.createdAt)}</td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        disabled={actionId === user.id}
-                        onClick={() => setPromoteTarget({ id: user.id, name: user.name })}
-                        className="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-800 bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition"
-                      >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        {actionId === user.id ? "Promoting…" : "Make employee"}
-                      </button>
+                      <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          disabled={Boolean(actionId)}
+                          onClick={() => setPromoteTarget({ id: user.id, name: user.name })}
+                          className="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-800 bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          {actionId === user.id && actionType === "promote" ? "Promoting…" : "Make employee"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={Boolean(actionId)}
+                          onClick={() => setDeleteTarget({ id: user.id, name: user.name })}
+                          className="inline-flex items-center gap-1.5 rounded-lg border-2 border-red-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          {actionId === user.id && actionType === "delete" ? "Deleting…" : "Delete"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -191,8 +222,28 @@ export default function UsersManagementPage() {
         }
         confirmLabel="Add employee"
         cancelLabel="Not now"
-        loading={Boolean(actionId)}
+        loading={actionType === "promote" && Boolean(actionId)}
         onConfirm={handlePromoteConfirm}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && !actionId && setDeleteTarget(null)}
+        title="Delete user account?"
+        description={
+          deleteTarget ? (
+            <>
+              This permanently deletes{" "}
+              <span className="font-medium text-slate-900">{deleteTarget.name}</span>&apos;s account.
+              They can sign up again later with the same phone number.
+            </>
+          ) : null
+        }
+        confirmLabel="Delete user"
+        cancelLabel="Keep account"
+        destructive
+        loading={actionType === "delete" && Boolean(actionId)}
+        onConfirm={handleDeleteConfirm}
       />
     </div>
   );

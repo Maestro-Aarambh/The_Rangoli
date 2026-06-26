@@ -5,7 +5,7 @@ Run from aqua-service/:
   pip install -r requirements.txt
   python ui.py
 
-Opens a browser chat at http://127.0.0.1:7860 (uses engine.handle_turn directly).
+Opens a browser chat at http://127.0.0.1:7860 (uses LangChain engine).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ if _env_local.is_file():
 
 import gradio as gr
 
-from engine import handle_turn
+from engine_langchain import handle_turn
 
 _openai_history: list[dict[str, str]] = []
 _session_profile: dict = {}

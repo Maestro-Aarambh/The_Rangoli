@@ -40,6 +40,12 @@ export function promoteUserToEmployee(userId) {
   });
 }
 
+export function deleteUser(userId) {
+  return request(`/admin/users/${encodeURIComponent(userId)}`, {
+    method: "DELETE",
+  });
+}
+
 export function demoteEmployeeToUser(userId) {
   return request(`/admin/employees/${encodeURIComponent(userId)}/demote-to-user`, {
     method: "PATCH",

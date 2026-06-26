@@ -1,6 +1,6 @@
 /**
  * Admin-only user/employee management.
- * Promote user (3) → employee (2); demote employee → user; delete employee account.
+ * Promote user (3) → employee (2); demote employee → user; delete customer or employee accounts.
  */
 
 import VerifiedUser from '../models/verified_user.model.js';
@@ -155,6 +155,37 @@ export async function demoteEmployeeToUser(req, res, next) {
       message: 'Employee moved back to customer.',
       user: serializeAdminUser(target),
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** Remove a customer account (role 3). Deletes the record. */
+export async function deleteUser(req, res, next) {
+  try {
+    if (!assertAdminActor(req, res)) return;
+
+    const { id } = req.params;
+    if (!assertNotSelf(req, res, id)) return;
+
+    const target = await VerifiedUser.findById(id);
+    if (!target) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    const role = resolveUserRole(target);
+    if (role === ROLE_ADMIN) {
+      return res.status(403).json({ message: 'Admin accounts cannot be deleted.' });
+    }
+    if (role !== ROLE_USER) {
+      return res.status(400).json({
+        message: 'Only customer accounts can be deleted from this screen.',
+      });
+    }
+
+    await VerifiedUser.findByIdAndDelete(target._id);
+
+    return res.json({ message: 'User account deleted.' });
   } catch (err) {
     next(err);
   }
