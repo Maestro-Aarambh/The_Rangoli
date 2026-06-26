@@ -73,6 +73,49 @@
   box-shadow: var(--theme-shadow-popover);
 }
 
+/* ── Aqua full-page chat — one flat surface (no stacked panels) ─────────── */
+.aqua-page,
+.aqua-page .aqua-page-footer,
+.aqua-page-nav {
+  background: var(--theme-canvas) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.aqua-page .aqua-composer {
+  background: color-mix(in srgb, var(--theme-surface) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-line) 28%, transparent);
+}
+
+.aqua-page .aqua-starter-prompt {
+  background: color-mix(in srgb, var(--theme-surface) 40%, transparent);
+  box-shadow: none;
+}
+
+[data-theme="liquid-glass"] .aqua-page,
+[data-theme="liquid-glass"] .aqua-page .bg-canvas,
+[data-theme="liquid-glass"] .aqua-page .bg-surface,
+[data-theme="liquid-glass"] .aqua-page-nav {
+  border-radius: 0 !important;
+  animation: none !important;
+  background-size: 100% 100% !important;
+}
+
+[data-theme="neomorphism"] .aqua-page .aqua-starter-prompt,
+[data-theme="neomorphism"] .aqua-page .aqua-composer {
+  box-shadow: none;
+}
+
+[data-theme="spatial-ui"] nav.aqua-page-nav {
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
 /* ── Hero: progressive gradient (not flat dim) ─────────────────────────── */
 .hero-gradient-overlay {
   background: linear-gradient(

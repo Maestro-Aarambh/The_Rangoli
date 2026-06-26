@@ -1,3 +1,4 @@
+import { API_BASE } from "@/config/api";
 import { apiRequest } from "@/api/http";
 
 export function sendOtp(phone) {
@@ -34,4 +35,34 @@ export function fetchMyOrders({ filter = "all" } = {}) {
 
 export function fetchMyOrderById(orderId) {
   return apiRequest(`/account/orders/${orderId}`);
+}
+
+function parseFilename(contentDisposition) {
+  if (!contentDisposition) return null;
+  const match = /filename="([^"]+)"/i.exec(contentDisposition);
+  return match?.[1] || null;
+}
+
+/** Download quote invoice PDF for one of the logged-in customer's orders. */
+export async function downloadMyOrderInvoice(orderId) {
+  const res = await fetch(`${API_BASE}/account/orders/${encodeURIComponent(orderId)}/invoice`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `Download failed (${res.status})`);
+  }
+
+  const blob = await res.blob();
+  const filename =
+    parseFilename(res.headers.get("Content-Disposition"))
+    || `rangoli-quote-${orderId}.pdf`;
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }

@@ -5,6 +5,7 @@
 import Order from '../models/order.model.js';
 import { syncUserOrderStatus } from '../util/orderSync.util.js';
 import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
+import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
 
 const VALID_STATUSES = ['pending', 'contacted', 'in_progress', 'shipped', 'closed'];
 const DEFAULT_LIMIT = 20;
@@ -144,6 +145,33 @@ export async function getOrderById(req, res, next) {
     doc = await ensureOrderUuid(doc);
     const plain = doc.toObject ? doc.toObject() : doc;
     return res.json({ order: serializeOrder(plain) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function downloadOrderInvoice(req, res, next) {
+  try {
+    let doc = await findOrderByIdOrUuid(req.params.id);
+    if (!doc) {
+      return res.status(404).json({ message: 'Order not found.' });
+    }
+
+    doc = await ensureOrderUuid(doc);
+    const plain = doc.toObject ? doc.toObject() : doc;
+    const pdf = await buildOrderInvoicePdf({
+      order: {
+        ...plain,
+        placedAt: plain.createdAt,
+      },
+      customer: plain.customer,
+    });
+
+    const filename = invoiceFilename(plain);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', pdf.length);
+    return res.send(pdf);
   } catch (err) {
     next(err);
   }

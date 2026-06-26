@@ -172,9 +172,9 @@ function PanelContent({
 
       <form
         onSubmit={handleSubmit}
-        className="border-t border-line p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-surface shrink-0"
+        className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-canvas shrink-0"
       >
-        <div className="flex gap-2">
+        <div className="flex items-end gap-1 border border-line bg-surface focus-within:ring-2 focus-within:ring-brand/35 transition-shadow">
           <textarea
             ref={inputRef}
             value={input}
@@ -185,13 +185,13 @@ function PanelContent({
             rows={2}
             placeholder="Ask about products…"
             disabled={loading}
-            className="flex-1 resize-none text-sm px-3 py-2 border border-line bg-canvas text-ink placeholder:text-muted-light focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 disabled:opacity-60 min-h-[44px]"
+            className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px]"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
             aria-label="Send message"
-            className="self-end shrink-0 w-11 h-11 bg-ink text-white flex items-center justify-center hover:bg-ink/90 disabled:opacity-40 disabled:pointer-events-none transition ui-press"
+            className="shrink-0 m-1.5 w-9 h-9 bg-ink text-white flex items-center justify-center hover:bg-ink/90 disabled:opacity-40 disabled:pointer-events-none transition ui-press"
           >
             <Send className="w-4 h-4" strokeWidth={1.8} />
           </button>

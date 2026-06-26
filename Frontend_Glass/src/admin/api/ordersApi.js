@@ -33,3 +33,32 @@ export function patchOrderStatus(id, status) {
     body: JSON.stringify({ status }),
   });
 }
+
+function parseFilename(contentDisposition) {
+  if (!contentDisposition) return null;
+  const match = /filename="([^"]+)"/i.exec(contentDisposition);
+  return match?.[1] || null;
+}
+
+export async function downloadOrderInvoice(orderId) {
+  const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}/invoice`, {
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `Download failed (${res.status})`);
+  }
+
+  const blob = await res.blob();
+  const filename =
+    parseFilename(res.headers.get("Content-Disposition"))
+    || `rangoli-quote-${orderId}.pdf`;
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}

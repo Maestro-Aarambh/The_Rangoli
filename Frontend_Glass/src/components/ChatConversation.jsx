@@ -38,7 +38,7 @@ export default function ChatConversation({
         className={[
           "relative z-30 flex items-center justify-between gap-2 shrink-0 overflow-visible",
           isPage
-            ? "px-4 sm:px-6 lg:px-12 py-3 bg-canvas/90 backdrop-blur-sm border-b border-line/80"
+            ? `px-4 sm:px-6 lg:px-12 bg-canvas ${history.length === 0 ? "py-1" : "py-3"}`
             : "px-4 py-3 border-b border-line bg-surface",
           isEmbedded && !isPage ? "rounded-t-xl" : "",
         ].join(" ")}
@@ -184,7 +184,7 @@ export default function ChatConversation({
                       key={prompt}
                       type="button"
                       onClick={() => onSelectPrompt(prompt)}
-                      className="text-left text-[13px] px-3 py-2.5 border border-line bg-surface text-muted hover:text-ink hover:border-brand/50 transition theme-panel"
+                      className="text-left text-[13px] px-3 py-2.5 border border-line/40 bg-canvas text-muted hover:text-ink hover:border-brand/40 transition"
                     >
                       {prompt}
                     </button>
@@ -255,15 +255,15 @@ export default function ChatConversation({
       <form
         onSubmit={handleSubmit}
         className={[
-          "shrink-0 border-t border-line/80",
+          "shrink-0",
           isPage
-            ? "bg-canvas/95 backdrop-blur-sm pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+            ? "bg-canvas pb-[max(0.5rem,env(safe-area-inset-bottom))]"
             : "bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
           isEmbedded && !isPage ? "rounded-b-xl" : "",
         ].join(" ")}
       >
         <div className={isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 py-3" : ""}>
-        <div className="flex gap-2">
+        <div className="flex items-end gap-1 rounded-md border border-line/40 bg-canvas focus-within:border-line/70 focus-within:ring-2 focus-within:ring-brand/25 transition-shadow">
           <textarea
             ref={inputRef}
             value={input}
@@ -274,23 +274,19 @@ export default function ChatConversation({
             rows={isPage || isEmbedded ? 2 : 2}
             placeholder="Ask about products…"
             disabled={loading}
-            className={[
-              "flex-1 resize-none text-sm px-3 py-2.5 border border-line text-ink placeholder:text-muted-light",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 disabled:opacity-60 min-h-[44px]",
-              isPage ? "bg-surface" : "bg-canvas",
-            ].join(" ")}
+            className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2.5 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px]"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
             aria-label="Send message"
-            className="self-end shrink-0 w-11 h-11 bg-ink text-white flex items-center justify-center hover:bg-ink/90 disabled:opacity-40 disabled:pointer-events-none transition ui-press"
+            className="shrink-0 m-1.5 w-9 h-9 bg-ink text-white flex items-center justify-center hover:bg-ink/90 disabled:opacity-40 disabled:pointer-events-none transition ui-press"
           >
             <Send className="w-4 h-4" strokeWidth={1.8} />
           </button>
         </div>
         {isPage && (
-          <p className="text-[10px] text-muted-light text-center mt-2.5">
+          <p className="text-[10px] text-muted-light/80 text-center mt-2">
             Showroom Mon–Sat 09:00–20:00 · Shivaji Marg, Lucknow ·{" "}
             <a href="tel:+917905994709" className="text-muted hover:text-ink no-underline">
               +91 7905994709

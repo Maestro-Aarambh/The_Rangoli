@@ -34,13 +34,17 @@ function Navbar() {
   const isProductsActive = navCategories.some((c) => pathname.startsWith(c.to));
   const isAdminActive = pathname.startsWith("/admin");
   const isHomeActive = pathname === "/";
+  const isAquaPage = pathname === "/aqua";
 
   return (
     <>
       <nav
         className={[
-          "fixed top-0 left-0 right-0 z-50 theme-panel-strong border-b border-line h-[4.5rem] flex items-center px-4 sm:px-6 lg:px-12 nav-ambient-blur",
-          productsOpen || searchOpen ? "nav-ambient-blur--deep" : "",
+          "fixed top-0 left-0 right-0 z-50 h-[4.5rem] flex items-center px-4 sm:px-6 lg:px-12",
+          isAquaPage
+            ? "bg-canvas border-b-0"
+            : "theme-panel-strong border-b border-line nav-ambient-blur",
+          !isAquaPage && (productsOpen || searchOpen) ? "nav-ambient-blur--deep" : "",
         ].join(" ")}
         aria-label="Main navigation"
       >

@@ -24,7 +24,7 @@ export default function Aqua() {
   };
 
   return (
-    <div className="fixed inset-x-0 top-[4.5rem] bottom-0 z-0 flex flex-col bg-canvas">
+    <div className="fixed inset-x-0 top-[4.5rem] bottom-0 z-0 flex flex-col aqua-page bg-canvas">
       <ChatConversation
         variant="page"
         starterPrompts={STARTER_PROMPTS}

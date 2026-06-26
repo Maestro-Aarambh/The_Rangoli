@@ -92,13 +92,12 @@ export default function Home() {
       <section className="relative h-screen w-full overflow-hidden theme-hero-shell">
 
         <ResponsiveImage
-          src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1280&auto=format&fit=crop"
-          alt=""
+          src="/images/hero-showroom.png"
+          alt="The Rangoli sanitaryware showroom in Lucknow"
           preset="hero"
           priority
           sizes="100vw"
-          widths={[768, 1024, 1280, 1600]}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
 
         {/* Progressive gradient — keeps image sharp, text readable */}

@@ -87,8 +87,8 @@ export default function About() {
 
           <div className="relative aspect-[4/3] sm:aspect-[5/4] overflow-hidden border border-line shadow-sm">
             <ResponsiveImage
-              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1280&auto=format&fit=crop"
-              alt="Modern bathroom interior with premium fixtures"
+              src="/images/about-showroom.png"
+              alt="The Rangoli sanitaryware showroom in Lucknow with Parryware faucets and washbasin displays"
               preset="card"
               sizes="(max-width: 1024px) 100vw, 50vw"
               widths={[640, 960, 1280]}

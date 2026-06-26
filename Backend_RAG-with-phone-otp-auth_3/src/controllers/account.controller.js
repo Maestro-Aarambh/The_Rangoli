@@ -5,6 +5,32 @@
 import Order from '../models/order.model.js';
 import { ACTIVE_ORDER_STATUSES } from '../models/verified_user.model.js';
 import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
+import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
+
+async function resolveUserOrder(user, orderId) {
+  const entry = (user.orders || []).find(
+    (row) =>
+      String(row.order) === String(orderId)
+      || (row.orderUuid && row.orderUuid === orderId),
+  );
+
+  if (!entry) {
+    return null;
+  }
+
+  let orderDoc = await findOrderByIdOrUuid(orderId);
+  if (!orderDoc) {
+    orderDoc = await Order.findById(entry.order).lean();
+  }
+  if (!orderDoc) {
+    return null;
+  }
+
+  orderDoc = await ensureOrderUuid(orderDoc);
+  const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
+
+  return { entry, orderDoc: plain };
+}
 
 function serializeOrderSummary(entry) {
   return {
@@ -64,29 +90,48 @@ export async function listMyOrders(req, res, next) {
 
 export async function getMyOrderById(req, res, next) {
   try {
-    const orderId = req.params.id;
-    const entry = (req.user.orders || []).find(
-      (row) =>
-        String(row.order) === String(orderId)
-        || (row.orderUuid && row.orderUuid === orderId),
-    );
-
-    if (!entry) {
+    const resolved = await resolveUserOrder(req.user, req.params.id);
+    if (!resolved) {
       return res.status(404).json({ message: 'Order not found for your account.' });
     }
 
-    let orderDoc = await findOrderByIdOrUuid(orderId);
-    if (!orderDoc) {
-      orderDoc = await Order.findById(entry.order).lean();
-    }
-    if (!orderDoc) {
-      return res.status(404).json({ message: 'Order not found.' });
+    return res.json({
+      order: serializeOrderDetail(resolved.entry, resolved.orderDoc),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function downloadMyOrderInvoice(req, res, next) {
+  try {
+    const resolved = await resolveUserOrder(req.user, req.params.id);
+    if (!resolved) {
+      return res.status(404).json({ message: 'Order not found for your account.' });
     }
 
-    orderDoc = await ensureOrderUuid(orderDoc);
-    const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
+    const { entry, orderDoc } = resolved;
+    const detail = serializeOrderDetail(entry, orderDoc);
+    const pdf = await buildOrderInvoicePdf({
+      order: {
+        ...orderDoc,
+        status: detail.status,
+        placedAt: detail.placedAt,
+        total: detail.total,
+      },
+      customer: {
+        ...orderDoc.customer,
+        name: req.user.name || orderDoc.customer?.name,
+        phone: req.user.phone || orderDoc.customer?.phone,
+        email: req.user.email || orderDoc.customer?.email,
+      },
+    });
 
-    return res.json({ order: serializeOrderDetail(entry, plain) });
+    const filename = invoiceFilename(orderDoc);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', pdf.length);
+    return res.send(pdf);
   } catch (err) {
     next(err);
   }

@@ -29,95 +29,87 @@ export default function ChatConversation({
   const isPage = variant === "page";
   const isFullBleed = isPage || isEmbedded;
 
+  const chatControls = (
+    <div className="flex items-center gap-1 shrink-0">
+      {history.length > 0 && (
+        <button
+          type="button"
+          onClick={handleClear}
+          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-ink border border-line/40 bg-transparent hover:border-brand/40 transition ui-press"
+          aria-label="Clear conversation"
+        >
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+          Clear
+        </button>
+      )}
+      <div ref={menuRef} className="relative">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Chat options"
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          className="p-2 text-muted hover:text-ink transition ui-press"
+        >
+          <EllipsisVertical className="w-4 h-4" strokeWidth={1.8} />
+        </button>
+        {menuOpen && (
+          <div
+            role="menu"
+            className="absolute right-0 top-full mt-1 min-w-[11rem] py-1 z-[100] rounded-md border border-line bg-surface text-ink shadow-lg theme-dropdown elevation-popover"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleClear}
+              className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-sm text-ink bg-surface hover:bg-canvas transition"
+            >
+              <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.8} />
+              Clear conversation
+            </button>
+          </div>
+        )}
+      </div>
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close chat"
+          className="p-2 text-muted hover:text-ink hover:bg-surface-alt transition ui-press"
+        >
+          <X className="w-4 h-4" strokeWidth={1.8} />
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div
-      className="flex flex-col h-full min-h-0 overflow-hidden"
+      className={[
+        "flex flex-col h-full min-h-0 overflow-hidden",
+        isPage ? "aqua-page bg-canvas" : "",
+      ].join(" ")}
       aria-label={isPage ? "Aqua chat" : undefined}
     >
+      {!isPage && (
       <header
         className={[
           "relative z-30 flex items-center justify-between gap-2 shrink-0 overflow-visible",
-          isPage
-            ? "px-4 sm:px-6 lg:px-12 py-3 bg-canvas/90 backdrop-blur-sm border-b border-line/80"
-            : "px-4 py-3 border-b border-line bg-surface",
-          isEmbedded && !isPage ? "rounded-t-xl" : "",
+          "px-4 py-3 border-b border-line bg-surface",
+          isEmbedded ? "rounded-t-xl" : "",
         ].join(" ")}
       >
         <div className="min-w-0 max-w-3xl mx-auto w-full flex items-center justify-between gap-2">
           <div className="min-w-0">
-            {isPage ? (
-              history.length > 0 ? (
-                <>
-                  <p className="font-display text-base leading-tight text-ink">Aqua</p>
-                  <p className="text-[11px] text-muted truncate">
-                    {pageEyebrow ? `${pageEyebrow} · The Rangoli` : "The Rangoli AI advisor"}
-                  </p>
-                </>
-              ) : (
-                <span className="sr-only">{pageTitle || "Aqua"}</span>
-              )
-            ) : (
-              <>
-                <p className="font-display text-lg leading-tight text-ink">Aqua</p>
-                <p className="text-xs text-muted truncate">
-                  {pageEyebrow ? `${pageEyebrow} · The Rangoli` : "The Rangoli AI advisor"}
-                </p>
-              </>
-            )}
+            <p className="font-display text-lg leading-tight text-ink">Aqua</p>
+            <p className="text-xs text-muted truncate">
+              {pageEyebrow ? `${pageEyebrow} · The Rangoli` : "The Rangoli AI advisor"}
+            </p>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
-          {history.length > 0 && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-ink border border-line bg-canvas hover:bg-surface hover:border-brand/40 transition ui-press"
-              aria-label="Clear conversation"
-            >
-              <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-              Clear
-            </button>
-          )}
-          <div ref={menuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Chat options"
-              aria-expanded={menuOpen}
-              aria-haspopup="menu"
-              className="p-2 text-muted hover:text-ink hover:bg-canvas transition ui-press"
-            >
-              <EllipsisVertical className="w-4 h-4" strokeWidth={1.8} />
-            </button>
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 top-full mt-1 min-w-[11rem] py-1 z-[100] rounded-md border border-line bg-surface text-ink shadow-lg theme-dropdown elevation-popover"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={handleClear}
-                  className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-sm text-ink bg-surface hover:bg-canvas transition"
-                >
-                  <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.8} />
-                  Clear conversation
-                </button>
-              </div>
-            )}
-          </div>
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close chat"
-              className="p-2 text-muted hover:text-ink hover:bg-surface-alt transition ui-press"
-            >
-              <X className="w-4 h-4" strokeWidth={1.8} />
-            </button>
-          )}
-          </div>
+          {chatControls}
         </div>
       </header>
+      )}
 
       <div
         ref={messagesRef}
@@ -126,7 +118,28 @@ export default function ChatConversation({
           isPage ? "bg-canvas" : "bg-canvas px-4 sm:px-6 py-4 space-y-3",
         ].join(" ")}
       >
-        <div className={isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 py-4 space-y-3" : "contents"}>
+        <div className={isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-12 py-4 space-y-3 min-h-full flex flex-col" : "contents"}>
+        {isPage && (
+          <div
+            className={[
+              "shrink-0 flex gap-2",
+              history.length > 0 ? "items-center justify-between pb-2" : "justify-end -mt-1 mb-1",
+            ].join(" ")}
+          >
+            {history.length > 0 ? (
+              <div className="min-w-0">
+                <p className="font-display text-base leading-tight text-ink">Aqua</p>
+                <p className="text-[11px] text-muted truncate">
+                  {pageEyebrow ? `${pageEyebrow} · The Rangoli` : "The Rangoli AI advisor"}
+                </p>
+              </div>
+            ) : (
+              <span className="sr-only">{pageTitle || "Aqua"}</span>
+            )}
+            {chatControls}
+          </div>
+        )}
+        <div className={isPage ? "flex-1 space-y-3" : "contents"}>
         {history.length === 0 && !loading && (
           <div className={`${isPage ? "py-6 sm:py-10" : isEmbedded ? "py-8 sm:py-12" : "py-8"}`}>
             {pageTitle && isPage && (
@@ -184,7 +197,7 @@ export default function ChatConversation({
                       key={prompt}
                       type="button"
                       onClick={() => onSelectPrompt(prompt)}
-                      className="text-left text-[13px] px-3 py-2.5 border border-line bg-surface text-muted hover:text-ink hover:border-brand/50 transition theme-panel"
+                      className="aqua-starter-prompt text-left text-[13px] px-3 py-2.5 border border-line/30 text-muted hover:text-ink hover:border-brand/40 transition"
                     >
                       {prompt}
                     </button>
@@ -244,10 +257,14 @@ export default function ChatConversation({
 
         <div ref={bottomRef} />
         </div>
+        </div>
       </div>
 
       {error && (
-        <p className="status-error max-w-3xl mx-auto w-full px-4 sm:px-6 mb-2 shrink-0" role="alert">
+        <p className={[
+          "status-error shrink-0",
+          isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-12 mb-2" : "max-w-3xl mx-auto w-full px-4 sm:px-6 mb-2",
+        ].join(" ")} role="alert">
           {error}
         </p>
       )}
@@ -255,15 +272,20 @@ export default function ChatConversation({
       <form
         onSubmit={handleSubmit}
         className={[
-          "shrink-0 border-t border-line/80",
+          "shrink-0",
           isPage
-            ? "bg-canvas/95 backdrop-blur-sm pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+            ? "aqua-page-footer pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             : "bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
           isEmbedded && !isPage ? "rounded-b-xl" : "",
         ].join(" ")}
       >
-        <div className={isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 py-3" : ""}>
-        <div className="flex gap-2">
+        <div className={isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-12 pt-1" : ""}>
+        <div className={[
+          "flex items-end gap-1 aqua-composer",
+          isPage
+            ? "rounded-lg focus-within:ring-2 focus-within:ring-brand/25 transition-shadow"
+            : "rounded-md border border-line/40 bg-canvas focus-within:border-line/70 focus-within:ring-2 focus-within:ring-brand/25 transition-shadow",
+        ].join(" ")}>
           <textarea
             ref={inputRef}
             value={input}
@@ -274,23 +296,19 @@ export default function ChatConversation({
             rows={isPage || isEmbedded ? 2 : 2}
             placeholder="Ask about products…"
             disabled={loading}
-            className={[
-              "flex-1 resize-none text-sm px-3 py-2.5 border border-line text-ink placeholder:text-muted-light",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 disabled:opacity-60 min-h-[44px]",
-              isPage ? "bg-surface" : "bg-canvas",
-            ].join(" ")}
+            className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2.5 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px]"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
             aria-label="Send message"
-            className="self-end shrink-0 w-11 h-11 bg-ink text-white flex items-center justify-center hover:bg-ink/90 disabled:opacity-40 disabled:pointer-events-none transition ui-press"
+            className="shrink-0 m-1.5 w-9 h-9 bg-ink text-white flex items-center justify-center hover:bg-ink/90 disabled:opacity-40 disabled:pointer-events-none transition ui-press"
           >
             <Send className="w-4 h-4" strokeWidth={1.8} />
           </button>
         </div>
         {isPage && (
-          <p className="text-[10px] text-muted-light text-center mt-2.5">
+          <p className="text-[10px] text-muted-light/80 text-center mt-2">
             Showroom Mon–Sat 09:00–20:00 · Shivaji Marg, Lucknow ·{" "}
             <a href="tel:+917905994709" className="text-muted hover:text-ink no-underline">
               +91 7905994709

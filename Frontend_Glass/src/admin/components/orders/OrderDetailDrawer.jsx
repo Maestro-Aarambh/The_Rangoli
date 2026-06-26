@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { X, Phone, Mail, MapPin, FileText } from "lucide-react";
+import { Download, Loader2, X, Phone, Mail, MapPin, FileText } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { fetchOrderById, patchOrderStatus } from "@/admin/api/ordersApi";
+import { fetchOrderById, patchOrderStatus, downloadOrderInvoice } from "@/admin/api/ordersApi";
 import { formatINR, formatDateTime, formatOrderRef, formatOrderUuid } from "@/admin/lib/format";
 import { ORDER_STATUSES, STATUS_META, statusBadgeClass } from "@/admin/lib/orderStatus";
 import OrderStatusChip from "./OrderStatusChip";
@@ -15,6 +15,7 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [statusBusy, setStatusBusy] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     if (!orderId) return;
@@ -37,6 +38,18 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
       setError(err.message);
     } finally {
       setStatusBusy(false);
+    }
+  };
+
+  const handleDownloadInvoice = async () => {
+    if (!order?.id || downloading) return;
+    setDownloading(true);
+    try {
+      await downloadOrderInvoice(order.id);
+    } catch (err) {
+      setError(err.message || "Could not download invoice.");
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -167,8 +180,21 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated }) {
           </div>
 
           {order && (
-            <div className="border-t border-slate-200 px-5 py-3 bg-slate-50 shrink-0 flex justify-end items-center text-xs text-slate-500">
+            <div className="border-t border-slate-200 px-5 py-3 bg-slate-50 shrink-0 flex items-center justify-between gap-3">
               <NumericCell>{order.itemCount} items</NumericCell>
+              <button
+                type="button"
+                onClick={handleDownloadInvoice}
+                disabled={downloading}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-800 hover:border-slate-500 disabled:opacity-60 transition-colors"
+              >
+                {downloading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" strokeWidth={2} />
+                )}
+                Download invoice
+              </button>
             </div>
           )}
         </Dialog.Content>
