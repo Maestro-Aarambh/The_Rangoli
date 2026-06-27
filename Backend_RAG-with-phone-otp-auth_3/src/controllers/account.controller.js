@@ -1,86 +1,104 @@
 /**
  * Customer order history — requires OTP login (httpOnly cookie).
+ * User documents store order UUIDs; details come from orders collection.
  */
 
 import Order from '../models/order.model.js';
 import { ACTIVE_ORDER_STATUSES } from '../models/verified_user.model.js';
 import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
+import { collectUserOrderUuids } from '../util/orderSync.util.js';
 import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
 
-async function resolveUserOrder(user, orderId) {
-  const entry = (user.orders || []).find(
-    (row) =>
-      String(row.order) === String(orderId)
-      || (row.orderUuid && row.orderUuid === orderId),
+function itemCountFromOrder(orderDoc) {
+  return (orderDoc.items || []).reduce(
+    (sum, item) => sum + (Number(item.qty) || 1),
+    0,
+  );
+}
+
+function serializeOrderSummary(orderDoc) {
+  const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
+  return {
+    id: String(plain._id),
+    uuid: plain.uuid || '',
+    status: plain.status,
+    total: plain.total ?? 0,
+    itemCount: itemCountFromOrder(plain),
+    placedAt: plain.createdAt,
+  };
+}
+
+function serializeOrderDetail(orderDoc) {
+  const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
+  const items = plain.items || [];
+  return {
+    id: String(plain._id),
+    uuid: plain.uuid || '',
+    status: plain.status,
+    total: plain.total ?? 0,
+    itemCount: itemCountFromOrder(plain),
+    placedAt: plain.createdAt,
+    items,
+    createdAt: plain.createdAt,
+    updatedAt: plain.updatedAt,
+  };
+}
+
+async function loadOrdersForUser(user) {
+  const uuids = collectUserOrderUuids(user.orders);
+  if (!uuids.length) return [];
+
+  const docs = await Order.find({ uuid: { $in: uuids } }).lean();
+  const byUuid = new Map(
+    docs.map((doc) => [String(doc.uuid || '').toLowerCase(), doc]),
   );
 
-  if (!entry) {
-    return null;
-  }
+  const orders = uuids
+    .map((uuid) => byUuid.get(uuid))
+    .filter(Boolean);
+
+  orders.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+
+  return orders;
+}
+
+async function resolveUserOrder(user, orderId) {
+  const ownedUuids = new Set(collectUserOrderUuids(user.orders));
 
   let orderDoc = await findOrderByIdOrUuid(orderId);
-  if (!orderDoc) {
-    orderDoc = await Order.findById(entry.order).lean();
-  }
-  if (!orderDoc) {
-    return null;
-  }
+  if (!orderDoc) return null;
 
   orderDoc = await ensureOrderUuid(orderDoc);
   const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
+  const uuid = (plain.uuid || '').toLowerCase();
 
-  return { entry, orderDoc: plain };
-}
+  if (!uuid || !ownedUuids.has(uuid)) {
+    return null;
+  }
 
-function serializeOrderSummary(entry) {
-  return {
-    id: String(entry.order),
-    uuid: entry.orderUuid || '',
-    status: entry.status,
-    total: entry.total,
-    itemCount: entry.itemCount,
-    placedAt: entry.placedAt,
-  };
-}
-
-function serializeOrderDetail(entry, orderDoc) {
-  const items = orderDoc?.items || [];
-  return {
-    id: String(entry.order),
-    uuid: orderDoc?.uuid || entry.orderUuid || '',
-    status: entry.status,
-    total: entry.total ?? orderDoc?.total ?? 0,
-    itemCount:
-      entry.itemCount
-      ?? items.reduce((sum, item) => sum + (Number(item.qty) || 1), 0),
-    placedAt: entry.placedAt ?? orderDoc?.createdAt,
-    items,
-    createdAt: orderDoc?.createdAt,
-    updatedAt: orderDoc?.updatedAt,
-  };
+  return { orderDoc: plain };
 }
 
 export async function listMyOrders(req, res, next) {
   try {
     const filter = (req.query.filter || 'all').trim();
     const user = req.user;
-    let entries = [...(user.orders || [])];
+    const allDocs = await loadOrdersForUser(user);
 
+    let orderDocs = allDocs;
     if (filter === 'active') {
-      entries = entries.filter((entry) => ACTIVE_ORDER_STATUSES.includes(entry.status));
+      orderDocs = allDocs.filter((doc) => ACTIVE_ORDER_STATUSES.includes(doc.status));
     } else if (filter === 'closed') {
-      entries = entries.filter((entry) => entry.status === 'closed');
+      orderDocs = allDocs.filter((doc) => doc.status === 'closed');
     }
 
-    entries.sort(
-      (a, b) => new Date(b.placedAt).getTime() - new Date(a.placedAt).getTime(),
-    );
-
     return res.json({
-      orders: entries.map(serializeOrderSummary),
+      orders: orderDocs.map(serializeOrderSummary),
       filter,
-      activeCount: (user.orders || []).filter((entry) =>
-        ACTIVE_ORDER_STATUSES.includes(entry.status),
+      activeCount: allDocs.filter((doc) =>
+        ACTIVE_ORDER_STATUSES.includes(doc.status),
       ).length,
     });
   } catch (err) {
@@ -96,7 +114,7 @@ export async function getMyOrderById(req, res, next) {
     }
 
     return res.json({
-      order: serializeOrderDetail(resolved.entry, resolved.orderDoc),
+      order: serializeOrderDetail(resolved.orderDoc),
     });
   } catch (err) {
     next(err);
@@ -110,8 +128,8 @@ export async function downloadMyOrderInvoice(req, res, next) {
       return res.status(404).json({ message: 'Order not found for your account.' });
     }
 
-    const { entry, orderDoc } = resolved;
-    const detail = serializeOrderDetail(entry, orderDoc);
+    const { orderDoc } = resolved;
+    const detail = serializeOrderDetail(orderDoc);
     const pdf = await buildOrderInvoicePdf({
       order: {
         ...orderDoc,

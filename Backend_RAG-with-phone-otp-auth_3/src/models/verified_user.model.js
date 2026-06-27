@@ -6,21 +6,12 @@
  * directly in MongoDB — no signup or profile API can change role.
  * Legacy `isAdmin: true` is migrated to role 1 on server startup.
  *
- * `orders[].status` mirrors Order.status for the user dashboard; keep in sync when
- * admin updates an order (PATCH /api/orders/:id).
+ * `orders` stores public order UUIDs only — load line items, status, and totals
+ * from the orders collection.
  */
 
 import mongoose from 'mongoose';
 import { ROLE_IDS, ROLE_USER } from '../config/roles.js';
-
-/** Same lifecycle as order.model.js */
-export const ORDER_STATUSES = [
-  'pending',
-  'contacted',
-  'in_progress',
-  'shipped',
-  'closed',
-];
 
 /** Orders still in progress from the customer's perspective */
 export const ACTIVE_ORDER_STATUSES = [
@@ -29,30 +20,6 @@ export const ACTIVE_ORDER_STATUSES = [
   'in_progress',
   'shipped',
 ];
-
-const userOrderSchema = new mongoose.Schema(
-  {
-    order: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Order',
-      required: true,
-    },
-    orderUuid: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    status: {
-      type: String,
-      enum: ORDER_STATUSES,
-      default: 'pending',
-    },
-    total: { type: Number, default: 0 },
-    itemCount: { type: Number, default: 0 },
-    placedAt: { type: Date, default: Date.now },
-  },
-  { _id: false },
-);
 
 const verifiedUserSchema = new mongoose.Schema(
   {
@@ -89,7 +56,7 @@ const verifiedUserSchema = new mongoose.Schema(
       required: true,
     },
     orders: {
-      type: [userOrderSchema],
+      type: [String],
       default: [],
     },
   },
@@ -97,14 +64,5 @@ const verifiedUserSchema = new mongoose.Schema(
 );
 
 verifiedUserSchema.index({ email: 1 }, { sparse: true });
-
-verifiedUserSchema.virtual('activeOrders').get(function activeOrders() {
-  return (this.orders || []).filter((entry) =>
-    ACTIVE_ORDER_STATUSES.includes(entry.status),
-  );
-});
-
-verifiedUserSchema.set('toJSON', { virtuals: true });
-verifiedUserSchema.set('toObject', { virtuals: true });
 
 export default mongoose.model('VerifiedUser', verifiedUserSchema, 'verified_users');

@@ -1,31 +1,88 @@
 /**
- * Link orders to verified_users and keep status in sync with admin updates.
+ * Link orders to verified_users by public UUID only.
+ * Full order data lives in the orders collection.
  */
 
+import Order from '../models/order.model.js';
 import VerifiedUser from '../models/verified_user.model.js';
+import { ensureOrderUuid, isUuidString } from './orderUuid.util.js';
+
+/** Normalize legacy embedded entries or UUID strings from user.orders. */
+export function collectUserOrderUuids(orders) {
+  if (!Array.isArray(orders)) return [];
+
+  const uuids = [];
+  for (const entry of orders) {
+    if (typeof entry === 'string' && isUuidString(entry)) {
+      uuids.push(entry.toLowerCase());
+      continue;
+    }
+    if (entry && typeof entry === 'object') {
+      if (entry.orderUuid && isUuidString(entry.orderUuid)) {
+        uuids.push(String(entry.orderUuid).toLowerCase());
+      }
+    }
+  }
+  return [...new Set(uuids)];
+}
 
 export async function attachOrderToUser(userDoc, order) {
-  const itemCount = (order.items || []).reduce(
-    (sum, item) => sum + (Number(item.qty) || 1),
-    0,
-  );
+  const plain = order.toObject ? order.toObject() : order;
+  const withUuid = await ensureOrderUuid(plain);
+  const uuid = (withUuid.uuid || '').toLowerCase();
+  if (!uuid) return userDoc;
 
-  userDoc.orders.push({
-    order: order._id,
-    orderUuid: order.uuid || '',
-    status: order.status || 'pending',
-    total: order.total ?? 0,
-    itemCount,
-    placedAt: order.createdAt ?? new Date(),
-  });
+  const existing = collectUserOrderUuids(userDoc.orders);
+  if (existing.includes(uuid)) return userDoc;
 
+  userDoc.orders.push(uuid);
   await userDoc.save();
   return userDoc;
 }
 
-export async function syncUserOrderStatus(orderId, status) {
-  await VerifiedUser.updateOne(
-    { 'orders.order': orderId },
-    { $set: { 'orders.$.status': status } },
-  );
+/** Convert legacy orders[] subdocuments to UUID string arrays. */
+export async function migrateUserOrderRefs() {
+  const users = await VerifiedUser.find({
+    orders: { $exists: true, $ne: [] },
+  }).select('orders');
+
+  let migrated = 0;
+
+  for (const user of users) {
+    const raw = user.orders || [];
+    const needsMigration = raw.some(
+      (entry) => typeof entry !== 'string' || !isUuidString(entry),
+    );
+    if (!needsMigration) continue;
+
+    const uuids = [];
+    for (const entry of raw) {
+      if (typeof entry === 'string' && isUuidString(entry)) {
+        uuids.push(entry.toLowerCase());
+        continue;
+      }
+      if (!entry || typeof entry !== 'object') continue;
+
+      if (entry.orderUuid && isUuidString(entry.orderUuid)) {
+        uuids.push(String(entry.orderUuid).toLowerCase());
+        continue;
+      }
+
+      if (entry.order) {
+        const order = await Order.findById(entry.order).lean();
+        if (order) {
+          const withUuid = await ensureOrderUuid(order);
+          if (withUuid?.uuid) uuids.push(withUuid.uuid.toLowerCase());
+        }
+      }
+    }
+
+    user.orders = [...new Set(uuids)];
+    await user.save();
+    migrated += 1;
+  }
+
+  if (migrated) {
+    console.log(`[orders] migrated user order refs to UUID-only: ${migrated} user(s)`);
+  }
 }

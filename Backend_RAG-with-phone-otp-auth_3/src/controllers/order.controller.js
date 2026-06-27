@@ -3,7 +3,6 @@
  */
 
 import Order from '../models/order.model.js';
-import { syncUserOrderStatus } from '../util/orderSync.util.js';
 import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
 import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
 
@@ -290,12 +289,6 @@ export async function updateOrderStatus(req, res, next) {
 
     if (!doc) {
       return res.status(404).json({ message: 'Order not found.' });
-    }
-
-    try {
-      await syncUserOrderStatus(doc._id, status);
-    } catch (syncErr) {
-      console.error('[account] Failed to sync order status to user:', syncErr.message);
     }
 
     return res.json({ order: serializeOrder(doc) });
