@@ -129,6 +129,13 @@ export function formatOrderRef(uuid) {
   return short ? `#${short}` : "";
 }
 
+/** Compact UUID for tables — first segment only, with ellipsis hint. */
+export function formatOrderRefCompact(uuid) {
+  if (!uuid) return "—";
+  const head = uuid.split("-")[0];
+  return head ? `${head}…` : "—";
+}
+
 export function formatOrderUuid(uuid) {
   if (!uuid) return "—";
   return uuid;

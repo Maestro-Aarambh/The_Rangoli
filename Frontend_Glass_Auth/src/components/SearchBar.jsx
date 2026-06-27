@@ -232,7 +232,7 @@ function SearchBar({ onClose }) {
   return (
     <div
       ref={containerRef}
-      className="relative flex items-center gap-1 bg-white border border-line px-2 py-1 w-[88px] sm:w-[104px] lg:w-[120px] xl:w-[136px] shrink-0"
+      className="relative flex items-center gap-1 bg-white border border-line px-2 py-1 w-[120px] sm:w-[140px] lg:w-[168px] xl:w-[192px] shrink-0"
     >
       <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" strokeWidth={1.8} />
 

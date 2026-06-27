@@ -35,3 +35,13 @@ export function isCustomerFacingUser(user) {
   const role = resolveUserRole(user);
   return role === ROLE_USER || role === ROLE_EMPLOYEE;
 }
+
+export function isEmployeeUser(user) {
+  return resolveUserRole(user) === ROLE_EMPLOYEE;
+}
+
+/** Admin or employee — showroom assisted orders for walk-in customers. */
+export function canAssistCustomers(user) {
+  const role = resolveUserRole(user);
+  return role === ROLE_ADMIN || role === ROLE_EMPLOYEE;
+}

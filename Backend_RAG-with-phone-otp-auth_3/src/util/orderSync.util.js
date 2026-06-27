@@ -7,7 +7,6 @@ import Order from '../models/order.model.js';
 import VerifiedUser from '../models/verified_user.model.js';
 import { ensureOrderUuid, isUuidString } from './orderUuid.util.js';
 
-/** Normalize legacy embedded entries or UUID strings from user.orders. */
 export function collectUserOrderUuids(orders) {
   if (!Array.isArray(orders)) return [];
 
@@ -24,6 +23,23 @@ export function collectUserOrderUuids(orders) {
     }
   }
   return [...new Set(uuids)];
+}
+
+/** Load full order documents linked to a user, newest first. */
+export async function loadOrdersForUser(userDoc) {
+  const uuids = collectUserOrderUuids(userDoc?.orders);
+  if (!uuids.length) return [];
+
+  const docs = await Order.find({ uuid: { $in: uuids } }).lean();
+  const byUuid = new Map(
+    docs.map((doc) => [String(doc.uuid || '').toLowerCase(), doc]),
+  );
+
+  const orders = uuids.map((uuid) => byUuid.get(uuid)).filter(Boolean);
+  orders.sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+  return orders;
 }
 
 export async function attachOrderToUser(userDoc, order) {

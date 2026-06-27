@@ -359,7 +359,7 @@ export default function AccountProfileView({ user, isAdmin, signIn, signOut }) {
                   <p className="text-[11px] text-muted mt-1">
                     {isAdmin
                       ? "Phone is your sign-in ID and cannot be changed here."
-                      : "Use &ldquo;Change number&rdquo; below to update your sign-in phone."}
+                      : 'Use "Change number" below to update your sign-in phone.'}
                   </p>
                 </div>
 

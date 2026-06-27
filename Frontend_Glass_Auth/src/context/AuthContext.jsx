@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { getMe, logout as apiLogout } from "@/api/authApi";
-import { isAdminRole } from "@/lib/roles";
+import { isAdminRole, isEmployeeRole, canAssistCustomers as roleCanAssist } from "@/lib/roles";
 
 const AuthContext = createContext(null);
 
@@ -49,6 +49,8 @@ export function AuthProvider({ children }) {
       loading,
       isAuthenticated: Boolean(user),
       isAdmin: isAdminRole(user?.role),
+      isEmployee: isEmployeeRole(user?.role),
+      canAssistCustomers: roleCanAssist(user?.role),
       signIn,
       signOut,
       refreshMe,

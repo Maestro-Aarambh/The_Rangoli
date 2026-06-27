@@ -34,6 +34,10 @@ export function fetchAdminEmployees({ page = 1, limit = 20, search = "" } = {}) 
   return request(`/admin/users?${params}`);
 }
 
+export function fetchUserOrders(userId) {
+  return request(`/admin/users/${encodeURIComponent(userId)}/orders`);
+}
+
 export function promoteUserToEmployee(userId) {
   return request(`/admin/users/${encodeURIComponent(userId)}/promote-employee`, {
     method: "PATCH",

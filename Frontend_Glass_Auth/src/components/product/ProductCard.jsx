@@ -22,9 +22,9 @@ function ProductCard({
 }) {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(false);
-  const { isAdmin } = useAuth();
+  const { isAdmin, canAssistCustomers } = useAuth();
   const { getQty, addItem, updateQty } = useCart();
-  const showCart = !isAdmin;
+  const showCart = !isAdmin || canAssistCustomers;
 
   const apiCategory = detailPath?.replace(/^\//, "") || "";
   const cartSku = sku ? String(sku).toUpperCase() : "";

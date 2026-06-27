@@ -4,6 +4,7 @@
  */
 
 import VerifiedUser from '../models/verified_user.model.js';
+import { loadOrdersForUser } from '../util/orderSync.util.js';
 import {
   isAdminUser,
   resolveUserRole,
@@ -28,6 +29,18 @@ function serializeAdminUser(doc) {
     orderCount: (u.orders || []).length,
     createdAt: u.createdAt,
     updatedAt: u.updatedAt,
+  };
+}
+
+function serializeUserOrderSummary(doc) {
+  const o = doc.toObject ? doc.toObject() : doc;
+  return {
+    id: String(o._id),
+    uuid: o.uuid || '',
+    status: o.status,
+    total: o.total ?? 0,
+    itemCount: (o.items || []).reduce((s, i) => s + (Number(i.qty) || 1), 0),
+    createdAt: o.createdAt,
   };
 }
 
@@ -83,6 +96,33 @@ export async function listUsersByRole(req, res, next) {
         total,
         pages: Math.ceil(total / limit) || 1,
       },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** List orders placed by a customer account (linked via user.orders UUIDs). */
+export async function listUserOrders(req, res, next) {
+  try {
+    if (!assertAdminActor(req, res)) return;
+
+    const { id } = req.params;
+    const target = await VerifiedUser.findById(id).lean();
+    if (!target) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    const role = resolveUserRole(target);
+    if (role === ROLE_ADMIN) {
+      return res.status(400).json({ message: 'Admin accounts do not have customer orders.' });
+    }
+
+    const orderDocs = await loadOrdersForUser(target);
+
+    return res.json({
+      user: serializeAdminUser(target),
+      orders: orderDocs.map(serializeUserOrderSummary),
     });
   } catch (err) {
     next(err);

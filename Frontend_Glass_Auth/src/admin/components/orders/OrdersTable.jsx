@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { formatINR, formatDateTime, formatOrderRef } from "@/admin/lib/format";
+import { formatINR, formatDateTime, formatOrderRefCompact } from "@/admin/lib/format";
 import OrderStatusChip from "./OrderStatusChip";
 import CustomerAvatar from "@/admin/components/shared/CustomerAvatar";
 import TruncatedCell from "@/admin/components/shared/TruncatedCell";
@@ -124,7 +124,7 @@ export default function OrdersTable({
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700">
                 Contact
               </th>
-              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-24">
+              <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-[7rem] max-w-[7rem]">
                 Reference
               </th>
               <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-700 w-32">
@@ -163,13 +163,15 @@ export default function OrdersTable({
                     )}
                   </div>
                 </td>
-                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                <td className="px-4 py-3 max-w-[7rem]" onClick={(e) => e.stopPropagation()}>
                   {order.uuid ? (
-                    <CopyOnHover value={order.uuid} label="Copy reference">
-                      <span className="text-xs font-medium text-slate-700 font-mono">
-                        {formatOrderRef(order.uuid)}
-                      </span>
-                    </CopyOnHover>
+                    <AdminTooltip content={order.uuid}>
+                      <CopyOnHover value={order.uuid} label="Copy reference">
+                        <span className="font-mono font-medium text-slate-700">
+                          {formatOrderRefCompact(order.uuid)}
+                        </span>
+                      </CopyOnHover>
+                    </AdminTooltip>
                   ) : (
                     <span className="text-xs text-slate-400">—</span>
                   )}

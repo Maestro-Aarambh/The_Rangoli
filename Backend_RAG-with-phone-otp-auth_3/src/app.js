@@ -11,6 +11,7 @@ import orderRouter        from './routes/order.route.js';
 import authRouter         from './routes/auth.route.js';
 import accountRouter      from './routes/account.route.js';
 import adminRouter        from './routes/admin.route.js';
+import assistedRouter     from './routes/assisted.route.js';
 const app = express();
 
 const defaultOrigins = ['http://localhost:5175'];
@@ -35,6 +36,7 @@ app.use('/api', orderRouter);
 app.use('/api', authRouter);
 app.use('/api', accountRouter);
 app.use('/api', adminRouter);
+app.use('/api', assistedRouter);
 
 app.use((err, req, res, next) => {  // eslint-disable-line no-unused-vars
   console.error(err.stack);

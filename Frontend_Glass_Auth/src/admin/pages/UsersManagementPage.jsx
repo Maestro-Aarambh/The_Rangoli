@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Search, Trash2, UserPlus } from "lucide-react";
 import { deleteUser, fetchAdminUsers, promoteUserToEmployee } from "@/admin/api/usersApi";
 import AdminConfirmDialog from "@/admin/components/shared/AdminConfirmDialog";
+import UserOrdersDrawer from "@/admin/components/users/UserOrdersDrawer";
+import OrderDetailDrawer from "@/admin/components/orders/OrderDetailDrawer";
 import { formatDateTime } from "@/admin/lib/format";
 
 const PAGE_SIZE = 20;
@@ -17,6 +19,8 @@ export default function UsersManagementPage() {
   const [actionType, setActionType] = useState(null);
   const [promoteTarget, setPromoteTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [ordersUser, setOrdersUser] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -130,30 +134,38 @@ export default function UsersManagementPage() {
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-600">Phone</th>
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-600">Email</th>
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-600">Joined</th>
+                <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 text-center">Orders</th>
                 <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-600 text-right">Action</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     Loading users…
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     No users found
                   </td>
                 </tr>
               ) : (
                 users.map((user) => (
-                  <tr key={user.id} className="border-t border-slate-200 hover:bg-slate-50/80">
+                  <tr
+                    key={user.id}
+                    className="border-t border-slate-200 hover:bg-slate-50/80 cursor-pointer"
+                    onClick={() => setOrdersUser(user)}
+                  >
                     <td className="px-4 py-3 font-medium text-slate-900">{user.name}</td>
                     <td className="px-4 py-3 text-slate-700 tabular-nums">{user.phone}</td>
                     <td className="px-4 py-3 text-slate-600">{user.email || "—"}</td>
                     <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{formatDateTime(user.createdAt)}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-center text-xs font-semibold text-slate-700 tabular-nums">
+                      {user.orderCount ?? 0}
+                    </td>
+                    <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="inline-flex flex-wrap items-center justify-end gap-2">
                         <button
                           type="button"
@@ -244,6 +256,17 @@ export default function UsersManagementPage() {
         destructive
         loading={actionType === "delete" && Boolean(actionId)}
         onConfirm={handleDeleteConfirm}
+      />
+
+      <UserOrdersDrawer
+        user={ordersUser}
+        onClose={() => setOrdersUser(null)}
+        onOpenOrder={(orderId) => setSelectedOrderId(orderId)}
+      />
+
+      <OrderDetailDrawer
+        orderId={selectedOrderId}
+        onClose={() => setSelectedOrderId(null)}
       />
     </div>
   );

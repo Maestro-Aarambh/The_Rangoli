@@ -6,7 +6,7 @@
 import Order from '../models/order.model.js';
 import { ACTIVE_ORDER_STATUSES } from '../models/verified_user.model.js';
 import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
-import { collectUserOrderUuids } from '../util/orderSync.util.js';
+import { collectUserOrderUuids, loadOrdersForUser } from '../util/orderSync.util.js';
 import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
 
 function itemCountFromOrder(orderDoc) {
@@ -42,26 +42,6 @@ function serializeOrderDetail(orderDoc) {
     createdAt: plain.createdAt,
     updatedAt: plain.updatedAt,
   };
-}
-
-async function loadOrdersForUser(user) {
-  const uuids = collectUserOrderUuids(user.orders);
-  if (!uuids.length) return [];
-
-  const docs = await Order.find({ uuid: { $in: uuids } }).lean();
-  const byUuid = new Map(
-    docs.map((doc) => [String(doc.uuid || '').toLowerCase(), doc]),
-  );
-
-  const orders = uuids
-    .map((uuid) => byUuid.get(uuid))
-    .filter(Boolean);
-
-  orders.sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
-
-  return orders;
 }
 
 async function resolveUserOrder(user, orderId) {

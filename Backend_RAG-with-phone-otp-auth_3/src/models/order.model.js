@@ -36,6 +36,11 @@ const orderSchema = new mongoose.Schema({
     enum: ['pending', 'contacted', 'in_progress', 'shipped', 'closed'],
     default: 'pending',
   },
+  placedBy: {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'VerifiedUser' },
+    name:   { type: String, trim: true, default: '' },
+    role:   { type: Number },
+  },
 }, { timestamps: true });
 
 export default mongoose.model('Order', orderSchema, 'orders');

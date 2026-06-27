@@ -31,7 +31,8 @@ function Navbar() {
 
   const closeMobile = () => setMobileOpen(false);
   const { itemCount, openCart } = useCart();
-  const { user, isAuthenticated, isAdmin, signOut } = useAuth();
+  const { user, isAuthenticated, isAdmin, canAssistCustomers, signOut } = useAuth();
+  const showCartNav = !isAdmin || canAssistCustomers;
   const isProductsActive = navCategories.some((c) => pathname.startsWith(c.to));
   const isAdminActive = pathname.startsWith("/admin");
   const isLoginActive = pathname === "/login";
@@ -111,7 +112,7 @@ function Navbar() {
 
           <ThemeSwitcher />
 
-            {!isAdmin && (
+            {showCartNav && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -242,7 +243,7 @@ function Navbar() {
         </div>
 
         <div className="border-t border-line pt-6 mt-6 flex flex-col gap-0.5">
-          {!isAdmin && (
+          {showCartNav && (
             <button
               type="button"
               className={mobileNavClass(false)}
