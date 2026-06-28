@@ -8,6 +8,7 @@ import { ACTIVE_ORDER_STATUSES } from '../models/verified_user.model.js';
 import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
 import { collectUserOrderUuids, loadOrdersForUser } from '../util/orderSync.util.js';
 import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
+import { recalculateOrderPricing } from '../util/orderPricing.util.js';
 
 function itemCountFromOrder(orderDoc) {
   return (orderDoc.items || []).reduce(
@@ -18,11 +19,13 @@ function itemCountFromOrder(orderDoc) {
 
 function serializeOrderSummary(orderDoc) {
   const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
+  const priced = recalculateOrderPricing(plain);
   return {
     id: String(plain._id),
     uuid: plain.uuid || '',
     status: plain.status,
-    total: plain.total ?? 0,
+    total: priced.total,
+    subtotal: priced.subtotal,
     itemCount: itemCountFromOrder(plain),
     placedAt: plain.createdAt,
   };
@@ -30,15 +33,18 @@ function serializeOrderSummary(orderDoc) {
 
 function serializeOrderDetail(orderDoc) {
   const plain = orderDoc.toObject ? orderDoc.toObject() : orderDoc;
-  const items = plain.items || [];
+  const priced = recalculateOrderPricing(plain);
   return {
     id: String(plain._id),
     uuid: plain.uuid || '',
     status: plain.status,
-    total: plain.total ?? 0,
+    total: priced.total,
+    subtotal: priced.subtotal,
+    adminOrderDiscountPercent: plain.adminOrderDiscountPercent || 0,
+    adminOrderDiscountAmount: plain.adminOrderDiscountAmount || 0,
     itemCount: itemCountFromOrder(plain),
     placedAt: plain.createdAt,
-    items,
+    items: priced.items,
     createdAt: plain.createdAt,
     updatedAt: plain.updatedAt,
   };
@@ -113,9 +119,9 @@ export async function downloadMyOrderInvoice(req, res, next) {
     const pdf = await buildOrderInvoicePdf({
       order: {
         ...orderDoc,
+        ...detail,
         status: detail.status,
         placedAt: detail.placedAt,
-        total: detail.total,
       },
       customer: {
         ...orderDoc.customer,

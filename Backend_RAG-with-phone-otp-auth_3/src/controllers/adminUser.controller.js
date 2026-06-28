@@ -5,6 +5,7 @@
 
 import VerifiedUser from '../models/verified_user.model.js';
 import { loadOrdersForUser } from '../util/orderSync.util.js';
+import { recalculateOrderPricing } from '../util/orderPricing.util.js';
 import {
   isAdminUser,
   resolveUserRole,
@@ -34,11 +35,12 @@ function serializeAdminUser(doc) {
 
 function serializeUserOrderSummary(doc) {
   const o = doc.toObject ? doc.toObject() : doc;
+  const priced = recalculateOrderPricing(o);
   return {
     id: String(o._id),
     uuid: o.uuid || '',
     status: o.status,
-    total: o.total ?? 0,
+    total: priced.total,
     itemCount: (o.items || []).reduce((s, i) => s + (Number(i.qty) || 1), 0),
     createdAt: o.createdAt,
   };

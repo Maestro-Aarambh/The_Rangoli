@@ -12,7 +12,7 @@ export const MODEL_REGISTRY = CATALOG_REGISTRY.map(({ apiCategory, sourceCollect
   category: apiCategory,
   sourceCollection,
   model: Product,
-  scope: { source_collection: sourceCollection, is_concealed_part: { $ne: true } },
+  scope: { source_collection: sourceCollection, is_concealed_part: { $ne: true }, is_visible: { $ne: false } },
 }));
 
 export { Product, API_BY_SOURCE, SOURCE_BY_API };

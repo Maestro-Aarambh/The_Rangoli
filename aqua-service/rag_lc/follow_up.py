@@ -56,20 +56,29 @@ def resolve_follow_up_products(query: str, history: list[dict]) -> tuple[list[di
 
 
 def products_to_context_docs(products: list[dict]) -> list[Document]:
+    from rag.pricing import enrich_product_with_pricing, patch_advisor_context_price_text
+
     docs: list[Document] = []
     for product in products or []:
+        priced = enrich_product_with_pricing(dict(product))
+        context = priced.get("advisor_context") or product.get("advisor_context") or ""
+        context = patch_advisor_context_price_text(context, priced)
         docs.append(
             Document(
-                page_content=product.get("advisor_context") or "",
+                page_content=context,
                 metadata={
                     "_source": "product",
-                    "sku": product.get("sku", ""),
-                    "name": product.get("name", ""),
-                    "price": product.get("price"),
-                    "source_collection": product.get("source_collection", ""),
-                    "category_canonical": product.get("category_canonical", ""),
-                    "finish_display": product.get("finish_display", ""),
-                    "brand": product.get("brand", ""),
+                    "sku": priced.get("sku", ""),
+                    "name": priced.get("name", ""),
+                    "price": priced.get("effectivePrice"),
+                    "listPrice": priced.get("listPrice"),
+                    "effectivePrice": priced.get("effectivePrice"),
+                    "discountPercent": priced.get("discountPercent", 0),
+                    "hasDiscount": priced.get("hasDiscount", False),
+                    "source_collection": priced.get("source_collection", ""),
+                    "category_canonical": priced.get("category_canonical", ""),
+                    "finish_display": priced.get("finish_display", ""),
+                    "brand": priced.get("brand", ""),
                 },
             )
         )

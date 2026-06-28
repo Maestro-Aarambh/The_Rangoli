@@ -5,6 +5,10 @@
 import Order from '../models/order.model.js';
 import { ensureOrderUuid, findOrderByIdOrUuid } from '../util/orderUuid.util.js';
 import { buildOrderInvoicePdf, invoiceFilename } from '../util/invoice.util.js';
+import {
+  applyAdminPricingAdjustments,
+  recalculateOrderPricing,
+} from '../util/orderPricing.util.js';
 
 const VALID_STATUSES = ['pending', 'contacted', 'in_progress', 'shipped', 'closed'];
 const VALID_STATS_RANGES = ['7d', 'month', 'all'];
@@ -75,12 +79,31 @@ function buildStatsVolumeConfig(range, monthParam) {
 
 function serializeOrder(doc) {
   const o = doc.toObject ? doc.toObject() : doc;
+  const priced = recalculateOrderPricing(o);
   return {
     id:        String(o._id),
     uuid:      o.uuid || '',
     customer:  o.customer,
-    items:     o.items,
-    total:     o.total,
+    items:     priced.items.map((item) => ({
+      sku: item.sku,
+      name: item.name,
+      qty: item.qty,
+      listPrice: item.listPrice,
+      effectivePrice: item.effectivePrice,
+      catalogUnitPrice: item.catalogUnitPrice ?? item.effectivePrice ?? item.price,
+      discountPercent: item.discountPercent,
+      adminExtraPercent: item.adminExtraPercent || 0,
+      adminUnitPrice: item.adminUnitPrice ?? null,
+      price: item.price,
+      category: item.category,
+      image: item.image,
+      productId: item.productId,
+      lineTotal: (Number(item.price) || 0) * (Number(item.qty) || 1),
+    })),
+    subtotal:  priced.subtotal,
+    total:     priced.total,
+    adminOrderDiscountPercent: o.adminOrderDiscountPercent || 0,
+    adminOrderDiscountAmount:  o.adminOrderDiscountAmount || 0,
     status:    o.status,
     itemCount: (o.items || []).reduce((s, i) => s + (i.qty || 1), 0),
     createdAt: o.createdAt,
@@ -249,9 +272,11 @@ export async function downloadOrderInvoice(req, res, next) {
 
     doc = await ensureOrderUuid(doc);
     const plain = doc.toObject ? doc.toObject() : doc;
+    const priced = recalculateOrderPricing(plain);
     const pdf = await buildOrderInvoicePdf({
       order: {
         ...plain,
+        ...priced,
         placedAt: plain.createdAt,
       },
       customer: plain.customer,
@@ -293,6 +318,51 @@ export async function updateOrderStatus(req, res, next) {
 
     return res.json({ order: serializeOrder(doc) });
   } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteOrder(req, res, next) {
+  try {
+    const doc = await findOrderByIdOrUuid(req.params.id);
+    if (!doc) {
+      return res.status(404).json({ message: 'Order not found.' });
+    }
+
+    await Order.findByIdAndDelete(doc._id);
+
+    return res.json({ message: 'Order deleted.', id: String(doc._id) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateOrderPricing(req, res, next) {
+  try {
+    const doc = await findOrderByIdOrUuid(req.params.id);
+    if (!doc) {
+      return res.status(404).json({ message: 'Order not found.' });
+    }
+
+    const plain = doc.toObject ? doc.toObject() : doc;
+    const adjusted = applyAdminPricingAdjustments(plain, req.body || {});
+
+    doc.set({
+      items: adjusted.items,
+      subtotal: adjusted.subtotal,
+      total: adjusted.total,
+      adminOrderDiscountPercent: adjusted.adminOrderDiscountPercent,
+      adminOrderDiscountAmount: adjusted.adminOrderDiscountAmount,
+    });
+    doc.markModified('items');
+    await doc.save();
+
+    const saved = doc.toObject();
+    return res.json({ order: serializeOrder(saved) });
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message });
+    }
     next(err);
   }
 }

@@ -32,6 +32,12 @@ def _products_col():
 
 INDEX_NAME = "products_vector_index"
 
+
+def _is_catalog_visible(doc: dict) -> bool:
+    """Post-filter: is_visible is not on the Atlas vector index as a filter field."""
+    return doc.get("is_visible") is not False
+
+
 def _embed_query(text: str) -> list:
     result = _voyage_client().embed([text], model="voyage-4", input_type="query")
     return result.embeddings[0]
@@ -52,12 +58,15 @@ def retrieve(query, filters=None, top_k=5, candidates=50, include_concealed=Fals
     if not include_concealed:
         combined_filters["is_concealed_part"] = {"$ne": True}
 
+    # is_visible is applied after search — not indexed on products_vector_index
+    fetch_limit = min(max(top_k * 4, top_k + 5), candidates)
+
     vector_search = {
         "index":         INDEX_NAME,
         "path":          "embedding",
         "queryVector":   vec,
         "numCandidates": candidates,
-        "limit":         top_k,
+        "limit":         fetch_limit,
     }
     if combined_filters:
         vector_search["filter"] = combined_filters
@@ -73,13 +82,17 @@ def retrieve(query, filters=None, top_k=5, candidates=50, include_concealed=Fals
             "category_canonical": 1,
             "finish_display":     1,
             "brand":              1,
+            "is_visible":         1,
             "advisor_context":    1,
             "embedding_text":     1,
             "score": {"$meta": "vectorSearchScore"},
         }}
     ]
 
-    return list(_products_col().aggregate(pipeline))
+    from rag.pricing import enrich_products_with_pricing
+    raw = list(_products_col().aggregate(pipeline))
+    visible = [r for r in raw if _is_catalog_visible(r)][:top_k]
+    return enrich_products_with_pricing(visible)
 
 
 def retrieve_for_reranking(
@@ -116,10 +129,19 @@ def fetch_product_by_sku(sku: str) -> dict | None:
             "finish_display": 1,
             "mounting_type": 1,
             "brand": 1,
+            "is_visible": 1,
             "advisor_context": 1,
         },
     )
-    return doc
+    if not doc:
+        return None
+    if doc.get("is_visible") is False:
+        return None
+    from rag.pricing import enrich_product_with_pricing
+    enriched = enrich_product_with_pricing(doc)
+    if not enriched.get("isVisible", True):
+        return None
+    return enriched
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 import Product from '../models/product.model.js';
 import { MODEL_REGISTRY } from '../config/modelRegistry.js';
-import { toCatalogList, SOURCE_BY_API, API_BY_SOURCE } from '../util/catalog.util.js';
+import { SOURCE_BY_API, API_BY_SOURCE } from '../util/catalog.util.js';
+import { catalogListResponse } from '../util/catalogPricing.util.js';
 import {
   SEARCH_QUERY_MAX_LEN,
   SEARCH_MIN_QUERY_LEN,
@@ -30,7 +31,7 @@ export const searchProducts = async (req, res, next) => {
     }
 
     const textFilter = buildSearchFilter(q);
-    const visible = { is_concealed_part: { $ne: true } };
+    const visible = { is_concealed_part: { $ne: true }, is_visible: { $ne: false } };
 
     const results = await Promise.all(
       MODEL_REGISTRY.map(({ category, scope }) => {
@@ -61,7 +62,7 @@ export const searchProducts = async (req, res, next) => {
       })
       .map(({ doc }) => doc);
 
-    const data = toCatalogList(ranked.slice(skip, skip + limit));
+    const data = await catalogListResponse(ranked.slice(skip, skip + limit));
     const total = results.reduce((sum, r) => sum + r.count, 0);
     const breakdown = results.map((r) => ({ category: r.category, total: r.count }));
 
@@ -78,7 +79,7 @@ export const lookupProductBySku = async (req, res, next) => {
     const category = String(req.query.category || '').trim().toLowerCase();
     if (!sku) return res.status(400).json({ message: 'sku is required' });
 
-    const visible = { is_concealed_part: { $ne: true } };
+    const visible = { is_concealed_part: { $ne: true }, is_visible: { $ne: false } };
     const exactSku = { sku: { $regex: new RegExp(`^${escapeRegex(sku)}$`, 'i') } };
     const tokenSku = { sku: { $regex: new RegExp(`\\b${escapeRegex(sku)}\\b`, 'i') } };
 

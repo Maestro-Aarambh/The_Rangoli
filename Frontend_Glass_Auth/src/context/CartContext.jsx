@@ -19,7 +19,11 @@ function normalizeProduct(product) {
   return {
     sku: String(sku).toUpperCase(),
     name: product.name || sku,
-    price: Number(product.price) || 0,
+    price: Number(product.effectivePrice ?? product.price) || 0,
+    listPrice: Number(product.listPrice ?? product.price) || 0,
+    effectivePrice: Number(product.effectivePrice ?? product.price) || 0,
+    discountPercent: product.discountPercent || 0,
+    hasDiscount: Boolean(product.hasDiscount),
     qty: 1,
     category: product.category || product.source_collection || "",
     image: product.image || product.images?.[0] || "",

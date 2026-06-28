@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoreHorizontal, Trash2 } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { formatINR, formatDateTime, formatOrderRefCompact } from "@/admin/lib/format";
 import OrderStatusChip from "./OrderStatusChip";
@@ -7,13 +7,15 @@ import TruncatedCell from "@/admin/components/shared/TruncatedCell";
 import NumericCell from "@/admin/components/shared/NumericCell";
 import CopyOnHover from "@/admin/components/shared/CopyOnHover";
 import AdminTooltip from "@/admin/components/shared/AdminTooltip";
+import AdminConfirmDialog from "@/admin/components/shared/AdminConfirmDialog";
 import { ORDER_STATUSES, STATUS_META } from "@/admin/lib/orderStatus";
-import { patchOrderStatus } from "@/admin/api/ordersApi";
+import { patchOrderStatus, deleteOrder } from "@/admin/api/ordersApi";
 import { useState } from "react";
 
-function RowActions({ order, onStatusUpdated, onOpenDetail }) {
+function RowActions({ order, onStatusUpdated, onOpenDetail, onDeleted }) {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const changeStatus = async (status) => {
     setBusy(true);
@@ -28,8 +30,23 @@ function RowActions({ order, onStatusUpdated, onOpenDetail }) {
     }
   };
 
+  const handleDelete = async () => {
+    setBusy(true);
+    try {
+      await deleteOrder(order.id);
+      setConfirmDelete(false);
+      setOpen(false);
+      onDeleted?.(order);
+    } catch {
+      /* parent can toast later */
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="flex justify-end items-center gap-0.5">
+    <>
+      <div className="flex justify-end items-center gap-0.5">
       <AdminTooltip content="View details">
         <button
           type="button"
@@ -78,10 +95,44 @@ function RowActions({ order, onStatusUpdated, onOpenDetail }) {
                 {STATUS_META[s].label}
               </DropdownMenu.Item>
             ))}
+            <DropdownMenu.Separator className="my-1 h-px bg-slate-200" />
+            <DropdownMenu.Item
+              disabled={busy}
+              onSelect={() => setConfirmDelete(true)}
+              className="px-3 py-2 text-sm text-red-700 outline-none cursor-pointer hover:bg-red-50 focus:bg-red-50 flex items-center gap-2.5"
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+              Delete order
+            </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
-    </div>
+      </div>
+
+      <AdminConfirmDialog
+        open={confirmDelete}
+        onOpenChange={(next) => !busy && setConfirmDelete(next)}
+        title="Delete this order?"
+        description={
+          <>
+            This permanently removes the order for{" "}
+            <span className="font-medium text-slate-900">{order.customer?.name || "this customer"}</span>
+            {order.uuid ? (
+              <>
+                {" "}
+                (ref {formatOrderRefCompact(order.uuid)})
+              </>
+            ) : null}
+            . This cannot be undone.
+          </>
+        }
+        confirmLabel="Delete order"
+        cancelLabel="Keep order"
+        destructive
+        loading={busy}
+        onConfirm={handleDelete}
+      />
+    </>
   );
 }
 
@@ -93,6 +144,7 @@ export default function OrdersTable({
   onPageChange,
   onRefresh,
   onOpenDetail,
+  onDeleted,
 }) {
   if (loading) {
     return (
@@ -197,6 +249,7 @@ export default function OrdersTable({
                     order={order}
                     onStatusUpdated={onRefresh}
                     onOpenDetail={onOpenDetail}
+                    onDeleted={onDeleted}
                   />
                 </td>
               </tr>

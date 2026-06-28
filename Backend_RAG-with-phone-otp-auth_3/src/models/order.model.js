@@ -10,6 +10,15 @@ const lineItemSchema = new mongoose.Schema({
   sku:        { type: String, required: true },
   name:       { type: String, default: '' },
   price:      { type: Number, default: 0 },
+  listPrice:      { type: Number, default: 0 },
+  effectivePrice: { type: Number, default: 0 },
+  /** Showroom unit price at order time — baseline for admin extra discounts. */
+  catalogUnitPrice: { type: Number, default: 0 },
+  discountPercent:{ type: Number, default: 0 },
+  /** Extra admin % off catalog unit price (on top of showroom pricing). */
+  adminExtraPercent: { type: Number, default: 0 },
+  /** Admin-set final unit price — overrides adminExtraPercent when set. */
+  adminUnitPrice:    { type: Number, default: null },
   qty:        { type: Number, default: 1 },
   category:   { type: String, default: '' },
   image:      { type: String, default: '' },
@@ -30,7 +39,12 @@ const orderSchema = new mongoose.Schema({
     notes:   { type: String, trim: true, default: '' },
   },
   items:  { type: [lineItemSchema], required: true },
+  subtotal: { type: Number, default: 0 },
   total:  { type: Number, default: 0 },
+  /** Extra % off line subtotal before total is finalised. */
+  adminOrderDiscountPercent: { type: Number, default: 0 },
+  /** Flat ₹ off line subtotal before total is finalised. */
+  adminOrderDiscountAmount:  { type: Number, default: 0 },
   status: {
     type: String,
     enum: ['pending', 'contacted', 'in_progress', 'shipped', 'closed'],

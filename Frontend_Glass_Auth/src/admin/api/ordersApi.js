@@ -37,6 +37,17 @@ export function patchOrderStatus(id, status) {
   });
 }
 
+export function deleteOrder(id) {
+  return request(`/orders/${id}`, { method: "DELETE" });
+}
+
+export function patchOrderPricing(id, payload) {
+  return request(`/orders/${id}/pricing`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
 function parseFilename(contentDisposition) {
   if (!contentDisposition) return null;
   const match = /filename="([^"]+)"/i.exec(contentDisposition);

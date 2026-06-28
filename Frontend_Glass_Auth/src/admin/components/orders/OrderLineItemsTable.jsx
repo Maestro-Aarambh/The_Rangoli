@@ -122,7 +122,12 @@ export default function OrderLineItemsTable({
         </thead>
         <tbody>
           {items.map((item) => {
-            const line = (item.price || 0) * (item.qty || 1);
+            const catalog = item.catalogUnitPrice ?? item.effectivePrice ?? item.price;
+            const unit = item.price ?? catalog;
+            const line = unit * (item.qty || 1);
+            const hasLineAdmin =
+              (item.adminExtraPercent || 0) > 0
+              || (item.adminUnitPrice != null && item.adminUnitPrice !== "");
             return (
               <tr key={item.sku} className="border-b border-slate-100 last:border-0">
                 <td className="px-3 py-2.5 overflow-hidden">
@@ -139,7 +144,24 @@ export default function OrderLineItemsTable({
                   <NumericCell>{item.qty}</NumericCell>
                 </td>
                 <td className="px-3 py-2.5 align-top">
-                  <NumericCell className="whitespace-nowrap">{formatINR(item.price)}</NumericCell>
+                  <NumericCell className="whitespace-nowrap">
+                    {formatINR(unit)}
+                    {item.listPrice > catalog && (
+                      <span className="block text-[10px] text-slate-400 line-through font-normal">
+                        MRP {formatINR(item.listPrice)}
+                      </span>
+                    )}
+                    {hasLineAdmin && unit < catalog && (
+                      <span className="block text-[10px] text-emerald-700 font-normal">
+                        was {formatINR(catalog)}
+                      </span>
+                    )}
+                    {!hasLineAdmin && catalog > unit && (
+                      <span className="block text-[10px] text-slate-400 line-through font-normal">
+                        {formatINR(catalog)}
+                      </span>
+                    )}
+                  </NumericCell>
                 </td>
                 <td className="px-3 py-2.5 align-top">
                   <NumericCell className="font-medium whitespace-nowrap">{formatINR(line)}</NumericCell>

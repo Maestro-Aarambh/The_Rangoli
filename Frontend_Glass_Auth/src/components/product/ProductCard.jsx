@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import ResponsiveImage from "../ResponsiveImage";
+import PriceDisplay from "./PriceDisplay";
 import { prefetchProduct } from "@/api/products";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -13,6 +14,9 @@ function ProductCard({
   name,
   brand,
   price,
+  listPrice,
+  effectivePrice,
+  hasDiscount,
   image,
   sku,
   tag,
@@ -43,14 +47,17 @@ function ProductCard({
     image ||
     "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=800&auto=format&fit=crop";
 
-  const priceLabel = price != null ? `₹${price.toLocaleString("en-IN")}` : "";
+  const salePrice = effectivePrice ?? price;
 
   const productPayload = {
     _id,
     sku: cartSku,
     name,
     brand,
-    price,
+    price: salePrice,
+    listPrice: listPrice ?? price,
+    effectivePrice: salePrice,
+    hasDiscount,
     image: imgSrc,
     category: apiCategory,
   };
@@ -140,9 +147,14 @@ function ProductCard({
             <h3 className="font-display text-[15px] font-normal text-white leading-tight line-clamp-2 max-w-[70%]">
               {name}
             </h3>
-            <span className="text-[12px] font-semibold text-white shrink-0 mb-0.5 drop-shadow-sm">
-              {priceLabel}
-            </span>
+            <PriceDisplay
+              price={salePrice}
+              listPrice={listPrice ?? price}
+              effectivePrice={salePrice}
+              hasDiscount={hasDiscount}
+              size="sm"
+              className="text-white shrink-0 mb-0.5 drop-shadow-sm [&_span]:text-white [&_.line-through]:text-white/60"
+            />
           </div>
           <span className="contextual-reveal text-[9px] uppercase tracking-[0.2em] text-white/85 mt-2">
             View detail
@@ -159,9 +171,14 @@ function ProductCard({
             {brand}
             {subtitle ? ` · ${subtitle}` : ""}
           </p>
-          <span className="text-price text-[11px] sm:text-[0.8125rem] shrink-0">
-            {priceLabel}
-          </span>
+          <PriceDisplay
+            price={salePrice}
+            listPrice={listPrice ?? price}
+            effectivePrice={salePrice}
+            hasDiscount={hasDiscount}
+            size="sm"
+            className="shrink-0"
+          />
         </div>
         {showCart && cartSku && inCartQty > 0 && (
           <div

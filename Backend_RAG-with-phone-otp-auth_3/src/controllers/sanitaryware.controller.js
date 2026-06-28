@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Product from '../models/product.model.js';
-import { baseScope, DETAIL_EXCLUDE, toCatalogList, toCatalogProduct } from '../util/catalog.util.js';
+import { baseScope, DETAIL_EXCLUDE } from '../util/catalog.util.js';
+import { catalogListResponse, catalogDetailResponse } from '../util/catalogPricing.util.js';
 import {
   attrDistinct,
   createFilterCache,
@@ -73,7 +74,7 @@ export const getAllSanitaryware = async (req, res, next) => {
 
     res.status(200).json({
       message: 'Sanitaryware fetched successfully',
-      data: toCatalogList(items), total, page, limit,
+      data: await catalogListResponse(items), total, page, limit,
       totalPages,
     });
   } catch (error) {
@@ -88,7 +89,7 @@ export const getSanitarywaredById = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid ID' });
     const item = await Product.findOne({ _id: id, ...SCOPE }, DETAIL_EXCLUDE).lean();
     if (!item) return res.status(404).json({ message: 'Product not found' });
-    res.status(200).json({ message: 'Sanitaryware fetched successfully', data: toCatalogProduct(item) });
+    res.status(200).json({ message: 'Sanitaryware fetched successfully', data: await catalogDetailResponse(item) });
   } catch (error) {
     next(error);
   }

@@ -18,8 +18,13 @@ def _history_from_products(products: list[dict]) -> str:
         f"- {p.get('name') or 'Product'}"
         + (f" (SKU {p['sku']})" if p.get("sku") else "")
         + (
-            f" ₹{int(p['price']):,}"
-            if isinstance(p.get("price"), (int, float))
+            f" ₹{int(p.get('effectivePrice') or p['price']):,}"
+            + (
+                f" (was ₹{int(p['listPrice']):,})"
+                if p.get("hasDiscount") and p.get("listPrice")
+                else ""
+            )
+            if isinstance(p.get("effectivePrice") or p.get("price"), (int, float))
             else ""
         )
         for p in products

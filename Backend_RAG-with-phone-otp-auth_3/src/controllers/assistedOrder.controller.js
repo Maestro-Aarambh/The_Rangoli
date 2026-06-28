@@ -10,6 +10,7 @@ import { sendOtp as sendTwilioOtp, checkOtp as checkTwilioOtp } from '../service
 import { attachOrderToUser } from '../util/orderSync.util.js';
 import { sendEnquiryEmail } from '../util/mail.util.js';
 import { notifyNewOrderPlaced } from '../util/sse.util.js';
+import { resolveOrderLineItems, orderTotalFromItems } from '../util/orderPricing.util.js';
 import {
   resolveUserRole,
   ROLE_USER,
@@ -166,6 +167,14 @@ export async function submitAssistedEnquiry(req, res, next) {
       return res.status(400).json({ message: 'Cart is empty.' });
     }
 
+    let resolvedItems;
+    try {
+      resolvedItems = await resolveOrderLineItems(items);
+    } catch (pricingErr) {
+      const status = pricingErr.status || 400;
+      return res.status(status).json({ message: pricingErr.message });
+    }
+
     const trimmedAddress = address?.trim() || '';
     const trimmedNotes = notes?.trim() || '';
 
@@ -182,14 +191,12 @@ export async function submitAssistedEnquiry(req, res, next) {
       notes: trimmedNotes,
     };
 
-    const total = items.reduce(
-      (sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1),
-      0,
-    );
+    const total = orderTotalFromItems(resolvedItems);
 
     const order = await Order.create({
       customer: customerSnapshot,
-      items,
+      items: resolvedItems,
+      subtotal: total,
       total,
       placedBy: {
         userId: actor._id,
@@ -208,7 +215,7 @@ export async function submitAssistedEnquiry(req, res, next) {
 
     void sendEnquiryEmail({
       customer: customerSnapshot,
-      items,
+      items: resolvedItems,
       total,
       submittedAt: order.createdAt,
       orderUuid: order.uuid,

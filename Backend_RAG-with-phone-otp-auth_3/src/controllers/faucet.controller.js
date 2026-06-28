@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Product from '../models/product.model.js';
-import { baseScope, DETAIL_EXCLUDE, toCatalogList, toCatalogProduct } from '../util/catalog.util.js';
+import { baseScope, DETAIL_EXCLUDE } from '../util/catalog.util.js';
+import { catalogListResponse, catalogDetailResponse } from '../util/catalogPricing.util.js';
 import {
   attrDistinct,
   createFilterCache,
@@ -77,7 +78,7 @@ export const getAllFaucets = async (req, res, next) => {
 
     res.status(200).json({
       message:    'Faucets fetched successfully',
-      data:       toCatalogList(faucets),
+      data:       await catalogListResponse(faucets),
       total,
       page,
       limit,
@@ -100,7 +101,7 @@ export const getFaucetById = async (req, res, next) => {
     if (!faucet) return res.status(404).json({ message: 'Faucet not found' });
 
     res.set('Cache-Control', 'public, max-age=60');
-    res.status(200).json({ message: 'Faucet fetched successfully', data: toCatalogProduct(faucet) });
+    res.status(200).json({ message: 'Faucet fetched successfully', data: await catalogDetailResponse(faucet) });
   } catch (error) {
     next(error);
   }

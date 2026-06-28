@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sendChatMessage } from "@/api/chat";
 import { useCart } from "@/context/CartContext";
-import { useAuth } from "@/context/AuthContext";
 import { useChat } from "@/context/ChatContext";
 import { apiHistory, assistantMessageFromApi } from "@/lib/chatHistory";
 import { scrollMessagesToBottom } from "@/lib/chatScroll";
@@ -14,7 +13,6 @@ export default function useChatSession({ active = true } = {}) {
     setSessionProfile,
     clearConversation,
   } = useChat();
-  const { isAdmin } = useAuth();
   const { addItem, getQty } = useCart();
 
   const [input, setInput] = useState("");
@@ -110,7 +108,7 @@ export default function useChatSession({ active = true } = {}) {
 
     try {
       const result = await sendChatMessage(text, apiHistory(prior), sessionProfile);
-      if (!isAdmin && result.action?.type === "ADD_TO_CART" && result.action?.product) {
+      if (result.action?.type === "ADD_TO_CART" && result.action?.product) {
         const sku = result.action.product.sku || result.action.product.productCode;
         const alreadyInCart = getQty(sku) > 0;
         addItem(result.action.product, { openDrawer: !alreadyInCart });

@@ -9,6 +9,23 @@ function formatINR(amount) {
   return `Rs. ${n.toLocaleString('en-IN')}`;
 }
 
+/** ASCII minus — Unicode minus (U+2212) renders as garbage in PDF Helvetica. */
+function formatDiscountINR(amount) {
+  return `- ${formatINR(amount)}`;
+}
+
+const TOTALS = { labelX: 330, labelW: 130, amountX: 460, amountW: 85 };
+
+function drawSummaryRow(doc, y, label, amountText, { bold = false } = {}) {
+  doc
+    .fontSize(bold ? 11 : 10)
+    .font(bold ? 'Helvetica-Bold' : 'Helvetica')
+    .fillColor(bold ? '#111111' : '#333333');
+  doc.text(label, TOTALS.labelX, y, { width: TOTALS.labelW, align: 'right' });
+  doc.text(amountText, TOTALS.amountX, y, { width: TOTALS.amountW, align: 'right' });
+  return y + (bold ? 20 : 16);
+}
+
 function formatDate(iso) {
   if (!iso) return '—';
   return new Date(iso).toLocaleString('en-IN', {
@@ -125,15 +142,33 @@ export function buildOrderInvoicePdf({ order, customer }) {
 
     doc.moveDown(0.5);
     doc.moveTo(50, doc.y).lineTo(545, doc.y).strokeColor('#111111').lineWidth(1).stroke();
-    doc.moveDown(0.5);
 
-    const total = order.total ?? items.reduce(
+    const subtotal = order.subtotal ?? items.reduce(
       (sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1),
       0,
     );
-    doc.fontSize(11).font('Helvetica-Bold').fillColor('#111111');
-    doc.text('Estimated total', 370, doc.y, { width: 90, align: 'right' });
-    doc.text(formatINR(total), 460, doc.y - 14, { width: 80, align: 'right' });
+    const orderPct = Number(order.adminOrderDiscountPercent) || 0;
+    const orderAmt = Number(order.adminOrderDiscountAmount) || 0;
+    const total = order.total ?? subtotal;
+
+    let summaryY = doc.y + 10;
+    summaryY = drawSummaryRow(doc, summaryY, 'Subtotal', formatINR(subtotal));
+
+    if (orderPct > 0) {
+      const discAmt = Math.round(subtotal * orderPct / 100);
+      summaryY = drawSummaryRow(
+        doc,
+        summaryY,
+        `Order discount (${orderPct}%)`,
+        formatDiscountINR(discAmt),
+      );
+    }
+    if (orderAmt > 0) {
+      summaryY = drawSummaryRow(doc, summaryY, 'Order discount', formatDiscountINR(orderAmt));
+    }
+
+    summaryY = drawSummaryRow(doc, summaryY, 'Estimated total', formatINR(total), { bold: true });
+    doc.y = summaryY + 4;
 
     if (cust.notes) {
       doc.moveDown(0.8);

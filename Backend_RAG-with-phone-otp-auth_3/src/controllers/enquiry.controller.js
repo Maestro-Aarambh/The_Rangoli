@@ -9,6 +9,7 @@ import Order from '../models/order.model.js';
 import { sendEnquiryEmail } from '../util/mail.util.js';
 import { attachOrderToUser } from '../util/orderSync.util.js';
 import { notifyNewOrderPlaced } from '../util/sse.util.js';
+import { resolveOrderLineItems, orderTotalFromItems } from '../util/orderPricing.util.js';
 
 export async function submitEnquiry(req, res, next) {
   try {
@@ -22,8 +23,12 @@ export async function submitEnquiry(req, res, next) {
 
     const { items, address, notes } = req.body;
 
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ message: 'Cart is empty.' });
+    let resolvedItems;
+    try {
+      resolvedItems = await resolveOrderLineItems(items);
+    } catch (pricingErr) {
+      const status = pricingErr.status || 400;
+      return res.status(status).json({ message: pricingErr.message });
     }
 
     const trimmedAddress = address?.trim() || '';
@@ -42,12 +47,14 @@ export async function submitEnquiry(req, res, next) {
       notes: trimmedNotes,
     };
 
-    const total = items.reduce(
-      (sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1),
-      0,
-    );
+    const total = orderTotalFromItems(resolvedItems);
 
-    const order = await Order.create({ customer, items, total });
+    const order = await Order.create({
+      customer,
+      items: resolvedItems,
+      subtotal: total,
+      total,
+    });
 
     notifyNewOrderPlaced(order);
 
@@ -59,7 +66,7 @@ export async function submitEnquiry(req, res, next) {
 
     void sendEnquiryEmail({
       customer,
-      items,
+      items: resolvedItems,
       total,
       submittedAt: order.createdAt,
       orderUuid: order.uuid,

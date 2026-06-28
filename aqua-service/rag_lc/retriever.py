@@ -152,19 +152,47 @@ class AquaRetriever(BaseRetriever):
             f = dict(self.mongo_filter)
             if "is_concealed_part" not in f:
                 f["is_concealed_part"] = {"$ne": True}
+            # is_visible: post-filter only (not on Atlas vector index)
 
             limits = retrieval_limits(self.filter_first)
             k = min(self.product_candidates, limits["top_k"])
+            search_k = min(k * 4, max(limits["top_k"] * 4, k + 5))
 
             product_docs = []
             for attempt_filter in filter_fallback_chain(f):
                 product_docs = _product_vs.similarity_search(
                     query,
-                    k=k,
+                    k=search_k,
                     pre_filter=attempt_filter if attempt_filter else None,
                 )
                 if product_docs:
                     break
+
+            product_docs = [
+                doc for doc in product_docs
+                if doc.metadata.get("is_visible") is not False
+            ][:k]
+
+            try:
+                from rag.pricing import enrich_product_with_pricing, patch_advisor_context_price_text
+                for doc in product_docs:
+                    payload = dict(doc.metadata or {})
+                    payload["advisor_context"] = doc.page_content or ""
+                    priced = enrich_product_with_pricing(payload)
+                    doc.page_content = patch_advisor_context_price_text(
+                        doc.page_content or "", priced,
+                    )
+                    doc.metadata.update({
+                        "price":             priced.get("effectivePrice"),
+                        "listPrice":         priced.get("listPrice"),
+                        "effectivePrice":    priced.get("effectivePrice"),
+                        "discountPercent":   priced.get("discountPercent", 0),
+                        "hasDiscount":       priced.get("hasDiscount", False),
+                        "brand":             priced.get("brand") or payload.get("brand"),
+                        "source_collection": priced.get("source_collection") or payload.get("source_collection"),
+                    })
+            except Exception as exc:
+                print(f"[pricing] LangChain metadata enrich failed: {exc}", flush=True)
 
             for doc in product_docs:
                 doc.metadata["_source"] = "product"

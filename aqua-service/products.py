@@ -25,6 +25,11 @@ _CATEGORY_ROUTE = {
     "sanitarywares": "sanitaryware",
 }
 
+# Never overwrite computed sale prices when filling gaps from MongoDB.
+_PRICING_KEYS = frozenset({
+    "price", "listPrice", "effectivePrice", "discountPercent", "hasDiscount", "pricingSource",
+})
+
 _client = None
 _rag_products = None
 
@@ -35,6 +40,14 @@ def _products_col():
         _client = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)
         _rag_products = _client["RangoliRAG"]["products"]
     return _rag_products
+
+
+def _apply_catalog_pricing(docs: list[dict]) -> list[dict]:
+    """Resolve dynamic discounts — same rules as storefront checkout."""
+    if not docs:
+        return []
+    from rag.pricing import enrich_products_with_pricing
+    return enrich_products_with_pricing(docs)
 
 
 def _first_image(doc: dict) -> str | None:
@@ -56,7 +69,6 @@ def _mentioned_in_reply(name: str, reply: str) -> bool:
     clean_name = name.strip().lower()
     if clean_name in clean_reply:
         return True
-    # Partial: significant words from product name (skip short tokens)
     words = [w for w in re.split(r"\W+", clean_name) if len(w) > 3]
     if len(words) >= 2:
         hits = sum(1 for w in words if w in clean_reply)
@@ -70,7 +82,7 @@ def _skus_in_reply(reply: str) -> set[str]:
 
 
 def _enrich_from_db(doc: dict) -> dict:
-    """Fill missing images / fields from RangoliRAG.products by SKU."""
+    """Fill missing images / id / name from Mongo — never clobber sale pricing."""
     sku = (doc.get("sku") or "").strip()
     if not sku:
         return doc
@@ -85,7 +97,6 @@ def _enrich_from_db(doc: dict) -> dict:
             "_id": 1,
             "sku": 1,
             "name": 1,
-            "price": 1,
             "images": 1,
             "source_collection": 1,
             "finish_display": 1,
@@ -97,15 +108,42 @@ def _enrich_from_db(doc: dict) -> dict:
 
     merged = dict(doc)
     for key, val in row.items():
+        if key in _PRICING_KEYS:
+            continue
         if val is not None and val != "" and val != []:
             merged[key] = val
     return merged
 
 
 def _catalog_id(doc: dict) -> str:
-    """Resolve Mongo _id for ecommerce detail-page links (RangoliRAG.products)."""
     existing = doc.get("_id")
     return str(existing) if existing is not None else ""
+
+
+def _ui_product_payload(p: dict) -> dict:
+    coll = str(p.get("source_collection") or "")
+    route = _CATEGORY_ROUTE.get(coll, coll)
+    images = p.get("images") or []
+    image = _first_image(p)
+    effective = p.get("effectivePrice") if p.get("effectivePrice") is not None else p.get("price")
+    list_price = p.get("listPrice") if p.get("listPrice") is not None else p.get("price")
+
+    return {
+        "id": _catalog_id(p),
+        "sku": p.get("sku") or "",
+        "name": p.get("name") or "",
+        "price": effective,
+        "listPrice": list_price,
+        "effectivePrice": effective,
+        "discountPercent": p.get("discountPercent") or 0,
+        "hasDiscount": bool(p.get("hasDiscount")),
+        "image": image,
+        "images": [u for u in images if isinstance(u, str) and u.strip()][:3],
+        "category": route,
+        "source_collection": coll,
+        "finish": p.get("finish") or p.get("finish_display"),
+        "brand": p.get("brand"),
+    }
 
 
 def products_for_ui(product_results: list | None, reply: str = "", max_items: int = 5) -> list[dict]:
@@ -113,13 +151,14 @@ def products_for_ui(product_results: list | None, reply: str = "", max_items: in
     Build product cards for the chat widget.
 
     Returns retrieved allowlist items (prioritising those referenced in the reply).
-    Re-fetches image/SKU data from Mongo when vector hits are missing fields.
+    Applies dynamic pricing from pricing_rules / product_overrides.
     """
     if not product_results:
         return []
 
     reply_skus = _skus_in_reply(reply)
-    enriched = [_enrich_from_db(dict(p)) for p in product_results]
+    merged = [_enrich_from_db(dict(p)) for p in product_results]
+    enriched = _apply_catalog_pricing(merged)
 
     mentioned = [
         p for p in enriched
@@ -129,24 +168,4 @@ def products_for_ui(product_results: list | None, reply: str = "", max_items: in
     picks = mentioned if mentioned else enriched
     picks = picks[:max_items]
 
-    out: list[dict] = []
-    for p in picks:
-        coll = str(p.get("source_collection") or "")
-        route = _CATEGORY_ROUTE.get(coll, coll)
-        images = p.get("images") or []
-        image = _first_image(p)
-        cat_id = _catalog_id(p)
-
-        out.append({
-            "id": cat_id,
-            "sku": p.get("sku") or "",
-            "name": p.get("name") or "",
-            "price": p.get("price"),
-            "image": image,
-            "images": [u for u in images if isinstance(u, str) and u.strip()][:3],
-            "category": route,
-            "source_collection": coll,
-            "finish": p.get("finish") or p.get("finish_display"),
-            "brand": p.get("brand"),
-        })
-    return out
+    return [_ui_product_payload(p) for p in picks]

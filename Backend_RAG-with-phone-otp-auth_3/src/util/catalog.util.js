@@ -18,6 +18,7 @@ export function baseScope(sourceCollection) {
   return {
     source_collection: sourceCollection,
     is_concealed_part: { $ne: true },
+    is_visible: { $ne: false },
   };
 }
 
@@ -29,10 +30,17 @@ export function toCatalogProduct(doc) {
   const apiCategory =
     API_BY_SOURCE[plain.source_collection] || plain.category || plain.source_collection;
 
+  const listPrice = plain.listPrice ?? plain.price;
+  const effectivePrice = plain.effectivePrice ?? plain.price;
+
   return {
     ...plain,
     category: apiCategory,
     finish: plain.finish ?? plain.finish_display ?? plain.finish_canonical ?? plain.finish,
+    listPrice,
+    effectivePrice,
+    price: effectivePrice,
+    hasDiscount: Boolean(plain.hasDiscount ?? (effectivePrice < listPrice)),
   };
 }
 

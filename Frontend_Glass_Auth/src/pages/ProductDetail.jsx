@@ -15,6 +15,7 @@ import Footer                      from "../sections/Footer";
 import { ChevronLeft, Minus, Plus } from "lucide-react";
 import { Button }         from "@/components/ui/button";
 import { Badge }          from "@/components/ui/badge";
+import PriceDisplay       from "@/components/product/PriceDisplay";
 import ResponsiveImage    from "../components/ResponsiveImage";
 import { preloadResponsiveImages } from "@/lib/imageSrcset";
 import { useCart } from "@/context/CartContext";
@@ -26,7 +27,8 @@ export default function ProductDetail({ category }) {
   const { id }   = useParams();
   const navigate = useNavigate();
   const { addItem, getQty, updateQty } = useCart();
-  const { isAdmin } = useAuth();
+  const { isAdmin, canAssistCustomers } = useAuth();
+  const showCart = !isAdmin || canAssistCustomers;
 
   const [product,     setProduct]     = useState(null);
   const [loading,     setLoading]     = useState(true);
@@ -121,7 +123,10 @@ export default function ProductDetail({ category }) {
   const cartProduct = {
     sku: cartSku,
     name: product.name,
-    price: product.price,
+    price: product.effectivePrice ?? product.price,
+    listPrice: product.listPrice ?? product.price,
+    effectivePrice: product.effectivePrice ?? product.price,
+    hasDiscount: product.hasDiscount,
     image: product.images?.[0],
     category,
   };
@@ -241,9 +246,15 @@ export default function ProductDetail({ category }) {
 
                 <div className={`${rule} mb-5`} aria-hidden="true" />
 
-                <p className="text-price-lg mb-5">
-                  ₹{product.price?.toLocaleString("en-IN")}
-                </p>
+                <div className="mb-5">
+                  <PriceDisplay
+                    price={product.effectivePrice ?? product.price}
+                    listPrice={product.listPrice ?? product.price}
+                    effectivePrice={product.effectivePrice ?? product.price}
+                    hasDiscount={product.hasDiscount}
+                    size="lg"
+                  />
+                </div>
 
                 <div className={`${rule} mb-5`} aria-hidden="true" />
 
@@ -276,7 +287,7 @@ export default function ProductDetail({ category }) {
                 )}
 
                 {/* Cart */}
-                {!isAdmin && (
+                {showCart && (
                   inCartQty > 0 ? (
                     <div className="mb-5 border border-line bg-canvas p-4">
                       <p className="text-[10px] uppercase tracking-[0.22em] text-brand mb-3">

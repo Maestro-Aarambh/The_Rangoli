@@ -1,15 +1,11 @@
 import { Link } from "react-router-dom";
 import { ChevronRight, Minus, Plus } from "lucide-react";
+import PriceDisplay from "@/components/product/PriceDisplay";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=400&auto=format&fit=crop";
-
-function formatPrice(price) {
-  if (price == null || Number.isNaN(Number(price))) return "";
-  return `₹${Number(price).toLocaleString("en-IN")}`;
-}
 
 function categoryPath(category, id) {
   if (!category || !id) return null;
@@ -34,10 +30,11 @@ function ProductThumb({ src, alt }) {
 }
 
 function CartControl({ sku, product }) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, canAssistCustomers } = useAuth();
   const { getQty, addItem, updateQty } = useCart();
 
-  if (isAdmin) return null;
+  const showCart = !isAdmin || canAssistCustomers;
+  if (!showCart) return null;
 
   const qty = getQty(sku);
 
@@ -83,7 +80,6 @@ function CartControl({ sku, product }) {
 function ProductCard({ p }) {
   const href = categoryPath(p.category, p.id);
   const img = p.image || p.images?.[0] || FALLBACK_IMG;
-  const price = formatPrice(p.price);
   const sku = p.sku ? String(p.sku).toUpperCase() : "";
   const meta = [p.brand, p.finish].filter(Boolean).join(" · ");
 
@@ -91,7 +87,10 @@ function ProductCard({ p }) {
     _id: p.id,
     sku,
     name: p.name,
-    price: p.price,
+    price: p.effectivePrice ?? p.price,
+    listPrice: p.listPrice ?? p.price,
+    effectivePrice: p.effectivePrice ?? p.price,
+    hasDiscount: p.hasDiscount,
     image: img,
     category: p.category,
   };
@@ -106,8 +105,14 @@ function ProductCard({ p }) {
           {p.name}
         </p>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          {price && (
-            <span className="text-sm font-semibold text-ink tabular-nums">{price}</span>
+          {(p.effectivePrice != null || p.price != null) && (
+            <PriceDisplay
+              price={p.effectivePrice ?? p.price}
+              listPrice={p.listPrice}
+              effectivePrice={p.effectivePrice ?? p.price}
+              hasDiscount={p.hasDiscount}
+              size="sm"
+            />
           )}
           {sku && (
             <span className="text-[11px] text-muted font-mono tracking-tight">{sku}</span>

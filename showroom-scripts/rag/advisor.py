@@ -134,6 +134,12 @@ RESPONSE FORMAT:
 
 INDIAN CONTEXT:
 - Prices are in INR (₹). Always show ₹ symbol.
+- When a product has a discount, show the effective (sale) price. If list/MRP differs,
+  mention it briefly (e.g. "₹2,925 — 35% off, was ₹4,500"). Use only allowlist prices.
+- If the customer asks why a product is discounted or on offer: explain it is the
+  **current showroom price at The Rangoli** (use the Offer note on the product card if
+  present). Do NOT invent reasons like clearing stock or attracting customers — keep
+  it factual; direct offer-date questions to the showroom team.
 - Customers may refer to toilets as "commode", "pot", or "EWC" — treat all the same.
 - **Crutch** in product names (e.g. "Wall Mixer with Crutch") = hand shower **holder/
   wall bracket**, NOT a mixer handle or temperature lever. Never describe crutch as
@@ -233,13 +239,13 @@ def build_allowlist(product_results: list) -> str:
             "product, SKU, brand, or price)"
         )
     lines = []
+    from rag.pricing import format_price_display
     for i, p in enumerate(product_results, 1):
         name  = p.get("name", "?")
         sku   = p.get("sku", "?")
         brand = p.get("brand", "?")
         coll  = p.get("source_collection", "")
-        price = p.get("price")
-        price_str = f"₹{int(price):,}" if price else "contact showroom"
+        price_str = format_price_display(p)
         cat = p.get("category_canonical", "")
         lines.append(
             f"  {i}. {name} | SKU: {sku} | Brand: {brand} | "

@@ -14,6 +14,7 @@ from typing import Any
 from langchain_core.messages import HumanMessage, AIMessage
 
 from rag_lc.filter_extractor import extract_filters, filters_to_mongo, plan_retrieval_for_filters
+from rag_lc.context_docs import enrich_context_docs
 from rag_lc.follow_up import resolve_follow_up_products, products_to_context_docs
 from rag_lc.knowledge_context import append_web_knowledge_docs
 from rag_lc.retriever import build_reranking_retriever, _is_knowledge_only
@@ -69,14 +70,20 @@ def _extract_ui_products(context_docs: list) -> list[dict]:
         if meta.get("_source") != "product":
             continue
         products.append({
-            "sku":               meta.get("sku", ""),
-            "name":              meta.get("name", ""),
-            "price":             meta.get("price"),
-            "source_collection": meta.get("source_collection", ""),
+            "sku":                meta.get("sku", ""),
+            "name":               meta.get("name", ""),
+            "price":              meta.get("effectivePrice") or meta.get("price"),
+            "listPrice":          meta.get("listPrice") or meta.get("price"),
+            "effectivePrice":     meta.get("effectivePrice") or meta.get("price"),
+            "discountPercent":    meta.get("discountPercent") or 0,
+            "hasDiscount":        bool(meta.get("hasDiscount")),
+            "source_collection":  meta.get("source_collection", ""),
             "category_canonical": meta.get("category_canonical", ""),
-            "finish_display":    meta.get("finish_display", ""),
-            "brand":             meta.get("brand", ""),
-            "advisor_context":   doc.page_content,
+            "finish_display":     meta.get("finish_display", ""),
+            "brand":              meta.get("brand", ""),
+            "advisor_context":    doc.page_content,
+            "_id":                meta.get("_id"),
+            "images":             meta.get("images"),
         })
     return products
 
@@ -164,9 +171,20 @@ def handle_turn(
         if doc:
             lc_history = _history_to_lc(history)
             context_text = doc.get("advisor_context", "")
+            sku_doc = type("Doc", (), {
+                "page_content": context_text,
+                "metadata": {
+                    "_source": "product",
+                    **{k: doc.get(k) for k in (
+                        "sku", "name", "price", "listPrice", "effectivePrice",
+                        "brand", "source_collection", "category_canonical", "finish_display",
+                    )},
+                },
+            })()
+            enrich_context_docs([sku_doc])
             result = _qa_chain.invoke(qa_chain_inputs(
                 user_input, lc_history,
-                [type("Doc", (), {"page_content": context_text, "metadata": {}})()],
+                [sku_doc],
                 history,
             ))
             response    = result if isinstance(result, str) else result.get("answer", "")
@@ -231,7 +249,7 @@ def handle_turn(
     if follow_up:
         follow_up_products, follow_meta = follow_up
         lc_history = _history_to_lc(history)
-        context_docs = products_to_context_docs(follow_up_products)
+        context_docs = enrich_context_docs(products_to_context_docs(follow_up_products))
         result = _qa_chain.invoke(qa_chain_inputs(
             user_input, lc_history, context_docs, history,
         ))
@@ -346,8 +364,9 @@ def handle_turn(
     if cards_only:
         response = ""
     else:
+        llm_docs = enrich_context_docs(list(context_docs))
         result = _qa_chain.invoke(qa_chain_inputs(
-            user_input, lc_history, context_docs, history,
+            user_input, lc_history, llm_docs, history,
         ))
         response = result if isinstance(result, str) else result.get("answer", "")
 

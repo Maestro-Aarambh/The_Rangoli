@@ -1,9 +1,10 @@
 import { NavLink } from "react-router-dom";
-import { ClipboardList, Users, UserCog } from "lucide-react";
+import { ClipboardList, Percent, Users, UserCog } from "lucide-react";
 import AdminRecentNotifications from "@/admin/components/notifications/AdminRecentNotifications";
 
 const LINKS = [
   { to: "/admin/orders", label: "Orders", icon: ClipboardList, end: false },
+  { to: "/admin/pricing", label: "Pricing", icon: Percent, end: false },
   { to: "/admin/users", label: "Users", icon: Users, end: false },
   { to: "/admin/employees", label: "Employees", icon: UserCog, end: false },
 ];

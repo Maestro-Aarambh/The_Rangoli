@@ -1,0 +1,492 @@
+import { useCallback, useEffect, useState } from "react";
+import { Percent, RefreshCw, Search, Tag } from "lucide-react";
+import AdminConfirmDialog from "@/admin/components/shared/AdminConfirmDialog";
+import BrandSearchField from "@/admin/components/pricing/BrandSearchField";
+import { formatINR } from "@/components/product/PriceDisplay";
+import {
+  createPricingRule,
+  deletePricingRule,
+  fetchBrandProductLines,
+  fetchPricingRules,
+  searchAdminProducts,
+  updatePricingRule,
+  updateProductOverride,
+} from "@/admin/api/pricingApi";
+
+const EMPTY_RULE = {
+  scope: "brand_line",
+  brand: "",
+  source_collection: "",
+  discountPercent: 10,
+  label: "",
+};
+
+export default function PricingManagementPage() {
+  const [rules, setRules] = useState([]);
+  const [brandLines, setBrandLines] = useState([]);
+  const [linesLoading, setLinesLoading] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [productPage, setProductPage] = useState(1);
+  const [pagination, setPagination] = useState({ pages: 1, total: 0 });
+  const [search, setSearch] = useState("");
+  const [searchApplied, setSearchApplied] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [ruleForm, setRuleForm] = useState(EMPTY_RULE);
+  const [deleteRuleId, setDeleteRuleId] = useState(null);
+  const [savingSku, setSavingSku] = useState(null);
+
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [rulesRes, prodRes] = await Promise.all([
+        fetchPricingRules(),
+        searchAdminProducts({ search: searchApplied, page: productPage, limit: 20 }),
+      ]);
+      setRules(rulesRes.rules || []);
+      setProducts(prodRes.products || []);
+      setPagination(prodRes.pagination || { pages: 1, total: 0 });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [searchApplied, productPage]);
+
+  const loadBrandLines = useCallback(async (brand) => {
+    const trimmed = brand?.trim();
+    if (!trimmed) {
+      setBrandLines([]);
+      return;
+    }
+    setLinesLoading(true);
+    try {
+      const { lines } = await fetchBrandProductLines(trimmed);
+      setBrandLines(lines || []);
+      setRuleForm((f) => {
+        if (f.scope !== "brand_line") return f;
+        const stillValid = (lines || []).some((l) => l.value === f.source_collection);
+        return {
+          ...f,
+          source_collection: stillValid ? f.source_collection : (lines?.[0]?.value || ""),
+        };
+      });
+    } catch {
+      setBrandLines([]);
+    } finally {
+      setLinesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (ruleForm.scope === "brand_line" && ruleForm.brand.trim()) {
+      const t = setTimeout(() => loadBrandLines(ruleForm.brand), 250);
+      return () => clearTimeout(t);
+    }
+    setBrandLines([]);
+    return undefined;
+  }, [ruleForm.brand, ruleForm.scope, loadBrandLines]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const handleCreateRule = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (!ruleForm.brand?.trim()) {
+      setError("Select a brand from the catalogue.");
+      return;
+    }
+    if (ruleForm.scope === "brand_line" && !ruleForm.source_collection) {
+      setError("Select a product line for this brand.");
+      return;
+    }
+    try {
+      await createPricingRule({
+        ...ruleForm,
+        brand: ruleForm.brand.trim(),
+        discountPercent: Number(ruleForm.discountPercent),
+      });
+      setRuleForm(EMPTY_RULE);
+      setBrandLines([]);
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleToggleRule = async (rule) => {
+    try {
+      await updatePricingRule(rule.id, { active: !rule.active });
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleRulePercentChange = async (rule, value) => {
+    const pct = Number(value);
+    if (Number.isNaN(pct) || pct < 0 || pct > 100) return;
+    try {
+      await updatePricingRule(rule.id, { discountPercent: pct });
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleProductPatch = async (sku, patch) => {
+    setSavingSku(sku);
+    setError("");
+    try {
+      await updateProductOverride(sku, patch);
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingSku(null);
+    }
+  };
+
+  return (
+    <div className="space-y-8 pb-10">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">Pricing & visibility</h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Brand and line discounts apply automatically on the site, checkout, and Aqua.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={loadAll}
+          className="inline-flex items-center gap-2 self-start rounded-lg border-2 border-slate-400 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          Refresh
+        </button>
+      </div>
+
+      {error && (
+        <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+          {error}
+        </p>
+      )}
+
+      {/* Brand / line rules */}
+      <section className="rounded-xl border-2 border-slate-300 bg-white shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center gap-2">
+          <Percent className="w-4 h-4 text-slate-600" />
+          <h2 className="text-sm font-bold text-slate-900">Discount rules</h2>
+        </div>
+
+        <form onSubmit={handleCreateRule} className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 border-b border-slate-100 bg-slate-50/80">
+          <label className="text-xs font-semibold text-slate-600 lg:col-span-2">
+            Scope
+            <select
+              value={ruleForm.scope}
+              onChange={(e) => setRuleForm((f) => ({ ...f, scope: e.target.value }))}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
+            >
+              <option value="brand_line">Brand + line</option>
+              <option value="brand">Whole brand</option>
+            </select>
+          </label>
+          <label className="text-xs font-semibold text-slate-600 lg:col-span-3 min-w-0">
+            Brand
+            <BrandSearchField
+              value={ruleForm.brand}
+              onChange={(brand) => setRuleForm((f) => ({ ...f, brand }))}
+              onSelect={(brand) => loadBrandLines(brand)}
+            />
+          </label>
+          {ruleForm.scope === "brand_line" && (
+            <label className="text-xs font-semibold text-slate-600 lg:col-span-3 min-w-0">
+              Product line
+              <select
+                value={ruleForm.source_collection}
+                onChange={(e) => setRuleForm((f) => ({ ...f, source_collection: e.target.value }))}
+                disabled={!ruleForm.brand.trim() || linesLoading}
+                className="mt-1 w-full min-w-0 rounded-lg border border-slate-300 px-2 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-500"
+              >
+                <option value="">Select line…</option>
+                {brandLines.map((l) => (
+                  <option key={l.value} value={l.value}>
+                    {l.label} ({l.count})
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-[10px] leading-snug text-slate-500 font-normal">
+                {linesLoading && "Loading lines…"}
+                {!linesLoading && !ruleForm.brand.trim() && "Pick a brand first"}
+                {!linesLoading && ruleForm.brand.trim() && brandLines.length === 0 && "No categories for this brand"}
+                {!linesLoading && ruleForm.brand.trim() && brandLines.length > 0 && !ruleForm.source_collection &&
+                  "Choose a category (aisle)"}
+              </p>
+            </label>
+          )}
+          <label className="text-xs font-semibold text-slate-600 lg:col-span-1 min-w-[5rem]">
+            Discount %
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={ruleForm.discountPercent}
+              onChange={(e) => setRuleForm((f) => ({ ...f, discountPercent: e.target.value }))}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
+            />
+          </label>
+          <label className="text-xs font-semibold text-slate-600 lg:col-span-2 min-w-0">
+            Label (optional)
+            <input
+              type="text"
+              value={ruleForm.label}
+              onChange={(e) => setRuleForm((f) => ({ ...f, label: e.target.value }))}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
+              placeholder="Festive sale"
+            />
+          </label>
+          <div className="flex items-end lg:col-span-1">
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-slate-900 text-white text-sm font-semibold py-2.5 hover:bg-slate-800"
+            >
+              Add rule
+            </button>
+          </div>
+        </form>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th className="px-5 py-3">Brand</th>
+                <th className="px-3 py-3">Line</th>
+                <th className="px-3 py-3">Discount</th>
+                <th className="px-3 py-3">Active</th>
+                <th className="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rules.length === 0 && !loading && (
+                <tr>
+                  <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
+                    No rules yet — e.g. Parryware faucets 35%, showers 20%.
+                  </td>
+                </tr>
+              )}
+              {rules.map((rule) => (
+                <tr key={rule.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                  <td className="px-5 py-3 font-medium text-slate-900">{rule.brand}</td>
+                  <td className="px-3 py-3 text-slate-600">
+                    {rule.scope === "brand" ? "All lines" : rule.lineLabel || rule.source_collection}
+                  </td>
+                  <td className="px-3 py-3">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      defaultValue={rule.discountPercent}
+                      onBlur={(e) => handleRulePercentChange(rule, e.target.value)}
+                      className="w-20 rounded border border-slate-300 px-2 py-1 text-sm"
+                    />
+                    <span className="text-slate-500 ml-1">%</span>
+                  </td>
+                  <td className="px-3 py-3">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRule(rule)}
+                      className={`text-xs font-semibold px-2 py-1 rounded ${
+                        rule.active
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {rule.active ? "On" : "Off"}
+                    </button>
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => setDeleteRuleId(rule.id)}
+                      className="text-xs text-red-600 hover:underline"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Per-product overrides */}
+      <section className="rounded-xl border-2 border-slate-300 bg-white shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Tag className="w-4 h-4 text-slate-600" />
+            <h2 className="text-sm font-bold text-slate-900">Product overrides</h2>
+          </div>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSearchApplied(search.trim());
+              setProductPage(1);
+            }}
+          >
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search SKU or name"
+                className="pl-8 pr-3 py-2 text-sm rounded-lg border border-slate-300 w-56"
+              />
+            </div>
+            <button type="submit" className="text-sm font-semibold px-3 py-2 rounded-lg border border-slate-300">
+              Search
+            </button>
+          </form>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th className="px-5 py-3">Product</th>
+                <th className="px-3 py-3">List</th>
+                <th className="px-3 py-3">Sale</th>
+                <th className="px-3 py-3">SKU %</th>
+                <th className="px-3 py-3">Fixed ₹</th>
+                <th className="px-3 py-3">Visible</th>
+                <th className="px-5 py-3">Reset</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => (
+                <tr key={p.id} className="border-b border-slate-100 align-top">
+                  <td className="px-5 py-3">
+                    <p className="font-medium text-slate-900 line-clamp-2">{p.name}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{p.sku} · {p.brand}</p>
+                  </td>
+                  <td className="px-3 py-3 tabular-nums text-slate-600">{formatINR(p.listPrice)}</td>
+                  <td className="px-3 py-3 tabular-nums font-semibold text-brand">
+                    {formatINR(p.effectivePrice)}
+                    {p.hasDiscount && (
+                      <span className="block text-[10px] font-normal text-slate-500">
+                        {p.discountPercent}% off
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-3 py-3">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      placeholder="—"
+                      defaultValue={p.override?.discountPercent ?? ""}
+                      disabled={savingSku === p.sku}
+                      onBlur={(e) => {
+                        const v = e.target.value.trim();
+                        if (v === "") return;
+                        handleProductPatch(p.sku, {
+                          discountPercent: Number(v),
+                          salePrice: null,
+                        });
+                      }}
+                      className="w-16 rounded border border-slate-300 px-2 py-1 text-sm"
+                    />
+                  </td>
+                  <td className="px-3 py-3">
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="—"
+                      defaultValue={p.override?.salePrice ?? ""}
+                      disabled={savingSku === p.sku}
+                      onBlur={(e) => {
+                        const v = e.target.value.trim();
+                        if (v === "") return;
+                        handleProductPatch(p.sku, { salePrice: Number(v) });
+                      }}
+                      className="w-24 rounded border border-slate-300 px-2 py-1 text-sm"
+                    />
+                  </td>
+                  <td className="px-3 py-3">
+                    <button
+                      type="button"
+                      disabled={savingSku === p.sku}
+                      onClick={() => handleProductPatch(p.sku, { isVisible: !p.isVisible })}
+                      className={`text-xs font-semibold px-2 py-1 rounded ${
+                        p.isVisible
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-red-100 text-red-800"
+                      }`}
+                    >
+                      {p.isVisible ? "Shown" : "Hidden"}
+                    </button>
+                  </td>
+                  <td className="px-5 py-3">
+                    {p.override && (
+                      <button
+                        type="button"
+                        disabled={savingSku === p.sku}
+                        onClick={() => handleProductPatch(p.sku, { clearOverride: true })}
+                        className="text-xs text-slate-600 hover:underline"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {pagination.pages > 1 && (
+          <div className="flex justify-center gap-2 p-4 border-t border-slate-100">
+            <button
+              type="button"
+              disabled={productPage <= 1}
+              onClick={() => setProductPage((p) => p - 1)}
+              className="text-sm px-3 py-1 rounded border border-slate-300 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="text-sm text-slate-600 self-center">
+              Page {productPage} of {pagination.pages}
+            </span>
+            <button
+              type="button"
+              disabled={productPage >= pagination.pages}
+              onClick={() => setProductPage((p) => p + 1)}
+              className="text-sm px-3 py-1 rounded border border-slate-300 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </section>
+
+      <AdminConfirmDialog
+        open={Boolean(deleteRuleId)}
+        onOpenChange={(open) => { if (!open) setDeleteRuleId(null); }}
+        title="Delete discount rule?"
+        description="Products will fall back to other rules or list price."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={async () => {
+          await deletePricingRule(deleteRuleId);
+          setDeleteRuleId(null);
+          await loadAll();
+        }}
+      />
+    </div>
+  );
+}

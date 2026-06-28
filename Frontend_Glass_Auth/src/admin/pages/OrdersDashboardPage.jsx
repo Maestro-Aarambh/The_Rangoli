@@ -171,6 +171,7 @@ export default function OrdersDashboardPage() {
             onPageChange={setPage}
             onRefresh={refreshAll}
             onOpenDetail={(order) => openOrderDetail(order.id)}
+            onDeleted={refreshAll}
           />
         </div>
       </section>
@@ -179,6 +180,7 @@ export default function OrdersDashboardPage() {
         orderId={selectedId}
         onClose={() => setSelectedId(null)}
         onUpdated={refreshAll}
+        onDeleted={refreshAll}
       />
     </div>
   );

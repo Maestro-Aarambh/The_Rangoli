@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AdminPageLayout from "@/admin/components/layout/AdminPageLayout";
 import OrdersDashboardPage from "@/admin/pages/OrdersDashboardPage";
+import PricingManagementPage from "@/admin/pages/PricingManagementPage";
 import UsersManagementPage from "@/admin/pages/UsersManagementPage";
 import EmployeesManagementPage from "@/admin/pages/EmployeesManagementPage";
 
@@ -10,6 +11,7 @@ export default function AdminShell() {
       <Routes>
         <Route index element={<Navigate to="orders" replace />} />
         <Route path="orders" element={<OrdersDashboardPage />} />
+        <Route path="pricing" element={<PricingManagementPage />} />
         <Route path="users" element={<UsersManagementPage />} />
         <Route path="employees" element={<EmployeesManagementPage />} />
         <Route path="*" element={<Navigate to="orders" replace />} />

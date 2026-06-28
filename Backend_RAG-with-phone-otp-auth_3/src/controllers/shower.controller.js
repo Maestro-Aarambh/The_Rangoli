@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Product from '../models/product.model.js';
-import { baseScope, DETAIL_EXCLUDE, toCatalogList, toCatalogProduct } from '../util/catalog.util.js';
+import { baseScope, DETAIL_EXCLUDE } from '../util/catalog.util.js';
+import { catalogListResponse, catalogDetailResponse } from '../util/catalogPricing.util.js';
 import {
   attrDistinct,
   createFilterCache,
@@ -79,7 +80,7 @@ export const getAllShowers = async (req, res, next) => {
 
     res.status(200).json({
       message: 'Showers fetched successfully',
-      data: toCatalogList(showers),
+      data: await catalogListResponse(showers),
       total,
       page,
       limit,
@@ -99,7 +100,7 @@ export const getShowerById = async (req, res, next) => {
     const shower = await Product.findOne({ _id: id, ...SCOPE }, DETAIL_EXCLUDE).lean();
     if (!shower) return res.status(404).json({ message: 'Shower not found' });
 
-    res.status(200).json({ message: 'Shower fetched successfully', data: toCatalogProduct(shower) });
+    res.status(200).json({ message: 'Shower fetched successfully', data: await catalogDetailResponse(shower) });
   } catch (error) {
     next(error);
   }

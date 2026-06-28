@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Product from '../models/product.model.js';
-import { baseScope, DETAIL_EXCLUDE, toCatalogList, toCatalogProduct } from '../util/catalog.util.js';
+import { baseScope, DETAIL_EXCLUDE } from '../util/catalog.util.js';
+import { catalogListResponse, catalogDetailResponse } from '../util/catalogPricing.util.js';
 import {
   attrDistinct,
   createFilterCache,
@@ -71,7 +72,7 @@ export const getAllBasins = async (req, res, next) => {
 
     res.status(200).json({
       message: 'Basins fetched successfully',
-      data: toCatalogList(basins), total, page, limit,
+      data: await catalogListResponse(basins), total, page, limit,
       totalPages,
     });
   } catch (error) {
@@ -86,7 +87,7 @@ export const getBasinById = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid basin ID' });
     const basin = await Product.findOne({ _id: id, ...SCOPE }, DETAIL_EXCLUDE).lean();
     if (!basin) return res.status(404).json({ message: 'Basin not found' });
-    res.status(200).json({ message: 'Basin fetched successfully', data: toCatalogProduct(basin) });
+    res.status(200).json({ message: 'Basin fetched successfully', data: await catalogDetailResponse(basin) });
   } catch (error) {
     next(error);
   }
