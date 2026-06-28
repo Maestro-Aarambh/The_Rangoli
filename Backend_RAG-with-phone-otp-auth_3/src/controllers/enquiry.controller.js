@@ -8,6 +8,7 @@
 import Order from '../models/order.model.js';
 import { sendEnquiryEmail } from '../util/mail.util.js';
 import { attachOrderToUser } from '../util/orderSync.util.js';
+import { notifyNewOrderPlaced } from '../util/sse.util.js';
 
 export async function submitEnquiry(req, res, next) {
   try {
@@ -47,6 +48,8 @@ export async function submitEnquiry(req, res, next) {
     );
 
     const order = await Order.create({ customer, items, total });
+
+    notifyNewOrderPlaced(order);
 
     try {
       await attachOrderToUser(user, order);

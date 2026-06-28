@@ -284,7 +284,7 @@ export async function updateOrderStatus(req, res, next) {
     doc = await Order.findByIdAndUpdate(
       doc._id,
       { status },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     ).lean();
 
     if (!doc) {

@@ -222,3 +222,25 @@
 .text-error {
   color: var(--theme-error);
 }
+
+@keyframes admin-order-notify-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.admin-order-notify-progress {
+  animation-name: admin-order-notify-shrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-order-notify-progress {
+    animation: none;
+    width: 100%;
+  }
+}

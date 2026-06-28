@@ -1,13 +1,16 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import useOrdersList from "@/admin/hooks/useOrdersList";
 import useOrderStats from "@/admin/hooks/useOrderStats";
+import { ADMIN_ORDER_PLACED_EVENT } from "@/admin/hooks/useAdminOrderNotifications";
 import OrdersSummaryCards from "@/admin/components/orders/OrdersSummaryCards";
 import OrdersVolumeChart from "@/admin/components/orders/OrdersVolumeChart";
 import StatsRangePicker from "@/admin/components/orders/StatsRangePicker";
 import OrdersToolbar from "@/admin/components/orders/OrdersToolbar";
 import OrdersTable from "@/admin/components/orders/OrdersTable";
 import OrderDetailDrawer from "@/admin/components/orders/OrderDetailDrawer";
+import { useAdminOrderNotificationStore } from "@/admin/components/notifications/AdminOrderNotification";
 
 import {
   defaultMonthYearIST,
@@ -18,6 +21,8 @@ import {
 const PAGE_SIZE = 20;
 
 export default function OrdersDashboardPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("pending");
   const [search, setSearch] = useState("");
@@ -47,6 +52,29 @@ export default function OrdersDashboardPage() {
     reload();
     reloadStats();
   };
+
+  const { clearByOrderId } = useAdminOrderNotificationStore();
+
+  const openOrderDetail = useCallback(
+    (orderId) => {
+      setSelectedId(orderId);
+      clearByOrderId(orderId);
+    },
+    [clearByOrderId],
+  );
+
+  useEffect(() => {
+    const onNewOrder = () => refreshAll();
+    window.addEventListener(ADMIN_ORDER_PLACED_EVENT, onNewOrder);
+    return () => window.removeEventListener(ADMIN_ORDER_PLACED_EVENT, onNewOrder);
+  }, [reload, reloadStats]);
+
+  useEffect(() => {
+    const openOrderId = location.state?.openOrderId;
+    if (!openOrderId) return;
+    openOrderDetail(openOrderId);
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [location.pathname, location.state, navigate, openOrderDetail]);
 
   const handleStatusFilter = (s) => {
     setStatus(s);
@@ -104,43 +132,47 @@ export default function OrdersDashboardPage() {
         />
       </div>
 
-      <section className="space-y-3 pt-1">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <h2 className="text-base font-bold text-slate-900">All orders</h2>
-          <button
-            type="button"
-            onClick={refreshAll}
-            className="inline-flex items-center gap-2 self-start rounded-lg border-2 border-slate-400 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition shadow-sm"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Refresh
-          </button>
+      <section className="pt-1">
+        <div className="sticky top-[4.5rem] z-30 -mx-1 px-1 py-3 space-y-3 bg-slate-100 border-b border-slate-200/90 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 className="text-base font-bold text-slate-900">All orders</h2>
+            <button
+              type="button"
+              onClick={refreshAll}
+              className="inline-flex items-center gap-2 self-start rounded-lg border-2 border-slate-400 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition shadow-sm"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh
+            </button>
+          </div>
+
+          <OrdersToolbar
+            status={status}
+            onStatusChange={handleStatusFilter}
+            search={search}
+            onSearchChange={handleSearchChange}
+            onSearchSubmit={handleSearchSubmit}
+            total={data?.pagination?.total}
+          />
         </div>
 
-        <OrdersToolbar
-          status={status}
-          onStatusChange={handleStatusFilter}
-          search={search}
-          onSearchChange={handleSearchChange}
-          onSearchSubmit={handleSearchSubmit}
-          total={data?.pagination?.total}
-        />
+        <div className="space-y-3 pt-3">
+          {error && (
+            <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
 
-        {error && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
-            {error}
-          </p>
-        )}
-
-        <OrdersTable
-          orders={data?.orders ?? []}
-          loading={loading}
-          pagination={data?.pagination}
-          page={page}
-          onPageChange={setPage}
-          onRefresh={refreshAll}
-          onOpenDetail={(order) => setSelectedId(order.id)}
-        />
+          <OrdersTable
+            orders={data?.orders ?? []}
+            loading={loading}
+            pagination={data?.pagination}
+            page={page}
+            onPageChange={setPage}
+            onRefresh={refreshAll}
+            onOpenDetail={(order) => openOrderDetail(order.id)}
+          />
+        </div>
       </section>
 
       <OrderDetailDrawer

@@ -41,7 +41,7 @@ export async function ensureOrderUuid(doc) {
   const updated = await Order.findByIdAndUpdate(
     plain._id,
     { uuid: crypto.randomUUID() },
-    { new: true, lean: true },
+    { returnDocument: 'after', lean: true },
   );
   return updated || plain;
 }

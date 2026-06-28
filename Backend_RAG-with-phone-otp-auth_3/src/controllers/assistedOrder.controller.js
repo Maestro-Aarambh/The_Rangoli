@@ -9,6 +9,7 @@ import { validatePhone } from '../util/phone.util.js';
 import { sendOtp as sendTwilioOtp, checkOtp as checkTwilioOtp } from '../services/twilio.service.js';
 import { attachOrderToUser } from '../util/orderSync.util.js';
 import { sendEnquiryEmail } from '../util/mail.util.js';
+import { notifyNewOrderPlaced } from '../util/sse.util.js';
 import {
   resolveUserRole,
   ROLE_USER,
@@ -196,6 +197,8 @@ export async function submitAssistedEnquiry(req, res, next) {
         role: resolveUserRole(actor),
       },
     });
+
+    notifyNewOrderPlaced(order);
 
     try {
       await attachOrderToUser(customer, order);

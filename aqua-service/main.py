@@ -13,6 +13,7 @@ import os
 import socket
 import sys
 import threading
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -87,7 +88,7 @@ def _assert_port_available(host: str, port: int) -> None:
 
 
 def get_handle_turn():
-    """Lazy import — network clients connect on first chat, not at import."""
+    """Load LangChain RAG pipeline once (startup warmup + first chat fallback)."""
     global _handle_turn, _pipeline_error
     if _handle_turn is not None:
         return _handle_turn
@@ -115,7 +116,12 @@ async def lifespan(app: FastAPI):
         print(f"Aqua: WARNING — missing env vars: {', '.join(missing)}", flush=True)
         print(f"  Add keys to {_env_showroom} or {_env_local}", flush=True)
     else:
-        print("Aqua: API ready — pipeline loads on first chat message", flush=True)
+        print("Aqua: warming up RAG pipeline...", flush=True)
+        try:
+            await asyncio.to_thread(get_handle_turn)
+            print("Aqua: API ready — pipeline preloaded", flush=True)
+        except Exception:
+            print("Aqua: API ready — pipeline warmup failed (chat may error until fixed)", flush=True)
     yield
 
 

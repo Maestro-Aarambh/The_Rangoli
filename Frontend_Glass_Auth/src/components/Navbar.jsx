@@ -145,18 +145,6 @@ function Navbar() {
                     </Link>
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="ui-press shrink-0"
-                  aria-label={`Signed in as ${user?.name}`}
-                  title={user?.name || "Account"}
-                  asChild
-                >
-                  <Link to="/login">
-                    <User className="w-5 h-5" strokeWidth={1.8} />
-                  </Link>
-                </Button>
                 {isAdmin && (
                   <Button
                     variant="ghost"
@@ -171,6 +159,18 @@ function Navbar() {
                     </Link>
                   </Button>
                 )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="ui-press shrink-0"
+                  aria-label={`Signed in as ${user?.name}`}
+                  title={user?.name || "Account"}
+                  asChild
+                >
+                  <Link to="/login">
+                    <User className="w-5 h-5" strokeWidth={1.8} />
+                  </Link>
+                </Button>
                 <Button
                   variant="ghost"
                   size="icon"
