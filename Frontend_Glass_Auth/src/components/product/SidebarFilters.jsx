@@ -274,27 +274,50 @@ function ToggleFilter({ label, value, onUpdate }) {
  * Lower handle sets min, upper handle sets max.
  * Propagates [minVal, maxVal] to ProductGrid → minPrice / maxPrice API params.
  */
+function priceStep(min, max) {
+  const span = Math.max(max - min, 1);
+  if (span <= 2_000) return 50;
+  if (span <= 10_000) return 100;
+  if (span <= 50_000) return 500;
+  return 1_000;
+}
+
+function snapToStep(value, min, max, step) {
+  const clamped = Math.max(min, Math.min(max, value));
+  const snapped = min + Math.round((clamped - min) / step) * step;
+  return Math.max(min, Math.min(max, snapped));
+}
+
 function RangeFilter({ min, max, value, onUpdate }) {
-  const step = 500;
-  const effectiveMax = max > min ? max : min + step;
-  const span = Math.max(effectiveMax - min, step);
+  const catalogMax = max > min ? max : min;
+  const step = priceStep(min, catalogMax);
+  const span = Math.max(catalogMax - min, step);
 
   const [localMin, setLocalMin] = useState(value[0] ?? min);
-  const [localMax, setLocalMax] = useState(value[1] ?? effectiveMax);
+  const [localMax, setLocalMax] = useState(value[1] ?? catalogMax);
   const [activeThumb, setActiveThumb] = useState(null);
 
   useEffect(() => {
     setLocalMin(value[0] ?? min);
-    setLocalMax(value[1] ?? effectiveMax);
-  }, [value, min, effectiveMax]);
+    setLocalMax(value[1] ?? catalogMax);
+  }, [value, min, catalogMax]);
 
-  const toPercent = (val) => ((val - min) / span) * 100;
+  const toPercent = (val) => {
+    if (span <= 0) return 0;
+    return Math.min(100, Math.max(0, ((val - min) / span) * 100));
+  };
+
+  const labelStyle = (percent) => {
+    if (percent <= 10) return { left: `${percent}%`, transform: "translateX(0)" };
+    if (percent >= 90) return { left: `${percent}%`, transform: "translateX(-100%)" };
+    return { left: `${percent}%`, transform: "translateX(-50%)" };
+  };
 
   const commitRange = (nextMin, nextMax) => {
-    const clampedMin = Math.max(min, Math.min(nextMin, effectiveMax));
-    const clampedMax = Math.max(min, Math.min(nextMax, effectiveMax));
-    const orderedMin = Math.min(clampedMin, clampedMax);
-    const orderedMax = Math.max(clampedMin, clampedMax);
+    let orderedMin = snapToStep(Math.min(nextMin, nextMax), min, catalogMax, step);
+    let orderedMax = snapToStep(Math.max(nextMin, nextMax), min, catalogMax, step);
+    if (orderedMax >= catalogMax - step / 2) orderedMax = catalogMax;
+    if (orderedMin <= min + step / 2) orderedMin = min;
     setLocalMin(orderedMin);
     setLocalMax(orderedMax);
     onUpdate([orderedMin, orderedMax]);
@@ -348,7 +371,7 @@ function RangeFilter({ min, max, value, onUpdate }) {
         <input
           type="range"
           min={min}
-          max={effectiveMax}
+          max={catalogMax}
           step={step}
           value={localMin}
           onChange={handleMinChange}
@@ -361,7 +384,7 @@ function RangeFilter({ min, max, value, onUpdate }) {
         <input
           type="range"
           min={min}
-          max={effectiveMax}
+          max={catalogMax}
           step={step}
           value={localMax}
           onChange={handleMaxChange}
@@ -373,13 +396,19 @@ function RangeFilter({ min, max, value, onUpdate }) {
         />
       </div>
 
-      <div className="flex justify-between mt-2">
-        <span className="text-[11px] text-muted">
+      <div className="relative mt-2 h-4">
+        <span
+          className="absolute text-[11px] text-muted whitespace-nowrap"
+          style={labelStyle(toPercent(localMin))}
+        >
           ₹{localMin.toLocaleString("en-IN")}
         </span>
-        <span className="text-[11px] text-muted">
-          {localMax >= effectiveMax
-            ? `₹${effectiveMax.toLocaleString("en-IN")}+`
+        <span
+          className="absolute text-[11px] text-muted whitespace-nowrap"
+          style={labelStyle(toPercent(localMax))}
+        >
+          {localMax >= catalogMax
+            ? `₹${catalogMax.toLocaleString("en-IN")}+`
             : `₹${localMax.toLocaleString("en-IN")}`}
         </span>
       </div>
