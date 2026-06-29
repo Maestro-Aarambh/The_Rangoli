@@ -235,6 +235,58 @@ def enrich_products_with_pricing(products: list[dict]) -> list[dict]:
     return visible
 
 
+def _sku_catalog_visible(product: dict, ctx: dict) -> bool:
+    if product.get("is_visible") is False:
+        return False
+    sku = _normalize_sku(product.get("sku"))
+    override = ctx["override_by_sku"].get(sku)
+    if override and override.get("isVisible") is False:
+        return False
+    return True
+
+
+def list_visible_catalogue_brands(
+    exclude: str | None = None,
+    limit: int = 6,
+) -> list[str]:
+    """Distinct brands with at least one visible, non-concealed catalogue SKU."""
+    ctx = get_pricing_context()
+    db = _get_db()
+    exclude_lower = _normalize_brand(exclude).lower() if exclude else ""
+
+    seen: dict[str, str] = {}
+    for row in db["products"].find(
+        {
+            "brand": {"$exists": True, "$nin": [None, ""]},
+            "is_concealed_part": {"$ne": True},
+            "is_visible": {"$ne": False},
+        },
+        {"sku": 1, "brand": 1, "is_visible": 1},
+    ):
+        if not _sku_catalog_visible(row, ctx):
+            continue
+        brand = _normalize_brand(row.get("brand"))
+        if not brand:
+            continue
+        key = brand.lower()
+        if exclude_lower and key == exclude_lower:
+            continue
+        seen.setdefault(key, brand)
+
+    return sorted(seen.values(), key=str.lower)[:limit]
+
+
+def format_catalogue_brand_list(brands: list[str]) -> str:
+    """Natural-language list: A; A or B; A, B, or C."""
+    if not brands:
+        return ""
+    if len(brands) == 1:
+        return brands[0]
+    if len(brands) == 2:
+        return f"{brands[0]} or {brands[1]}"
+    return ", ".join(brands[:-1]) + f", or {brands[-1]}"
+
+
 def format_price_display(product: dict) -> str:
     """Allowlist / advisor price string."""
     pricing = resolve_product_pricing(product)

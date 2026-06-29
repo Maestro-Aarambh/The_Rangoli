@@ -92,6 +92,7 @@ export function notifyNewOrderPlaced(order) {
     status: plain.status || 'pending',
     placedAt: plain.createdAt || new Date().toISOString(),
     placedBy: plain.placedBy?.name || null,
+    placedByRole: plain.placedBy?.role || null,
   };
 
   broadcastAdminEvent('order.placed', payload);

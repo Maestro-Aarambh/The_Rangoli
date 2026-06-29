@@ -8,7 +8,7 @@ import ProductOverride from '../models/productOverride.model.js';
 
 const CACHE_TTL_MS = 30_000;
 
-const SOURCE_LINES = ['faucets', 'basins', 'showers', 'sanitarywares'];
+const SOURCE_LINES = ['faucets', 'basins', 'showers', 'sanitarywares', 'accessories'];
 
 let cache = null;
 let cacheAt = 0;

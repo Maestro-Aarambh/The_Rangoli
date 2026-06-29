@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { API_BASE } from "@/config/api";
 import { useAdminOrderNotificationPush } from "@/admin/components/notifications/AdminOrderNotification";
+import { notifyAdminOrderPlaced as emitAdminOrderPlaced } from "@/admin/lib/orderNotification";
 
 export const ADMIN_ORDER_PLACED_EVENT = "admin:order-placed";
 
@@ -28,11 +29,7 @@ export default function useAdminOrderNotifications() {
         return;
       }
 
-      push(payload);
-
-      window.dispatchEvent(
-        new CustomEvent(ADMIN_ORDER_PLACED_EVENT, { detail: payload }),
-      );
+      emitAdminOrderPlaced(push, payload);
     });
 
     source.onerror = () => {

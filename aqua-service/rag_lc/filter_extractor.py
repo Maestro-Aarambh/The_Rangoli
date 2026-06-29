@@ -7,6 +7,7 @@ with_structured_output() (function calling under the hood).
 
 from __future__ import annotations
 import os
+import re
 from typing import Optional
 from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
@@ -40,6 +41,13 @@ class QueryFilters(BaseModel):
     price_min: Optional[int] = Field(None)
     space_constraint: Optional[str] = Field(None, description="compact or null")
     trap_type: Optional[str] = Field(None, description="S-Trap | P-Trap | null")
+    brand: Optional[str] = Field(
+        None,
+        description=(
+            "Catalogue brand when customer names one explicitly — e.g. Parryware, "
+            "CERA, Azaro. Null if no brand mentioned."
+        ),
+    )
     include_concealed: bool = Field(False)
     needs_clarification: bool = Field(False)
 
@@ -57,7 +65,11 @@ it. For example:
   Turn 2: "show me basin mixers"
   → finish_canonical=matte_black, price_max=8000, space_constraint=compact
 
-CATALOGUE COLLECTIONS: basins, faucets, sanitarywares, showers
+CATALOGUE COLLECTIONS: basins, faucets, sanitarywares, showers, accessories
+
+BRANDS IN CATALOGUE: Parryware, CERA, Azaro (and others on product cards).
+When the customer names a brand ("Azaro products", "Parryware taps"), set brand
+to that exact catalogue name and keep query_type=product.
 
 FINISH MAPPING:
 - "gold"/"golden"/"rose gold" → deep_rose_gold
@@ -78,6 +90,8 @@ CLASSIFICATION RULES:
 - "pedestal basin" → source_collection=basins, category_canonical="Pedestal Basin"
 - "pillar cock" → source_collection=faucets, category_canonical="Pillar Cock"
 - "bib cock" → source_collection=faucets, category_canonical="Bib Cock"
+- "show me Azaro products" / "Azaro faucets" → brand=Azaro, query_type=product
+- "Parryware basin mixer" → brand=Parryware when brand is explicit
 - When finish filter returns no results but user named a specific category,
   keep category_canonical and relax finish — never show wrong category products
 - hard water/stains/maintenance + product → query_type="both"
@@ -108,6 +122,48 @@ _PROMPT = ChatPromptTemplate.from_messages([
 
 from rag_lc.openai_config import openai_timeout_seconds
 
+_BRAND_ALIASES = {
+    "azaro": "Azaro",
+    "parryware": "Parryware",
+    "cera": "CERA",
+}
+_BRAND_RE = re.compile(
+    r"\b(azaro|parryware|cera)\b",
+    re.I,
+)
+
+
+def _sanitize_optional(value: str | None) -> str | None:
+    """LLM often returns the literal string 'null' for unset optional fields."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        cleaned = value.strip()
+        if not cleaned or cleaned.lower() in ("null", "none", "n/a", "undefined"):
+            return None
+        return cleaned
+    return value
+
+
+def _sanitize_query_filters(f: QueryFilters) -> QueryFilters:
+    f.source_collection = _sanitize_optional(f.source_collection)
+    f.finish_canonical = _sanitize_optional(f.finish_canonical)
+    f.category_canonical = _sanitize_optional(f.category_canonical)
+    f.trap_type = _sanitize_optional(f.trap_type)
+    f.space_constraint = _sanitize_optional(f.space_constraint)
+    f.brand = _sanitize_optional(f.brand)
+    if f.query_type and str(f.query_type).strip().lower() in ("null", "none"):
+        f.query_type = "product"
+    return f
+
+
+def _infer_brand_from_query(query: str) -> str | None:
+    m = _BRAND_RE.search(query or "")
+    if not m:
+        return None
+    return _BRAND_ALIASES.get(m.group(1).lower())
+
+
 _llm = ChatOpenAI(
     model="gpt-4o-mini",
     temperature=0,
@@ -133,6 +189,14 @@ def extract_filters(query: str, chat_history: list | None = None) -> QueryFilter
 def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
     """Deterministic fixes after LLM extraction."""
     import re
+
+    f = _sanitize_query_filters(f)
+
+    inferred_brand = _infer_brand_from_query(query)
+    if inferred_brand:
+        f.brand = inferred_brand
+        f.query_type = "product" if f.query_type != "both" else f.query_type
+        f.needs_clarification = False
 
     from rag.category_inference import apply_sanitaryware_category, infer_sanitaryware_category
     from rag.guardrails import is_educational_knowledge_query, is_finish_choice_query, is_in_scope, is_product_focused_query
@@ -193,10 +257,11 @@ def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
         f.query_type = "knowledge"
         f.needs_clarification = False
 
-    return f
+    return _sanitize_query_filters(f)
 
 
 def filters_to_mongo(f: QueryFilters) -> dict:
+    f = _sanitize_query_filters(f)
     mongo = {}
     if f.source_collection:
         mongo["source_collection"] = {"$eq": f.source_collection}
@@ -206,6 +271,8 @@ def filters_to_mongo(f: QueryFilters) -> dict:
         mongo["finish_canonical"] = {"$eq": f.finish_canonical}
     if f.trap_type:
         mongo["trap_type"] = {"$eq": f.trap_type}
+    if f.brand:
+        mongo["brand"] = {"$eq": f.brand}
     if f.price_max or f.price_min:
         price = {}
         if f.price_min:

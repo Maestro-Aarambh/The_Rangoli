@@ -69,6 +69,8 @@ def _extract_ui_products(context_docs: list) -> list[dict]:
         meta = doc.metadata or {}
         if meta.get("_source") != "product":
             continue
+        if meta.get("isVisible") is False or meta.get("is_visible") is False:
+            continue
         products.append({
             "sku":                meta.get("sku", ""),
             "name":               meta.get("name", ""),
@@ -86,6 +88,36 @@ def _extract_ui_products(context_docs: list) -> list[dict]:
             "images":             meta.get("images"),
         })
     return products
+
+
+def _no_visible_products_reply(filters, user_input: str) -> str:
+    from rag.pricing import format_catalogue_brand_list, list_visible_catalogue_brands
+
+    brand = (filters.brand or "").strip()
+    alt_brands = list_visible_catalogue_brands(exclude=brand or None)
+    alt_label = format_catalogue_brand_list(alt_brands)
+
+    if brand:
+        if alt_label:
+            return (
+                f"We don't currently have any {brand} products available in our showroom catalogue. "
+                f"You can ask about {alt_label} options, or visit The Rangoli to check latest availability."
+            )
+        return (
+            f"We don't currently have any {brand} products available in our showroom catalogue. "
+            "Visit The Rangoli to check latest availability."
+        )
+
+    if alt_label:
+        return (
+            "I couldn't find a matching product in our current catalogue right now. "
+            f"We currently carry {alt_label} — try a different finish or product type, "
+            "or ask at the showroom."
+        )
+    return (
+        "I couldn't find a matching product in our current catalogue right now. "
+        "Try a different brand, finish, or product type — or ask at the showroom."
+    )
 
 
 def _trim_history(history: list[dict], max_messages: int = 20) -> list[dict]:
@@ -348,6 +380,39 @@ def handle_turn(
     )
 
     raw_products = _extract_ui_products(context_docs)
+
+    product_browse = (
+        filters.query_type in ("product", "both")
+        or bool(filters.brand)
+        or guard.get("catalog_browse", False)
+    )
+    if (
+        not raw_products
+        and product_browse
+        and not knowledge_only
+        and filters.query_type != "knowledge"
+    ):
+        response = _no_visible_products_reply(filters, user_input)
+        history.append({"role": "user",      "content": user_input})
+        history.append({"role": "assistant",  "content": response})
+        return {
+            "reply":    response,
+            "history":  _trim_history(history),
+            "products": [],
+            "action":   None,
+            "session_profile": _session_profile,
+            "meta": {
+                "engine":          "langchain",
+                "query_type":      filters.query_type,
+                "knowledge_only":  knowledge_only,
+                "filter_first":    retrieval_plan["filter_first"],
+                "vector_query":    vector_query,
+                "no_catalog_hits": True,
+                "brand":           filters.brand,
+                "docs_total":      len(context_docs),
+                "web_knowledge_used": web_knowledge_used,
+            },
+        }
 
     cards_only = (
         wants_product_cards_only(

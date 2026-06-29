@@ -15,6 +15,7 @@ const LINE_LABELS = {
   basins: 'Basins',
   showers: 'Showers',
   sanitarywares: 'Sanitaryware',
+  accessories: 'Accessories',
 };
 
 function serializeRule(doc) {

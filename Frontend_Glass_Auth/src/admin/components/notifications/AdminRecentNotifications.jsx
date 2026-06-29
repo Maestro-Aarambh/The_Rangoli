@@ -65,6 +65,11 @@ export default function AdminRecentNotifications() {
                           ? ` · ${payload.itemCount} item${payload.itemCount !== 1 ? "s" : ""}`
                           : ""}
                       </p>
+                      {payload.placedBy && (
+                        <p className="text-[10px] text-slate-500 mt-0.5 truncate">
+                          Placed by {payload.placedBy}
+                        </p>
+                      )}
                       <span className="text-[11px] font-semibold text-slate-500 group-hover:text-slate-900 mt-1 inline-block">
                         Open order →
                       </span>

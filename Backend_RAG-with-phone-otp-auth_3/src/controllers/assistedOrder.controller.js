@@ -227,6 +227,12 @@ export async function submitAssistedEnquiry(req, res, next) {
       message: 'Quote request placed for customer.',
       id: order._id,
       uuid: order.uuid,
+      total: order.total,
+      itemCount: resolvedItems.reduce((sum, i) => sum + (Number(i.qty) || 1), 0),
+      placedBy: {
+        name: actor.name,
+        role: resolveUserRole(actor),
+      },
       customer: serializeCustomer(customer),
     });
   } catch (err) {

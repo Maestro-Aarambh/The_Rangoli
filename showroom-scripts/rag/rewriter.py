@@ -42,7 +42,7 @@ FINISH SYNONYMS (map customer words → finish_canonical filter):
 - "silver", "nickel", "stainless look" → chrome (closest catalogue match)
 - "cream", "off white" → ivory
 
-BRANDS: Parryware, CERA (only brands in catalogue — no others)
+BRANDS: Parryware, CERA, Azaro — set brand filter when the customer names one explicitly.
 
 INDIAN PLUMBING TERMS TO KNOW:
 - commode / pot / EWC / WC = toilet / water closet
@@ -177,8 +177,8 @@ RULES:
    "concealed", "in-wall", "rough-in part", "diverter body", or similar —
    meaning they are a plumber/contractor specifically sourcing internal parts.
    Default to false for all normal product browsing queries.
-9. Only set brand filter to Parryware or CERA when the customer explicitly asks
-   for that brand. Never filter for brands outside the catalogue.
+9. Set brand filter when the customer explicitly asks for a catalogue brand
+   (Parryware, CERA, Azaro, etc.). Use the exact brand name from the catalogue.
 10. SPACE CONSTRAINTS — when the customer mentions small/compact bathroom, tight
     space, limited space, or similar:
     - Set space_constraint to "compact".

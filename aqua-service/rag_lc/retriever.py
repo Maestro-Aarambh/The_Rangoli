@@ -23,7 +23,6 @@ from pydantic import Field
 
 from rag.retrieval_strategy import filter_fallback_chain, retrieval_limits
 
-_client = MongoClient(os.environ["MONGO_URI"])
 _db = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]
 
 _product_embeddings = VoyageAIEmbeddings(
@@ -131,6 +130,109 @@ class FixedQueryReranker(BaseDocumentCompressor):
         return _reranker.compress_documents(documents, self.rerank_query or query, callbacks)
 
 
+def _rows_to_product_documents(rows: list[dict]) -> list[Document]:
+    docs: list[Document] = []
+    for row in rows:
+        docs.append(
+            Document(
+                page_content=row.get("advisor_context") or row.get("embedding_text") or "",
+                metadata={
+                    **row,
+                    "_source": "product",
+                },
+            )
+        )
+    return docs
+
+
+def _brand_fallback_retrieve(query: str, brand_eq: str, k: int) -> list[Document]:
+    """Use the custom vector retriever when LangChain path returns no brand hits."""
+    from rag.retriever import retrieve
+
+    rows = retrieve(
+        query,
+        filters={"brand": {"$eq": brand_eq}},
+        top_k=k,
+        candidates=max(k * 8, 40),
+    )
+    return _rows_to_product_documents(rows)
+
+
+def _normalize_sku(sku: str | None) -> str:
+    return (sku or "").strip().upper()
+
+
+def _load_visibility_flags(skus: list[str]) -> dict[str, bool]:
+    """Mongo is_visible — LangChain vector metadata often omits this field."""
+    normalized = [_normalize_sku(s) for s in skus if _normalize_sku(s)]
+    if not normalized:
+        return {}
+    flags: dict[str, bool] = {}
+    for row in _db["products"].find(
+        {"sku": {"$in": normalized}},
+        {"sku": 1, "is_visible": 1},
+    ):
+        flags[_normalize_sku(row.get("sku"))] = row.get("is_visible") is not False
+    return flags
+
+
+def _is_catalog_visible(payload: dict, visibility_flags: dict[str, bool]) -> bool:
+    sku = _normalize_sku(payload.get("sku"))
+    if sku and sku in visibility_flags and not visibility_flags[sku]:
+        return False
+    if payload.get("is_visible") is False:
+        return False
+    return payload.get("isVisible", True) is not False
+
+
+def _finalize_visible_product_docs(product_docs: list[Document]) -> list[Document]:
+    """Apply Mongo visibility + pricing overrides; drop admin-hidden SKUs."""
+    if not product_docs:
+        return []
+
+    skus = [_normalize_sku((doc.metadata or {}).get("sku")) for doc in product_docs]
+    visibility_flags = _load_visibility_flags([s for s in skus if s])
+
+    from rag.pricing import enrich_product_with_pricing, patch_advisor_context_price_text
+
+    visible: list[Document] = []
+    for doc in product_docs:
+        payload = dict(doc.metadata or {})
+        sku = _normalize_sku(payload.get("sku"))
+        if sku and sku in visibility_flags:
+            payload["is_visible"] = visibility_flags[sku]
+        if not _is_catalog_visible(payload, visibility_flags):
+            continue
+
+        payload["advisor_context"] = doc.page_content or ""
+        try:
+            priced = enrich_product_with_pricing(payload)
+        except Exception as exc:
+            print(f"[pricing] LangChain metadata enrich failed: {exc}", flush=True)
+            priced = payload
+
+        if not priced.get("isVisible", True):
+            continue
+
+        doc.page_content = patch_advisor_context_price_text(
+            doc.page_content or "", priced,
+        )
+        doc.metadata.update({
+            "price":             priced.get("effectivePrice"),
+            "listPrice":         priced.get("listPrice"),
+            "effectivePrice":    priced.get("effectivePrice"),
+            "discountPercent":   priced.get("discountPercent", 0),
+            "hasDiscount":       priced.get("hasDiscount", False),
+            "brand":             priced.get("brand") or payload.get("brand"),
+            "source_collection": priced.get("source_collection") or payload.get("source_collection"),
+            "isVisible":         priced.get("isVisible", True),
+            "is_visible":        payload.get("is_visible", True),
+            "_source":           "product",
+        })
+        visible.append(doc)
+    return visible
+
+
 class AquaRetriever(BaseRetriever):
     """Vector search with Mongo pre-filter and adaptive candidate pool."""
 
@@ -171,32 +273,24 @@ class AquaRetriever(BaseRetriever):
             product_docs = [
                 doc for doc in product_docs
                 if doc.metadata.get("is_visible") is not False
-            ][:k]
+            ]
 
-            try:
-                from rag.pricing import enrich_product_with_pricing, patch_advisor_context_price_text
-                for doc in product_docs:
-                    payload = dict(doc.metadata or {})
-                    payload["advisor_context"] = doc.page_content or ""
-                    priced = enrich_product_with_pricing(payload)
-                    doc.page_content = patch_advisor_context_price_text(
-                        doc.page_content or "", priced,
-                    )
-                    doc.metadata.update({
-                        "price":             priced.get("effectivePrice"),
-                        "listPrice":         priced.get("listPrice"),
-                        "effectivePrice":    priced.get("effectivePrice"),
-                        "discountPercent":   priced.get("discountPercent", 0),
-                        "hasDiscount":       priced.get("hasDiscount", False),
-                        "brand":             priced.get("brand") or payload.get("brand"),
-                        "source_collection": priced.get("source_collection") or payload.get("source_collection"),
-                    })
-            except Exception as exc:
-                print(f"[pricing] LangChain metadata enrich failed: {exc}", flush=True)
+            brand_eq = (self.mongo_filter.get("brand") or {}).get("$eq")
+            if brand_eq:
+                brand_lower = str(brand_eq).lower()
+                with_brand_meta = [
+                    doc for doc in product_docs
+                    if str(doc.metadata.get("brand") or "").lower() == brand_lower
+                ]
+                # LangChain metadata may omit brand even when Atlas pre-filter matched.
+                product_docs = with_brand_meta if with_brand_meta else product_docs
 
-            for doc in product_docs:
-                doc.metadata["_source"] = "product"
-                docs.append(doc)
+            if not product_docs and brand_eq:
+                product_docs = _brand_fallback_retrieve(query, brand_eq, search_k)
+
+            product_docs = _finalize_visible_product_docs(product_docs[:search_k])[:k]
+
+            docs.extend(product_docs)
 
         knowledge_retriever = KnowledgeContextRetriever(top_k=self.knowledge_k)
         docs.extend(knowledge_retriever.invoke(query))

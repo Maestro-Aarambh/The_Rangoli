@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/theme";
 import { ChatProvider, useChat } from "@/context/ChatContext";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
+import AdminOrderNotificationsGate from "@/admin/components/notifications/AdminOrderNotificationsGate";
 import { MobileOverlayProvider } from "@/context/MobileOverlayContext";
 import CartDrawer from "@/components/CartDrawer";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -112,9 +113,11 @@ export default function App() {
       <BrowserRouter>
         <ChatProvider>
           <AuthProvider>
-            <CartProvider>
-              <AppShell />
-            </CartProvider>
+            <AdminOrderNotificationsGate>
+              <CartProvider>
+                <AppShell />
+              </CartProvider>
+            </AdminOrderNotificationsGate>
           </AuthProvider>
         </ChatProvider>
       </BrowserRouter>

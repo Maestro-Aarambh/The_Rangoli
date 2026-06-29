@@ -19,8 +19,21 @@ import {
   updatePricingRule,
   updateProductOverride,
 } from '../controllers/adminPricing.controller.js';
+import {
+  createProduct,
+  deleteProduct,
+  getProductBySku,
+  getProductMeta,
+  listProductChanges,
+  retryProductRagSync,
+  revertProductChange,
+  searchAdminCatalogProducts,
+  updateProduct,
+  uploadProductImages,
+} from '../controllers/adminProduct.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/admin.middleware.js';
+import { uploadMultiple } from '../util/upload.util.js';
 
 const router = Router();
 
@@ -43,5 +56,16 @@ router.patch('/admin/pricing/rules/:id', updatePricingRule);
 router.delete('/admin/pricing/rules/:id', deletePricingRule);
 router.get('/admin/pricing/products', searchCatalogProducts);
 router.patch('/admin/pricing/products/:sku', updateProductOverride);
+
+router.get('/admin/products/meta', getProductMeta);
+router.get('/admin/products/changes', listProductChanges);
+router.get('/admin/products/catalog', searchAdminCatalogProducts);
+router.get('/admin/products/:sku', getProductBySku);
+router.post('/admin/products', uploadMultiple('images', 10), createProduct);
+router.patch('/admin/products/:sku', uploadMultiple('images', 10), updateProduct);
+router.delete('/admin/products/:sku', deleteProduct);
+router.post('/admin/products/changes/:id/revert', revertProductChange);
+router.post('/admin/products/:sku/sync-rag', retryProductRagSync);
+router.post('/admin/products/:sku/images', uploadMultiple('images', 10), uploadProductImages);
 
 export default router;

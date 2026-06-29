@@ -56,7 +56,12 @@ function NotificationToast({ item, onDismiss, onView }) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-slate-900 leading-tight">New order placed</p>
+          <p className="text-sm font-bold text-slate-900 leading-tight">
+            {payload.placedBy ? "Order placed for customer" : "New order placed"}
+          </p>
+          {payload.placedBy && (
+            <p className="text-[11px] text-slate-500 mt-0.5">by {payload.placedBy}</p>
+          )}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-mono font-semibold text-slate-800">
               {ref}
@@ -183,6 +188,12 @@ export function useAdminOrderNotificationPush() {
     throw new Error("useAdminOrderNotificationPush must be used within AdminOrderNotificationProvider");
   }
   return ctx.push;
+}
+
+/** Returns push fn when admin notification provider is mounted; otherwise null. */
+export function useAdminOrderNotificationPushOptional() {
+  const ctx = useContext(AdminOrderNotificationContext);
+  return ctx?.push ?? null;
 }
 
 export function useAdminOrderNotificationStore() {

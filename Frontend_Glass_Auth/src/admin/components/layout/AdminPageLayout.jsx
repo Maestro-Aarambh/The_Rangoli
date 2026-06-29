@@ -1,13 +1,7 @@
 import { AdminTooltipProvider } from "@/admin/components/shared/AdminTooltip";
 import AdminSidebar from "@/admin/components/layout/AdminSidebar";
-import {
-  AdminOrderNotificationProvider,
-} from "@/admin/components/notifications/AdminOrderNotification";
-import useAdminOrderNotifications from "@/admin/hooks/useAdminOrderNotifications";
 
-function AdminLayoutContent({ children }) {
-  useAdminOrderNotifications();
-
+export default function AdminPageLayout({ children }) {
   return (
     <AdminTooltipProvider>
       <div className="min-h-screen bg-slate-100 pt-18">
@@ -19,13 +13,5 @@ function AdminLayoutContent({ children }) {
         </div>
       </div>
     </AdminTooltipProvider>
-  );
-}
-
-export default function AdminPageLayout({ children }) {
-  return (
-    <AdminOrderNotificationProvider>
-      <AdminLayoutContent>{children}</AdminLayoutContent>
-    </AdminOrderNotificationProvider>
   );
 }

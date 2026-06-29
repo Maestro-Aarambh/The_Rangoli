@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Percent, RefreshCw, Search, Tag } from "lucide-react";
 import AdminConfirmDialog from "@/admin/components/shared/AdminConfirmDialog";
 import BrandSearchField from "@/admin/components/pricing/BrandSearchField";
@@ -21,6 +21,12 @@ const EMPTY_RULE = {
   label: "",
 };
 
+function hasPriceOverride(product) {
+  const o = product?.override;
+  if (!o) return false;
+  return o.salePrice != null || o.discountPercent != null;
+}
+
 export default function PricingManagementPage() {
   const [rules, setRules] = useState([]);
   const [brandLines, setBrandLines] = useState([]);
@@ -35,6 +41,17 @@ export default function PricingManagementPage() {
   const [ruleForm, setRuleForm] = useState(EMPTY_RULE);
   const [deleteRuleId, setDeleteRuleId] = useState(null);
   const [savingSku, setSavingSku] = useState(null);
+  const visibilitySaveRef = useRef(new Set());
+
+  const refreshProducts = useCallback(async () => {
+    const prodRes = await searchAdminProducts({
+      search: searchApplied,
+      page: productPage,
+      limit: 20,
+    });
+    setProducts(prodRes.products || []);
+    setPagination(prodRes.pagination || { pages: 1, total: 0 });
+  }, [searchApplied, productPage]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -108,6 +125,7 @@ export default function PricingManagementPage() {
         ...ruleForm,
         brand: ruleForm.brand.trim(),
         discountPercent: Number(ruleForm.discountPercent),
+        active: true,
       });
       setRuleForm(EMPTY_RULE);
       setBrandLines([]);
@@ -142,11 +160,44 @@ export default function PricingManagementPage() {
     setError("");
     try {
       await updateProductOverride(sku, patch);
-      await loadAll();
+      await refreshProducts();
     } catch (err) {
       setError(err.message);
     } finally {
       setSavingSku(null);
+    }
+  };
+
+  const handleVisibilityToggle = async (product) => {
+    const { sku } = product;
+    if (visibilitySaveRef.current.has(sku)) return;
+
+    const nextVisible = !product.isVisible;
+    visibilitySaveRef.current.add(sku);
+    setError("");
+
+    setProducts((prev) =>
+      prev.map((p) =>
+        p.sku === sku
+          ? {
+              ...p,
+              isVisible: nextVisible,
+              override: { ...(p.override || {}), isVisible: nextVisible },
+            }
+          : p
+      )
+    );
+
+    try {
+      await updateProductOverride(sku, { isVisible: nextVisible });
+      await refreshProducts();
+    } catch (err) {
+      setProducts((prev) =>
+        prev.map((p) => (p.sku === sku ? product : p))
+      );
+      setError(err.message);
+    } finally {
+      visibilitySaveRef.current.delete(sku);
     }
   };
 
@@ -156,7 +207,8 @@ export default function PricingManagementPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">Pricing & visibility</h1>
           <p className="text-sm text-slate-600 mt-1">
-            Brand and line discounts apply automatically on the site, checkout, and Aqua.
+            Brand and line discounts apply automatically on the site, checkout, and Aqua when a rule is{" "}
+            <span className="font-medium text-slate-800">Active</span>.
           </p>
         </div>
         <button
@@ -278,7 +330,12 @@ export default function PricingManagementPage() {
                 </tr>
               )}
               {rules.map((rule) => (
-                <tr key={rule.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                <tr
+                  key={rule.id}
+                  className={`border-b border-slate-100 hover:bg-slate-50/50 ${
+                    !rule.active ? "opacity-60" : ""
+                  }`}
+                >
                   <td className="px-5 py-3 font-medium text-slate-900">{rule.brand}</td>
                   <td className="px-3 py-3 text-slate-600">
                     {rule.scope === "brand" ? "All lines" : rule.lineLabel || rule.source_collection}
@@ -297,15 +354,32 @@ export default function PricingManagementPage() {
                   <td className="px-3 py-3">
                     <button
                       type="button"
-                      onClick={() => handleToggleRule(rule)}
-                      className={`text-xs font-semibold px-2 py-1 rounded ${
+                      role="switch"
+                      aria-checked={rule.active}
+                      aria-label={
                         rule.active
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-slate-200 text-slate-600"
+                          ? `${rule.brand} discount active`
+                          : `${rule.brand} discount inactive — turn on to apply`
+                      }
+                      title={rule.active ? "Discount is live" : "Turn on to apply this discount"}
+                      onClick={() => handleToggleRule(rule)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 transition-colors duration-150 ${
+                        rule.active
+                          ? "border-emerald-500 bg-emerald-500"
+                          : "border-slate-300 bg-slate-200"
                       }`}
                     >
-                      {rule.active ? "On" : "Off"}
+                      <span
+                        className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                          rule.active ? "translate-x-[1.35rem]" : "translate-x-0.5"
+                        }`}
+                      />
                     </button>
+                    {!rule.active && (
+                      <p className="text-[10px] text-amber-700 mt-1 max-w-[5.5rem] leading-tight">
+                        Off — not applied
+                      </p>
+                    )}
                   </td>
                   <td className="px-5 py-3 text-right">
                     <button
@@ -420,24 +494,30 @@ export default function PricingManagementPage() {
                   <td className="px-3 py-3">
                     <button
                       type="button"
-                      disabled={savingSku === p.sku}
-                      onClick={() => handleProductPatch(p.sku, { isVisible: !p.isVisible })}
-                      className={`text-xs font-semibold px-2 py-1 rounded ${
+                      role="switch"
+                      aria-checked={p.isVisible}
+                      aria-label={p.isVisible ? "Product visible on site" : "Product hidden from site"}
+                      onClick={() => handleVisibilityToggle(p)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 transition-colors duration-150 ${
                         p.isVisible
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-red-100 text-red-800"
+                          ? "border-emerald-500 bg-emerald-500"
+                          : "border-slate-300 bg-slate-200"
                       }`}
                     >
-                      {p.isVisible ? "Shown" : "Hidden"}
+                      <span
+                        className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                          p.isVisible ? "translate-x-[1.35rem]" : "translate-x-0.5"
+                        }`}
+                      />
                     </button>
                   </td>
                   <td className="px-5 py-3">
-                    {p.override && (
+                    {hasPriceOverride(p) && (
                       <button
                         type="button"
                         disabled={savingSku === p.sku}
                         onClick={() => handleProductPatch(p.sku, { clearOverride: true })}
-                        className="text-xs text-slate-600 hover:underline"
+                        className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline disabled:opacity-50"
                       >
                         Clear
                       </button>
