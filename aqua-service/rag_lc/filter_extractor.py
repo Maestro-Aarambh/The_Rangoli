@@ -21,7 +21,7 @@ class QueryFilters(BaseModel):
         description="product | knowledge | both | out_of_scope"
     )
     source_collection: Optional[str] = Field(
-        None, description="basins | faucets | sanitarywares | showers | null"
+        None, description="basins | faucets | sanitarywares | showers | accessories | null"
     )
     finish_canonical: Optional[str] = Field(
         None,
@@ -46,6 +46,13 @@ class QueryFilters(BaseModel):
         description=(
             "Catalogue brand when customer names one explicitly — e.g. Parryware, "
             "CERA, Azaro. Null if no brand mentioned."
+        ),
+    )
+    product_type: Optional[str] = Field(
+        None,
+        description=(
+            "Accessory sub-type when named — e.g. Towel Rack, Towel Ring, Soap Dish, "
+            "Health Faucet, Connection Pipe, Grating. Null if not specified."
         ),
     )
     include_concealed: bool = Field(False)
@@ -90,6 +97,12 @@ CLASSIFICATION RULES:
 - "pedestal basin" → source_collection=basins, category_canonical="Pedestal Basin"
 - "pillar cock" → source_collection=faucets, category_canonical="Pillar Cock"
 - "bib cock" → source_collection=faucets, category_canonical="Bib Cock"
+- "towel rack"/"towel racks" → source_collection=accessories, product_type="Towel Rack"
+- "towel ring"/"towel rings" → source_collection=accessories, product_type="Towel Ring"
+- "soap dish" → source_collection=accessories, product_type="Soap Dish"
+- "health faucet"/"jet spray" → source_collection=accessories, product_type="Health Faucet"
+- "connection pipe" → source_collection=accessories, product_type="Connection Pipe"
+- "bathroom accessories"/"accessories" → source_collection=accessories
 - "show me Azaro products" / "Azaro faucets" → brand=Azaro, query_type=product
 - "Parryware basin mixer" → brand=Parryware when brand is explicit
 - When finish filter returns no results but user named a specific category,
@@ -132,6 +145,24 @@ _BRAND_RE = re.compile(
     re.I,
 )
 
+_ACCESSORY_RULES = [
+    (re.compile(r"\btowel\s+racks?\b", re.I), "accessories", "Towel Rack"),
+    (re.compile(r"\btowel\s+rings?\b", re.I), "accessories", "Towel Ring"),
+    (re.compile(r"\bsoap\s+dishes?\b", re.I), "accessories", "Soap Dish"),
+    (re.compile(r"\bhealth\s+faucets?\b", re.I), "accessories", "Health Faucet"),
+    (re.compile(r"\bconnection\s+pipes?\b", re.I), "accessories", "Connection Pipe"),
+    (re.compile(r"\bgratings?\b", re.I), "accessories", "Grating"),
+    (re.compile(r"\btowel\b", re.I), "accessories", None),
+    (re.compile(r"\baccessories\b|\bbathroom\s+accessories\b", re.I), "accessories", None),
+]
+
+
+def _infer_accessories_from_query(query: str) -> tuple[str, str | None] | None:
+    for pattern, collection, product_type in _ACCESSORY_RULES:
+        if pattern.search(query or ""):
+            return collection, product_type
+    return None
+
 
 def _sanitize_optional(value: str | None) -> str | None:
     """LLM often returns the literal string 'null' for unset optional fields."""
@@ -152,6 +183,7 @@ def _sanitize_query_filters(f: QueryFilters) -> QueryFilters:
     f.trap_type = _sanitize_optional(f.trap_type)
     f.space_constraint = _sanitize_optional(f.space_constraint)
     f.brand = _sanitize_optional(f.brand)
+    f.product_type = _sanitize_optional(f.product_type)
     if f.query_type and str(f.query_type).strip().lower() in ("null", "none"):
         f.query_type = "product"
     return f
@@ -195,6 +227,15 @@ def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
     inferred_brand = _infer_brand_from_query(query)
     if inferred_brand:
         f.brand = inferred_brand
+        f.query_type = "product" if f.query_type != "both" else f.query_type
+        f.needs_clarification = False
+
+    inferred_accessory = _infer_accessories_from_query(query)
+    if inferred_accessory:
+        coll, product_type = inferred_accessory
+        f.source_collection = coll
+        if product_type:
+            f.product_type = product_type
         f.query_type = "product" if f.query_type != "both" else f.query_type
         f.needs_clarification = False
 
@@ -273,6 +314,8 @@ def filters_to_mongo(f: QueryFilters) -> dict:
         mongo["trap_type"] = {"$eq": f.trap_type}
     if f.brand:
         mongo["brand"] = {"$eq": f.brand}
+    if f.product_type:
+        mongo["type"] = {"$eq": f.product_type}
     if f.price_max or f.price_min:
         price = {}
         if f.price_min:

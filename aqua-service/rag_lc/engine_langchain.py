@@ -330,7 +330,7 @@ def handle_turn(
     if filters.needs_clarification or filters.query_type == "out_of_scope":
         clarification = (
             "What specific type of bathroom product are you looking for — "
-            "a basin, faucet, toilet, or shower?"
+            "a basin, faucet, toilet, shower, or accessories like towel racks?"
             if filters.needs_clarification
             else (
                 "I'm Aqua at The Rangoli — I help with bathroom products, "

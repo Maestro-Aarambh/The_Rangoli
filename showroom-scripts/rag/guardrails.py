@@ -139,6 +139,7 @@ _IN_SCOPE_RE = re.compile(
     r"finish|matte\s*black|shiny\s*black|\bblack\b|rose\s*gold|gun\s*metal|ivory|silver|nickel|brass|"
     r"basin\s*mixer|pillar\s*cock|bib\s*cock|angle\s*valve|stop\s*cock|"
     r"health\s*faucet|jet\s*spray|cp\s*fitting|"
+    r"towel|accessories|accessory|soap\s*dish|grating|"
     r"small\s*bathroom|compact\s*bath|powder\s*room|"
     r"color|colour|shade|tone|palette|match|goes\s+with|coordinate|complement|"
     r"aesthetic|decor|design|style|look|theme|modern|minimal|sleek|contemporary|"

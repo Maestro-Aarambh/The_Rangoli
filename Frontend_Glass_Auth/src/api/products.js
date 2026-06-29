@@ -57,7 +57,7 @@ async function fetchJson(url, { ttl } = {}) {
 
 /**
  * Get products for a category with optional filters and page.
- * category: "faucets" | "basins" | "showers"
+ * category: "faucets" | "basins" | "showers" | "sanitaryware" | "accessories"
  */
 export async function getProducts(category, filters = {}, page = 1) {
   const { price, filterOrder, ...rest } = filters;
@@ -136,8 +136,13 @@ export async function searchProducts(q, limit = 12, page = 1, { signal } = {}) {
   return json;
 }
 
-// Get dynamic filter options for a category
-export async function getFilters(category) {
+// Get dynamic filter options for a category (always fresh — admin catalogue changes often)
+export async function getFilters(category, { force = false } = {}) {
   const url = `${BASE}/${category}/filters`;
-  return fetchJson(url, { ttl: CACHE_TTL.filters });
+  if (force) cache.delete(url);
+
+  const res = await fetch(url, { credentials: "include", cache: "no-store" });
+  if (!res.ok) throw new Error(`Request failed: ${res.status} ${url}`);
+
+  return res.json();
 }

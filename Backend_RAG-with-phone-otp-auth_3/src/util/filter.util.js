@@ -6,12 +6,14 @@
 
 const FILTER_CACHE_MS = 5 * 60 * 1000;
 
+const filterCacheRegistry = [];
+
 /** In-memory filter cache factory (one instance per controller module). */
 export function createFilterCache() {
   let cache = null;
   let cacheAt = 0;
 
-  return {
+  const api = {
     get() {
       if (cache && Date.now() - cacheAt < FILTER_CACHE_MS) return cache;
       return null;
@@ -25,11 +27,26 @@ export function createFilterCache() {
       cacheAt = 0;
     },
   };
+
+  filterCacheRegistry.push(api);
+  return api;
+}
+
+/** Call after catalogue mutations so filter option lists stay in sync. */
+export function invalidateAllCatalogFilterCaches() {
+  for (const cache of filterCacheRegistry) {
+    cache.clear();
+  }
 }
 
 export function sendFilterResponse(res, payload) {
-  res.set('Cache-Control', 'public, max-age=300');
+  res.set('Cache-Control', 'no-store');
   return res.status(200).json(payload);
+}
+
+/** Collapse whitespace so "Stainless  Steel" and "Stainless Steel" merge in filters. */
+function normalizeFilterValue(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ');
 }
 
 /** Non-empty top-level field values (brand, finish, collection, …). */
@@ -38,12 +55,20 @@ export async function fieldDistinct(model, field, baseMatch = {}) {
     ...baseMatch,
     [field]: { $exists: true, $nin: [null, ''] },
   });
-  return values.filter(Boolean).sort((a, b) => String(a).localeCompare(String(b)));
+  const seen = new Set();
+  const merged = [];
+  for (const value of values.filter(Boolean)) {
+    const text = normalizeFilterValue(value);
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    merged.push(text);
+  }
+  return merged.sort((a, b) => String(a).localeCompare(String(b)));
 }
 
 /**
  * Distinct attribute values for one {k,v} key.
- * Only includes values present on documents that would match a list filter.
+ * Merges top-level document fields and attributes[] — admin create may use either.
  */
 export async function attrDistinct(model, key, baseMatch = {}) {
   const result = await model.aggregate([
@@ -75,7 +100,40 @@ export async function attrDistinct(model, key, baseMatch = {}) {
     { $sort: { _id: 1 } },
   ]);
 
-  return result.map((r) => r._id).filter(Boolean);
+  const fromAttrs = result.map((r) => r._id).filter(Boolean);
+  const fromField = await fieldDistinct(model, key, baseMatch);
+
+  const seen = new Set();
+  const merged = [];
+  for (const value of [...fromField, ...fromAttrs]) {
+    const text = normalizeFilterValue(value);
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    merged.push(text);
+  }
+  return merged.sort((a, b) => String(a).localeCompare(String(b)));
+}
+
+function whitespaceFlexibleRegex(value) {
+  const normalized = normalizeFilterValue(value);
+  if (!normalized) return null;
+  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${escaped.replace(/\s+/g, '\\s+')}$`, 'i');
+}
+
+function attrOrFieldMatchClause(key, values) {
+  const list = [...new Set([].concat(values).map(normalizeFilterValue).filter(Boolean))];
+  if (!list.length) return null;
+
+  const orClauses = [];
+  for (const val of list) {
+    const re = whitespaceFlexibleRegex(val);
+    if (!re) continue;
+    orClauses.push({ [key]: { $regex: re } });
+    orClauses.push({ attributes: { $elemMatch: { k: key, v: { $regex: re } } } });
+  }
+  if (!orClauses.length) return null;
+  return orClauses.length === 1 ? orClauses[0] : { $or: orClauses };
 }
 
 export async function priceRange(model, baseMatch = {}) {
@@ -165,9 +223,8 @@ export function collectFilterClauses(reqQuery, fieldKeys, attrKeys) {
     if (!reqQuery[key]) continue;
     for (const raw of queryParamList(reqQuery[key])) {
       const values = expandAttrFilterValues(key, [raw]);
-      clauses.push({
-        attributes: { $elemMatch: { k: key, v: { $in: values } } },
-      });
+      const clause = attrOrFieldMatchClause(key, values);
+      if (clause) clauses.push(clause);
     }
   }
 
@@ -245,22 +302,27 @@ function productMatchesFilterEntry(entry, attrKeys) {
   if (attrKeys.includes(entry.id)) {
     const values = expandAttrFilterValues(entry.id, [entry.value]);
     return {
-      $gt: [
+      $or: [
+        { $in: [`$${entry.id}`, values] },
         {
-          $size: {
-            $filter: {
-              input: { $ifNull: ['$attributes', []] },
-              as: 'attr',
-              cond: {
-                $and: [
-                  { $eq: ['$$attr.k', entry.id] },
-                  { $in: ['$$attr.v', values] },
-                ],
+          $gt: [
+            {
+              $size: {
+                $filter: {
+                  input: { $ifNull: ['$attributes', []] },
+                  as: 'attr',
+                  cond: {
+                    $and: [
+                      { $eq: ['$$attr.k', entry.id] },
+                      { $in: ['$$attr.v', values] },
+                    ],
+                  },
+                },
               },
             },
-          },
+            0,
+          ],
         },
-        0,
       ],
     };
   }
@@ -429,9 +491,10 @@ export function applyAttributeFilters(query, reqQuery, attrKeys) {
     const values = expandAttrFilterValues(key, queryParamList(reqQuery[key]));
     if (!values.length) continue;
 
+    const clause = attrOrFieldMatchClause(key, values);
+    if (!clause) continue;
+
     query.$and = query.$and || [];
-    query.$and.push({
-      attributes: { $elemMatch: { k: key, v: { $in: values } } },
-    });
+    query.$and.push(clause);
   }
 }

@@ -20,4 +20,9 @@ export const navCategories = [
     to: "/sanitaryware",
     outcome: "Choose WC suites that stay quiet, clean, and dependable for years",
   },
+  {
+    label: "Accessories",
+    to: "/accessories",
+    outcome: "Connection pipes, health faucets, and the finishing parts every install needs",
+  },
 ];

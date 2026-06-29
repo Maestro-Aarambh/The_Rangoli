@@ -98,6 +98,10 @@ function inferCategory(source, type, explicit) {
   return SOURCE_FALLBACK_CATEGORY[source] || 'Product';
 }
 
+function normalizeSpecText(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ');
+}
+
 function buildAttributes(body, source) {
   const keys = ['type', ...(SPEC_FIELDS[source] || [])];
   const attrs = [];
@@ -106,8 +110,9 @@ function buildAttributes(body, source) {
     if (seen.has(key)) continue;
     seen.add(key);
     const val = body[key];
-    if (val != null && String(val).trim() !== '') {
-      attrs.push({ k: key, v: String(val).trim() });
+    const normalized = normalizeSpecText(val);
+    if (normalized) {
+      attrs.push({ k: key, v: normalized });
     }
   }
   return attrs;
@@ -184,7 +189,7 @@ export function buildProductDocument(body, existing = null) {
   const source = (body.source_collection || existing?.source_collection || '').trim();
   const sku = normalizeSku(body.sku ?? existing?.sku);
   const finishParts = mapFinish(body.finish ?? existing?.finish ?? 'Chrome');
-  const type = String(body.type ?? existing?.type ?? '').trim();
+  const type = normalizeSpecText(body.type ?? existing?.type ?? '');
   const category = inferCategory(
     source,
     type,
@@ -211,8 +216,9 @@ export function buildProductDocument(body, existing = null) {
   };
 
   for (const key of SPEC_FIELDS[source] || []) {
-    if (body[key] != null && String(body[key]).trim() !== '') {
-      doc[key] = String(body[key]).trim();
+    const normalized = normalizeSpecText(body[key]);
+    if (normalized) {
+      doc[key] = normalized;
     }
   }
 

@@ -12,6 +12,7 @@ import {
   snapshotProduct,
   validateProductInput,
 } from '../util/productCatalog.util.js';
+import { invalidateAllCatalogFilterCaches } from '../util/filter.util.js';
 
 async function uploadFilesToCloudinary(files, sku, sourceCollection) {
   if (!files?.length) return [];
@@ -196,6 +197,8 @@ export async function createProduct(req, res, next) {
     const rag = await runRagSync(changeLog._id, sku);
     const fresh = await Product.findById(created._id).lean();
 
+    invalidateAllCatalogFilterCaches();
+
     return res.status(201).json({
       message: uploadedUrls.length
         ? `Product created with ${uploadedUrls.length} image(s).`
@@ -256,6 +259,8 @@ export async function updateProduct(req, res, next) {
     const rag = await runRagSync(changeLog._id, sku);
     const fresh = await Product.findById(existing._id).lean();
 
+    invalidateAllCatalogFilterCaches();
+
     return res.json({
       message: uploadedUrls.length
         ? `Product updated. ${uploadedUrls.length} image(s) uploaded.`
@@ -278,6 +283,8 @@ export async function deleteProduct(req, res, next) {
 
     const before = snapshotProduct(existing);
     await Product.deleteOne({ _id: existing._id });
+
+    invalidateAllCatalogFilterCaches();
 
     const changeLog = await ProductChangeLog.create({
       action: 'delete',
@@ -349,6 +356,8 @@ export async function revertProductChange(req, res, next) {
     }
 
     const product = await Product.findOne({ sku }).lean();
+
+    invalidateAllCatalogFilterCaches();
 
     return res.json({
       message: `Reverted ${log.action} for SKU ${sku}.`,

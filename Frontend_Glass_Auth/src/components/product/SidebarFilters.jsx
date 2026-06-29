@@ -115,6 +115,12 @@ function SidebarFilters({ filterConfig, activeFilters, onChange, className = "w-
 
 // ── FilterBlock — dispatches to the correct filter type ──────────────────
 function FilterBlock({ filter, value, onUpdate }) {
+  if (filter.type === "range") {
+    if (!(filter.max > 0)) return null;
+  } else if (filter.type !== "toggle" && !(filter.options?.length)) {
+    return null;
+  }
+
   return (
     <div>
       {/* Filter label (e.g. "Finish", "Price", "Mounting") */}
@@ -270,22 +276,23 @@ function ToggleFilter({ label, value, onUpdate }) {
  */
 function RangeFilter({ min, max, value, onUpdate }) {
   const step = 500;
-  const span = Math.max(max - min, step);
+  const effectiveMax = max > min ? max : min + step;
+  const span = Math.max(effectiveMax - min, step);
 
   const [localMin, setLocalMin] = useState(value[0] ?? min);
-  const [localMax, setLocalMax] = useState(value[1] ?? max);
+  const [localMax, setLocalMax] = useState(value[1] ?? effectiveMax);
   const [activeThumb, setActiveThumb] = useState(null);
 
   useEffect(() => {
     setLocalMin(value[0] ?? min);
-    setLocalMax(value[1] ?? max);
-  }, [value, min, max]);
+    setLocalMax(value[1] ?? effectiveMax);
+  }, [value, min, effectiveMax]);
 
   const toPercent = (val) => ((val - min) / span) * 100;
 
   const commitRange = (nextMin, nextMax) => {
-    const clampedMin = Math.max(min, Math.min(nextMin, max));
-    const clampedMax = Math.max(min, Math.min(nextMax, max));
+    const clampedMin = Math.max(min, Math.min(nextMin, effectiveMax));
+    const clampedMax = Math.max(min, Math.min(nextMax, effectiveMax));
     const orderedMin = Math.min(clampedMin, clampedMax);
     const orderedMax = Math.max(clampedMin, clampedMax);
     setLocalMin(orderedMin);
@@ -341,7 +348,7 @@ function RangeFilter({ min, max, value, onUpdate }) {
         <input
           type="range"
           min={min}
-          max={max}
+          max={effectiveMax}
           step={step}
           value={localMin}
           onChange={handleMinChange}
@@ -354,7 +361,7 @@ function RangeFilter({ min, max, value, onUpdate }) {
         <input
           type="range"
           min={min}
-          max={max}
+          max={effectiveMax}
           step={step}
           value={localMax}
           onChange={handleMaxChange}
@@ -371,8 +378,8 @@ function RangeFilter({ min, max, value, onUpdate }) {
           ₹{localMin.toLocaleString("en-IN")}
         </span>
         <span className="text-[11px] text-muted">
-          {localMax >= max
-            ? `₹${max.toLocaleString("en-IN")}+`
+          {localMax >= effectiveMax
+            ? `₹${effectiveMax.toLocaleString("en-IN")}+`
             : `₹${localMax.toLocaleString("en-IN")}`}
         </span>
       </div>

@@ -101,6 +101,16 @@ function ProductGrid({
 
   const loadIdRef  = useRef(0);
   const hasProductsRef = useRef(false);
+  const filtersSyncedTotalRef = useRef(null);
+
+  const loadFilterOptions = useCallback(
+    (force = false) => {
+      getFilters(apiCategory, { force })
+        .then(setFilterOptions)
+        .catch((err) => console.error(`[ProductGrid] failed to load filters:`, err));
+    },
+    [apiCategory]
+  );
 
   const resolvedFilterConfig = filterConfig.map((f) => {
     if (f.type === "range") {
@@ -117,10 +127,16 @@ function ProductGrid({
   const activeFilterCount = countActiveFilters(activeFilters);
 
   useEffect(() => {
-    getFilters(apiCategory)
-      .then(setFilterOptions)
-      .catch((err) => console.error(`[ProductGrid] failed to load filters:`, err));
-  }, [apiCategory]);
+    filtersSyncedTotalRef.current = null;
+    loadFilterOptions(true);
+  }, [apiCategory, loadFilterOptions]);
+
+  useEffect(() => {
+    if (loading) return;
+    if (filtersSyncedTotalRef.current === total) return;
+    filtersSyncedTotalRef.current = total;
+    loadFilterOptions(true);
+  }, [loading, total, loadFilterOptions]);
 
   const load = useCallback(async (filters, sortVal, page, orderTokens) => {
     const requestId = ++loadIdRef.current;
