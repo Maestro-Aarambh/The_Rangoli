@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import mongoSanitize from 'express-mongo-sanitize';
 import faucetRouter       from './routes/faucet.route.js';
 import showerRouter       from './routes/shower.route.js';
 import basinRouter        from './routes/basin.route.js';
@@ -26,9 +28,15 @@ const corsOrigins = process.env.CLIENT_ORIGIN
 // credentials: true is required for the browser to send/receive the httpOnly
 // accessToken cookie cross-origin (Frontend_Glass on :5175, this API on :3001).
 // The frontend fetch/axios calls must set { credentials: 'include' } / { withCredentials: true }.
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  }),
+);
 app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+app.use(mongoSanitize());
 
 app.use('/api', faucetRouter);
 app.use('/api', showerRouter);
