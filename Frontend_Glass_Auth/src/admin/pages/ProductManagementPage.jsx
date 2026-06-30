@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Lock,
   LockOpen,
   Package,
   RefreshCw,
-  RotateCcw,
   Search,
   Trash2,
   Upload,
@@ -16,13 +15,12 @@ import {
   fetchProductBySku,
   createProduct,
   deleteProduct,
-  fetchProductChanges,
   fetchProductMeta,
-  revertProductChange,
   retryProductRagSync,
   searchCatalogAdminProducts,
   updateProduct,
 } from "@/admin/api/productsApi";
+import BulkCsvUploadSection from "@/admin/components/products/BulkCsvUploadSection";
 
 const EMPTY_FORM = {
   sku: "",
@@ -54,11 +52,10 @@ function ragBadge(status) {
 }
 
 export default function ProductManagementPage() {
-  const [meta, setMeta] = useState({ sourceCollections: [], specFields: {} });
+  const [meta, setMeta] = useState({ sourceCollections: [], specFields: {}, bulkCsvColumns: {} });
   const [form, setForm] = useState(EMPTY_FORM);
   const [editSku, setEditSku] = useState(null);
   const [products, setProducts] = useState([]);
-  const [changes, setChanges] = useState([]);
   const [search, setSearch] = useState("");
   const [searchApplied, setSearchApplied] = useState("");
   const [loading, setLoading] = useState(true);
@@ -66,9 +63,9 @@ export default function ProductManagementPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [deleteSku, setDeleteSku] = useState(null);
-  const [revertId, setRevertId] = useState(null);
   const [imageFiles, setImageFiles] = useState([]);
   const [brandLocked, setBrandLocked] = useState(false);
+  const productFormRef = useRef(null);
 
   const specFields = useMemo(
     () => meta.specFields?.[form.source_collection] || [],
@@ -79,14 +76,12 @@ export default function ProductManagementPage() {
     setLoading(true);
     setError("");
     try {
-      const [metaRes, prodRes, changeRes] = await Promise.all([
+      const [metaRes, prodRes] = await Promise.all([
         fetchProductMeta(),
         searchCatalogAdminProducts({ search: searchApplied, limit: 15 }),
-        fetchProductChanges({ limit: 15 }),
       ]);
       setMeta(metaRes);
       setProducts(prodRes.products || []);
-      setChanges(changeRes.changes || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -141,7 +136,9 @@ export default function ProductManagementPage() {
         dimensions: full.dimensions || "",
       });
       setImageFiles([]);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      requestAnimationFrame(() => {
+        productFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } catch (err) {
       setError(err.message);
     }
@@ -189,25 +186,9 @@ export default function ProductManagementPage() {
     setError("");
     try {
       await deleteProduct(deleteSku);
-      setSuccess(`Deleted ${deleteSku}. You can revert from the change log.`);
+      setSuccess(`Deleted ${deleteSku}.`);
       if (editSku === deleteSku) resetForm();
       setDeleteSku(null);
-      await loadAll();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleRevert = async () => {
-    if (!revertId) return;
-    setSaving(true);
-    setError("");
-    try {
-      const res = await revertProductChange(revertId);
-      setSuccess(res.message || "Change reverted.");
-      setRevertId(null);
       await loadAll();
     } catch (err) {
       setError(err.message);
@@ -240,7 +221,6 @@ export default function ProductManagementPage() {
           </h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
             Add or edit catalogue products. Each save runs the RAG pipeline (embedding + vector index).
-            Use the change log to revert create, update, or delete actions in the database.
           </p>
         </div>
         <button
@@ -263,9 +243,16 @@ export default function ProductManagementPage() {
         </div>
       )}
 
+      <BulkCsvUploadSection
+        sourceCollections={meta.sourceCollections || []}
+        bulkCsvColumns={meta.bulkCsvColumns || {}}
+        onComplete={loadAll}
+      />
+
       <form
+        ref={productFormRef}
         onSubmit={handleSubmit}
-        className="rounded-xl border-2 border-slate-300 bg-white p-6 shadow-sm space-y-5"
+        className="rounded-xl border-2 border-slate-300 bg-white p-6 shadow-sm space-y-5 scroll-mt-6"
       >
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-lg font-bold text-slate-900">
@@ -351,18 +338,18 @@ export default function ProductManagementPage() {
             </div>
           </div>
           <label className="block text-sm">
-            <span className="font-semibold text-slate-700">Collection</span>
-            <input
-              value={form.collection}
-              onChange={(e) => setForm((f) => ({ ...f, collection: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-            />
-          </label>
-          <label className="block text-sm">
             <span className="font-semibold text-slate-700">Category aisle *</span>
             <select
               value={form.source_collection}
-              onChange={(e) => setForm((f) => ({ ...f, source_collection: e.target.value }))}
+              onChange={(e) => {
+                const source_collection = e.target.value;
+                setForm((f) => ({
+                  ...f,
+                  source_collection,
+                  finish: source_collection === "pipes" ? "N/A" : (f.finish === "N/A" ? "Chrome" : f.finish),
+                  collection: source_collection === "pipes" ? "" : f.collection,
+                }));
+              }}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
             >
               {(meta.sourceCollections || []).map((c) => (
@@ -370,6 +357,16 @@ export default function ProductManagementPage() {
               ))}
             </select>
           </label>
+          {form.source_collection !== "pipes" && (
+            <label className="block text-sm">
+              <span className="font-semibold text-slate-700">Collection</span>
+              <input
+                value={form.collection}
+                onChange={(e) => setForm((f) => ({ ...f, collection: e.target.value }))}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              />
+            </label>
+          )}
           <label className="block text-sm">
             <span className="font-semibold text-slate-700">Type</span>
             <input
@@ -379,14 +376,16 @@ export default function ProductManagementPage() {
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
             />
           </label>
-          <label className="block text-sm">
-            <span className="font-semibold text-slate-700">Finish</span>
-            <input
-              value={form.finish}
-              onChange={(e) => setForm((f) => ({ ...f, finish: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-            />
-          </label>
+          {form.source_collection !== "pipes" && (
+            <label className="block text-sm">
+              <span className="font-semibold text-slate-700">Finish</span>
+              <input
+                value={form.finish}
+                onChange={(e) => setForm((f) => ({ ...f, finish: e.target.value }))}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+              />
+            </label>
+          )}
           <label className="block text-sm">
             <span className="font-semibold text-slate-700">Price (MRP) *</span>
             <input
@@ -563,85 +562,14 @@ export default function ProductManagementPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border-2 border-slate-300 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-200 px-5 py-4">
-          <h2 className="text-lg font-bold text-slate-900">Change log — revert in DB</h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Each row stores before/after snapshots. Revert undoes that specific change in MongoDB.
-          </p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-3">When</th>
-                <th className="px-4 py-3">Action</th>
-                <th className="px-4 py-3">SKU</th>
-                <th className="px-4 py-3">RAG</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody>
-              {changes.map((c) => (
-                <tr key={c.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3 text-xs text-slate-600">
-                    {c.createdAt ? new Date(c.createdAt).toLocaleString() : "—"}
-                  </td>
-                  <td className="px-4 py-3 capitalize font-semibold">{c.action}</td>
-                  <td className="px-4 py-3 font-mono">{c.sku}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${ragBadge(c.ragStatus)}`}>
-                      {c.ragStatus}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    {c.reverted ? (
-                      <span className="text-emerald-700 font-semibold text-xs">Reverted</span>
-                    ) : (
-                      <span className="text-slate-600 text-xs">Active</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    {!c.reverted && (
-                      <button
-                        type="button"
-                        onClick={() => setRevertId(c.id)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:underline"
-                      >
-                        <RotateCcw className="w-3 h-3" /> Revert
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {!loading && changes.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-500">No changes yet.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       <AdminConfirmDialog
         open={Boolean(deleteSku)}
         onOpenChange={(open) => { if (!open) setDeleteSku(null); }}
         title="Delete product?"
-        description={`Delete ${deleteSku} from the catalogue? You can revert this from the change log.`}
+        description={`Delete ${deleteSku} from the catalogue? This cannot be undone from the admin panel.`}
         confirmLabel="Delete"
         destructive
         onConfirm={handleDelete}
-      />
-
-      <AdminConfirmDialog
-        open={Boolean(revertId)}
-        onOpenChange={(open) => { if (!open) setRevertId(null); }}
-        title="Revert this change?"
-        description="This restores the database to the state before this change (create/update/delete)."
-        confirmLabel="Revert in DB"
-        onConfirm={handleRevert}
       />
     </div>
   );

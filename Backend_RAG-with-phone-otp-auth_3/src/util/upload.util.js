@@ -19,6 +19,26 @@ const createUploader = ({ maxFileSizeMb = MAX_FILE_SIZE_MB, maxFiles = MAX_FILES
     fileFilter: imageFileFilter,
   });
 
+// ─── Single CSV upload — attaches to req.file ─────────────────────────────────
+
+const CSV_MIME = new Set(['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel']);
+
+const csvFileFilter = (_req, file, cb) => {
+  const name = (file.originalname || '').toLowerCase();
+  if (CSV_MIME.has(file.mimetype) || name.endsWith('.csv')) {
+    cb(null, true);
+  } else {
+    cb(new Error('Unsupported file type. Upload a .csv file.'), false);
+  }
+};
+
+export const uploadCsv = (fieldName = 'csv') =>
+  multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 2 * 1024 * 1024, files: 1 },
+    fileFilter: csvFileFilter,
+  }).single(fieldName);
+
 // ─── Single image upload — attaches to req.file ───────────────────────────────
 
 export const uploadSingle = (fieldName = 'image') =>

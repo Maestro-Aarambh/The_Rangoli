@@ -39,12 +39,6 @@ export function searchCatalogAdminProducts({ search = "", page = 1, limit = 20 }
   return request(`/admin/products/catalog?${params}`);
 }
 
-export function fetchProductChanges({ page = 1, limit = 20, sku = "" } = {}) {
-  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  if (sku) params.set("sku", sku);
-  return request(`/admin/products/changes?${params}`);
-}
-
 export function fetchProductBySku(sku) {
   return request(`/admin/products/${encodeURIComponent(sku)}`);
 }
@@ -83,12 +77,6 @@ export function deleteProduct(sku, body = {}) {
   });
 }
 
-export function revertProductChange(changeId) {
-  return request(`/admin/products/changes/${encodeURIComponent(changeId)}/revert`, {
-    method: "POST",
-  });
-}
-
 export function retryProductRagSync(sku) {
   return request(`/admin/products/${encodeURIComponent(sku)}/sync-rag`, { method: "POST" });
 }
@@ -104,4 +92,52 @@ export async function uploadProductImages(sku, files) {
     body: form,
   });
   return parseResponse(res);
+}
+
+export async function downloadBulkCsvTemplate(sourceCollection) {
+  const params = new URLSearchParams({ source_collection: sourceCollection });
+  const res = await fetch(`${API_BASE}/admin/products/bulk-csv/template?${params}`, {
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || `Download failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${sourceCollection}-products-template.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function bulkUploadProductsCsv(sourceCollection, file, note = "") {
+  const form = new FormData();
+  form.append("source_collection", sourceCollection);
+  form.append("csv", file);
+  if (note.trim()) form.append("note", note.trim());
+
+  const res = await fetch(`${API_BASE}/admin/products/bulk-csv`, {
+    method: "POST",
+    credentials: "include",
+    body: form,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const parts = [data.message || `Upload failed (${res.status})`];
+    if (data.errors?.length) parts.push(data.errors.join(" "));
+    if (data.rowErrors?.length) {
+      const sample = data.rowErrors
+        .slice(0, 3)
+        .map((r) => `Line ${r.line} (${r.sku || "?"}): ${r.errors.join(", ")}`)
+        .join("; ");
+      parts.push(sample);
+    }
+    if (data.existingSkus?.length) {
+      parts.push(`Existing: ${data.existingSkus.join(", ")}`);
+    }
+    throw new Error(parts.filter(Boolean).join(" — "));
+  }
+  return data;
 }

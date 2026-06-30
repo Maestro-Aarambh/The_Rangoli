@@ -13,6 +13,11 @@ import {
   validateProductInput,
 } from '../util/productCatalog.util.js';
 import { invalidateAllCatalogFilterCaches } from '../util/filter.util.js';
+import {
+  buildCsvTemplateContent,
+  bulkCsvTemplateBySource,
+  validateBulkCsv,
+} from '../util/productCsv.util.js';
 
 async function uploadFilesToCloudinary(files, sku, sourceCollection) {
   if (!files?.length) return [];
@@ -80,6 +85,136 @@ export async function getProductMeta(req, res, next) {
     return res.json({
       sourceCollections: SOURCE_COLLECTIONS,
       specFields: SPEC_FIELDS,
+      bulkCsvColumns: bulkCsvTemplateBySource(),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function downloadBulkCsvTemplate(req, res, next) {
+  try {
+    const source = (req.query.source_collection || '').trim();
+    if (!SOURCE_COLLECTIONS.some((s) => s.value === source)) {
+      return res.status(400).json({ message: 'Valid source_collection query parameter is required.' });
+    }
+    const csv = buildCsvTemplateContent(source);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${source}-products-template.csv"`
+    );
+    return res.send(`\uFEFF${csv}`);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function bulkUploadProductsCsv(req, res, next) {
+  try {
+    const source = (req.body?.source_collection || req.query?.source_collection || '').trim();
+    if (!SOURCE_COLLECTIONS.some((s) => s.value === source)) {
+      return res.status(400).json({ message: 'source_collection is required (aisle for this upload).' });
+    }
+
+    const file = req.file;
+    if (!file?.buffer?.length) {
+      return res.status(400).json({ message: 'CSV file is required (field name: csv).' });
+    }
+
+    const text = file.buffer.toString('utf8');
+    const validation = validateBulkCsv(text, source);
+
+    if (!validation.ok) {
+      return res.status(400).json({
+        message: 'CSV validation failed.',
+        errors: validation.errors,
+      });
+    }
+
+    const rowErrors = validation.rows.filter((r) => r.errors.length);
+    if (rowErrors.length) {
+      return res.status(400).json({
+        message: 'Some rows have invalid data. Fix the CSV and try again.',
+        rowErrors: rowErrors.map((r) => ({
+          line: r.line,
+          sku: r.sku,
+          errors: r.errors,
+        })),
+      });
+    }
+
+    const skus = validation.rows.map((r) => normalizeSku(r.body.sku));
+    const dupInFile = skus.filter((s, i) => skus.indexOf(s) !== i);
+    if (dupInFile.length) {
+      return res.status(400).json({
+        message: `Duplicate SKU(s) in CSV: ${[...new Set(dupInFile)].join(', ')}`,
+      });
+    }
+
+    const existing = await Product.find({ sku: { $in: skus } }).select('sku').lean();
+    if (existing.length) {
+      return res.status(409).json({
+        message: 'Some SKUs already exist in the catalogue.',
+        existingSkus: existing.map((d) => d.sku),
+      });
+    }
+
+    const note = req.body?.note?.trim() || `Bulk CSV upload (${source})`;
+    const results = [];
+
+    for (const row of validation.rows) {
+      const payload = buildProductDocument(row.body);
+      const sku = payload.sku;
+
+      try {
+        const created = await Product.create({
+          ...payload,
+          rag_sync_status: 'pending',
+        });
+
+        const changeLog = await ProductChangeLog.create({
+          action: 'create',
+          sku,
+          source_collection: source,
+          snapshotBefore: null,
+          snapshotAfter: snapshotProduct(created),
+          createdBy: req.user?._id || null,
+          note,
+          ragStatus: 'pending',
+        });
+
+        const rag = await runRagSync(changeLog._id, sku);
+        results.push({
+          line: row.line,
+          sku,
+          ok: rag.ragStatus === 'ready',
+          ragStatus: rag.ragStatus,
+          ragError: rag.ragError || null,
+        });
+      } catch (err) {
+        results.push({
+          line: row.line,
+          sku,
+          ok: false,
+          ragStatus: 'failed',
+          ragError: err.message?.slice(0, 200) || 'Insert failed',
+        });
+      }
+    }
+
+    invalidateAllCatalogFilterCaches();
+
+    const created = results.filter((r) => r.ok).length;
+    const failed = results.filter((r) => !r.ok).length;
+
+    return res.status(created ? 201 : 207).json({
+      message: `Bulk upload finished: ${created} created, ${failed} failed.`,
+      source_collection: source,
+      total: results.length,
+      created,
+      failed,
+      results,
     });
   } catch (err) {
     next(err);

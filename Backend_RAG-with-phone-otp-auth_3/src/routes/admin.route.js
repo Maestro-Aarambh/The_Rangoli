@@ -24,16 +24,16 @@ import {
   deleteProduct,
   getProductBySku,
   getProductMeta,
-  listProductChanges,
   retryProductRagSync,
-  revertProductChange,
   searchAdminCatalogProducts,
   updateProduct,
   uploadProductImages,
+  bulkUploadProductsCsv,
+  downloadBulkCsvTemplate,
 } from '../controllers/adminProduct.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/admin.middleware.js';
-import { uploadMultiple } from '../util/upload.util.js';
+import { uploadMultiple, uploadCsv } from '../util/upload.util.js';
 
 const router = Router();
 
@@ -58,13 +58,13 @@ router.get('/admin/pricing/products', searchCatalogProducts);
 router.patch('/admin/pricing/products/:sku', updateProductOverride);
 
 router.get('/admin/products/meta', getProductMeta);
-router.get('/admin/products/changes', listProductChanges);
+router.get('/admin/products/bulk-csv/template', downloadBulkCsvTemplate);
+router.post('/admin/products/bulk-csv', uploadCsv('csv'), bulkUploadProductsCsv);
 router.get('/admin/products/catalog', searchAdminCatalogProducts);
 router.get('/admin/products/:sku', getProductBySku);
 router.post('/admin/products', uploadMultiple('imageFiles', 10), createProduct);
 router.patch('/admin/products/:sku', uploadMultiple('imageFiles', 10), updateProduct);
 router.delete('/admin/products/:sku', deleteProduct);
-router.post('/admin/products/changes/:id/revert', revertProductChange);
 router.post('/admin/products/:sku/sync-rag', retryProductRagSync);
 router.post('/admin/products/:sku/images', uploadMultiple('imageFiles', 10), uploadProductImages);
 
