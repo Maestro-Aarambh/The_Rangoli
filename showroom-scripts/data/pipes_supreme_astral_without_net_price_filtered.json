@@ -1,0 +1,263 @@
+[
+  {
+    "name": "PVC Pipe 40mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "40mm",
+    "pressure_rating": "6kg",
+    "brand": "Supreme",
+    "price": 385
+  },
+  {
+    "name": "PVC Pipe 63mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "63mm",
+    "pressure_rating": "6kg",
+    "brand": "Supreme",
+    "price": 951
+  },
+  {
+    "name": "PVC Pipe 63mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "63mm",
+    "pressure_rating": "6kg",
+    "brand": "Astral",
+    "price": 1200
+  },
+  {
+    "name": "PVC Pipe 63mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "63mm",
+    "pressure_rating": "4kg",
+    "brand": "Supreme",
+    "price": 656
+  },
+  {
+    "name": "PVC Pipe 63mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "63mm",
+    "pressure_rating": "4kg",
+    "brand": "Astral",
+    "price": 822
+  },
+  {
+    "name": "PVC Pipe 90mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "90mm",
+    "pressure_rating": "6kg",
+    "brand": "Supreme",
+    "price": 1880
+  },
+  {
+    "name": "PVC Pipe 90mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "90mm",
+    "pressure_rating": "6kg",
+    "brand": "Astral",
+    "price": 2334
+  },
+  {
+    "name": "PVC Pipe 90mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "90mm",
+    "pressure_rating": "4kg",
+    "brand": "Supreme",
+    "price": 1283
+  },
+  {
+    "name": "PVC Pipe 90mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "90mm",
+    "pressure_rating": "4kg",
+    "brand": "Astral",
+    "price": 1572
+  },
+  {
+    "name": "PVC Pipe 110mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "110mm",
+    "pressure_rating": "6kg",
+    "brand": "Supreme",
+    "price": 2713
+  },
+  {
+    "name": "PVC Pipe 110mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "110mm",
+    "pressure_rating": "6kg",
+    "brand": "Astral",
+    "price": 3252
+  },
+  {
+    "name": "PVC Pipe 110mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "110mm",
+    "pressure_rating": "4kg",
+    "brand": "Supreme",
+    "price": 1891
+  },
+  {
+    "name": "PVC Pipe 110mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "110mm",
+    "pressure_rating": "4kg",
+    "brand": "Astral",
+    "price": 2232
+  },
+  {
+    "name": "PVC Pipe 160mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "160mm",
+    "pressure_rating": "6kg",
+    "brand": "Supreme",
+    "price": 5790
+  },
+  {
+    "name": "PVC Pipe 160mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "160mm",
+    "pressure_rating": "6kg",
+    "brand": "Astral",
+    "price": 7038
+  },
+  {
+    "name": "PVC Pipe 160mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "160mm",
+    "pressure_rating": "4kg",
+    "brand": "Supreme",
+    "price": 4092
+  },
+  {
+    "name": "PVC Pipe 160mm",
+    "category": "Pipe",
+    "material": "PVC",
+    "size": "160mm",
+    "pressure_rating": "4kg",
+    "brand": "Astral",
+    "price": 4950
+  },
+  {
+    "name": "CPVC Pipe 15mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "15mm",
+    "pressure_rating": "11kg",
+    "brand": "Supreme",
+    "price": 296
+  },
+  {
+    "name": "CPVC Pipe 15mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "15mm",
+    "pressure_rating": "11kg",
+    "brand": "Astral",
+    "price": 336
+  },
+  {
+    "name": "CPVC Pipe 20mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "20mm",
+    "pressure_rating": "11kg",
+    "brand": "Supreme",
+    "price": 444
+  },
+  {
+    "name": "CPVC Pipe 20mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "20mm",
+    "pressure_rating": "11kg",
+    "brand": "Astral",
+    "price": 450
+  },
+  {
+    "name": "CPVC Pipe 25mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "25mm",
+    "pressure_rating": "11kg",
+    "brand": "Supreme",
+    "price": 672
+  },
+  {
+    "name": "CPVC Pipe 25mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "25mm",
+    "pressure_rating": "11kg",
+    "brand": "Astral",
+    "price": 696
+  },
+  {
+    "name": "CPVC Pipe 32mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "32mm",
+    "pressure_rating": "11kg",
+    "brand": "Supreme",
+    "price": 1029
+  },
+  {
+    "name": "CPVC Pipe 32mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "32mm",
+    "pressure_rating": "11kg",
+    "brand": "Astral",
+    "price": 1191
+  },
+  {
+    "name": "CPVC Pipe 40mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "40mm",
+    "pressure_rating": "11kg",
+    "brand": "Supreme",
+    "price": 1392
+  },
+  {
+    "name": "CPVC Pipe 40mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "40mm",
+    "pressure_rating": "11kg",
+    "brand": "Astral",
+    "price": 1635
+  },
+  {
+    "name": "CPVC Pipe 50mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "50mm",
+    "pressure_rating": "11kg",
+    "brand": "Supreme",
+    "price": 2333
+  },
+  {
+    "name": "CPVC Pipe 50mm",
+    "category": "Pipe",
+    "material": "CPVC",
+    "size": "50mm",
+    "pressure_rating": "11kg",
+    "brand": "Astral",
+    "price": 2838
+  }
+]

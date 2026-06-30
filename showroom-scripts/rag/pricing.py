@@ -109,13 +109,21 @@ def _pick_brand_rule(product: dict, ctx: dict):
 
     brand = brand.lower()
     coll = product.get("source_collection") or product.get("category") or ""
+    product_type = (product.get("type") or "").strip()
 
-    for r in ctx["active_rules"]:
-        if (
-            r.get("scope") == "brand_line"
-            and _normalize_brand(r.get("brand")).lower() == brand
-            and r.get("source_collection") == coll
-        ):
+    line_rules = [
+        r for r in ctx["active_rules"]
+        if r.get("scope") == "brand_line"
+        and _normalize_brand(r.get("brand")).lower() == brand
+        and r.get("source_collection") == coll
+    ]
+
+    for r in line_rules:
+        if r.get("product_type") and r.get("product_type") == product_type:
+            return r
+
+    for r in line_rules:
+        if not r.get("product_type"):
             return r
 
     for r in ctx["active_rules"]:

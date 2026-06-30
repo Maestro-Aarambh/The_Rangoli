@@ -17,11 +17,17 @@ const pricingRuleSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    /** basins | faucets | sanitarywares | showers — only for brand_line */
+    /** basins | faucets | sanitarywares | showers | pipes — only for brand_line */
     source_collection: {
       type: String,
       trim: true,
       lowercase: true,
+    },
+    /** PVC Pipe | CPVC Pipe — optional sub-line when source_collection is pipes */
+    product_type: {
+      type: String,
+      trim: true,
+      default: null,
     },
     discountPercent: {
       type: Number,
@@ -44,6 +50,9 @@ const pricingRuleSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-pricingRuleSchema.index({ scope: 1, brand: 1, source_collection: 1 }, { unique: true });
+pricingRuleSchema.index(
+  { scope: 1, brand: 1, source_collection: 1, product_type: 1 },
+  { unique: true },
+);
 
 export default mongoose.model('PricingRule', pricingRuleSchema, 'pricing_rules');

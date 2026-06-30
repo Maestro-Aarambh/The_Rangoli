@@ -226,9 +226,10 @@ export async function updateProduct(req, res, next) {
     if (errors.length) return res.status(400).json({ message: errors.join(' ') });
 
     const before = snapshotProduct(existing);
+    const existingPlain = existing.toObject();
     const payload = buildProductDocument(
       price != null ? { ...req.body, price } : req.body,
-      existing.toObject()
+      existingPlain
     );
 
     const uploadedUrls = await uploadFilesToCloudinary(
@@ -237,10 +238,12 @@ export async function updateProduct(req, res, next) {
       payload.source_collection || existing.source_collection
     );
 
-    existing.set({ ...payload, rag_sync_status: 'pending' });
-    if (uploadedUrls.length) {
-      existing.images = [...(existing.images || []), ...uploadedUrls];
-    }
+    const imageUrls = [
+      ...resolveProductImages(req.body, existingPlain),
+      ...uploadedUrls,
+    ];
+
+    existing.set({ ...payload, images: imageUrls, rag_sync_status: 'pending' });
     await existing.save();
 
     const after = snapshotProduct(existing);

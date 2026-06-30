@@ -8,6 +8,7 @@ export const SOURCE_COLLECTIONS = [
   { value: 'showers', label: 'Showers' },
   { value: 'sanitarywares', label: 'Sanitaryware' },
   { value: 'accessories', label: 'Accessories' },
+  { value: 'pipes', label: 'Pipes' },
 ];
 
 const VALID_SOURCES = new Set(SOURCE_COLLECTIONS.map((s) => s.value));
@@ -57,6 +58,10 @@ const CATEGORY_BY_TYPE = {
     'Hand Shower': 'Plumbing Accessory',
     Grating: 'Plumbing Accessory',
   },
+  pipes: {
+    'PVC Pipe': 'Pipe',
+    'CPVC Pipe': 'Pipe',
+  },
 };
 
 const SOURCE_FALLBACK_CATEGORY = {
@@ -65,6 +70,7 @@ const SOURCE_FALLBACK_CATEGORY = {
   sanitarywares: 'Sanitaryware',
   showers: 'Shower Fitting',
   accessories: 'Plumbing Accessory',
+  pipes: 'Pipe',
 };
 
 const SPEC_FIELDS = {
@@ -73,6 +79,7 @@ const SPEC_FIELDS = {
   showers: ['mounting_type', 'material', 'flow_type', 'dimensions', 'shape', 'control_type'],
   sanitarywares: ['mounting_type', 'trap_type', 'rim_type', 'flushing_system', 'rough_in_distance', 'dimensions'],
   accessories: ['material', 'dimensions', 'length', 'size'],
+  pipes: ['material', 'size', 'pressure_rating'],
 };
 
 export function normalizeSku(sku) {
@@ -188,7 +195,8 @@ export function validateProductInput(body, { partial = false } = {}) {
 export function buildProductDocument(body, existing = null) {
   const source = (body.source_collection || existing?.source_collection || '').trim();
   const sku = normalizeSku(body.sku ?? existing?.sku);
-  const finishParts = mapFinish(body.finish ?? existing?.finish ?? 'Chrome');
+  const defaultFinish = source === 'pipes' ? 'N/A' : 'Chrome';
+  const finishParts = mapFinish(body.finish ?? existing?.finish ?? defaultFinish);
   const type = normalizeSpecText(body.type ?? existing?.type ?? '');
   const category = inferCategory(
     source,

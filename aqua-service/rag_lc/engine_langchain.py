@@ -159,7 +159,7 @@ def handle_turn(
     # ── 1. Guardrails ────────────────────────────────────────────────────────
     guard = check_input(user_input, conversation_history=history)
 
-    if guard["blocked"] or guard.get("greeting_only"):
+    if guard["blocked"] or guard.get("greeting_only") or guard.get("instant_response"):
         response = guard["response"]
         history.append({"role": "user",      "content": user_input})
         history.append({"role": "assistant",  "content": response})

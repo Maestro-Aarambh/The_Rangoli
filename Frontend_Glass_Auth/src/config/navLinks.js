@@ -25,4 +25,9 @@ export const navCategories = [
     to: "/accessories",
     outcome: "Connection pipes, health faucets, and the finishing parts every install needs",
   },
+  {
+    label: "Pipes",
+    to: "/pipes",
+    outcome: "PVC and CPVC pipes in the sizes and pressure classes your rough-in needs",
+  },
 ];

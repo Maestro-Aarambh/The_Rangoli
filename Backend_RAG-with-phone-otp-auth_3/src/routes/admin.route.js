@@ -61,11 +61,11 @@ router.get('/admin/products/meta', getProductMeta);
 router.get('/admin/products/changes', listProductChanges);
 router.get('/admin/products/catalog', searchAdminCatalogProducts);
 router.get('/admin/products/:sku', getProductBySku);
-router.post('/admin/products', uploadMultiple('images', 10), createProduct);
-router.patch('/admin/products/:sku', uploadMultiple('images', 10), updateProduct);
+router.post('/admin/products', uploadMultiple('imageFiles', 10), createProduct);
+router.patch('/admin/products/:sku', uploadMultiple('imageFiles', 10), updateProduct);
 router.delete('/admin/products/:sku', deleteProduct);
 router.post('/admin/products/changes/:id/revert', revertProductChange);
 router.post('/admin/products/:sku/sync-rag', retryProductRagSync);
-router.post('/admin/products/:sku/images', uploadMultiple('images', 10), uploadProductImages);
+router.post('/admin/products/:sku/images', uploadMultiple('imageFiles', 10), uploadProductImages);
 
 export default router;

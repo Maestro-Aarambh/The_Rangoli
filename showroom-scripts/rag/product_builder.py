@@ -50,6 +50,7 @@ SOURCE_FALLBACKS = {
     "sanitarywares": "Sanitaryware",
     "showers": "Shower Fitting",
     "accessories": "Plumbing Accessory",
+    "pipes": "Pipe",
 }
 
 VALID_SOURCES = frozenset(SOURCE_FALLBACKS.keys())
@@ -95,7 +96,7 @@ def normalize_product_doc(doc: dict, source: str | None = None) -> dict:
     out["source_collection"] = col
 
     finish_raw, finish_canonical, finish_display = map_finish(
-        out.get("finish") or out.get("finish_display") or "Chrome"
+        out.get("finish") or out.get("finish_display") or ("N/A" if col == "pipes" else "Chrome")
     )
     out["finish"] = finish_raw
     out["finish_canonical"] = out.get("finish_canonical") or finish_canonical
@@ -152,6 +153,11 @@ def embedding_text(doc: dict, col: str) -> str:
                 specs.append(v)
     elif col == "accessories":
         for k in ["type", "material", "dimensions", "length", "size"]:
+            v = g(doc, k)
+            if v:
+                specs.append(v)
+    elif col == "pipes":
+        for k in ["type", "material", "size", "pressure_rating"]:
             v = g(doc, k)
             if v:
                 specs.append(v)
@@ -218,6 +224,12 @@ def advisor_context(doc: dict, col: str) -> str:
             ("dimensions", "Dimensions"),
             ("length", "Length"),
             ("size", "Size"),
+        ],
+        "pipes": [
+            ("type", "Pipe Type"),
+            ("material", "Material"),
+            ("size", "Size"),
+            ("pressure_rating", "Pressure Rating"),
         ],
     }
 

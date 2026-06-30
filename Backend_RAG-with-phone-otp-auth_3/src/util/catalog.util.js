@@ -5,6 +5,7 @@ export const SOURCE_BY_API = {
   showers: 'showers',
   sanitaryware: 'sanitarywares',
   accessories: 'accessories',
+  pipes: 'pipes',
 };
 
 /** source_collection → frontend/API category slug */
@@ -14,6 +15,7 @@ export const API_BY_SOURCE = {
   showers: 'showers',
   sanitarywares: 'sanitaryware',
   accessories: 'accessories',
+  pipes: 'pipes',
 };
 
 export function baseScope(sourceCollection) {

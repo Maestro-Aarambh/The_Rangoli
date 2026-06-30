@@ -95,7 +95,42 @@ _OFF_TOPIC_PATTERNS = [
     ]
 ]
 
-_CONVERSATIONAL_RE = re.compile(
+_PLUMBER_REFERRAL_RE = re.compile(
+    r"\b("
+    r"where\s*(?:to\s*)?(?:can\s+i\s*)?(?:find|get|hire|book|look\s+for)\s+(?:a\s+)?plumber"
+    r"|(?:find|get|hire|book)\s+(?:me\s+)?(?:a\s+)?plumber"
+    r"|need\s+(?:a\s+)?plumber"
+    r"|recommend\s+(?:a\s+)?plumber"
+    r"|plumber\s+(?:near|around|in)\s+(?:me|lucknow|my\s+area)"
+    r"|connect\s+(?:me\s+)?with\s+(?:a\s+)?plumber"
+    r"|(?:any|good)\s+plumber"
+    r")\b",
+    re.I,
+)
+
+_PLUMBER_REFERRAL_RESPONSE = (
+    "For a reliable plumber, contact The Rangoli showroom — our team can put you in touch "
+    "with an experienced plumber for installation and bathroom fittings. "
+    "Visit Shivaji Marg, Lucknow (Mon–Sat 09:00–20:00) or call +91 7905994709."
+)
+
+
+def is_plumber_referral_query(query: str, conversation_history: list | None = None) -> bool:
+    """Customer wants a plumber — direct to showroom, not generic directories."""
+    q = query.strip()
+    if not q:
+        return False
+    if _PLUMBER_REFERRAL_RE.search(q):
+        return True
+    if conversation_history and re.search(
+        r"\b(where|find|hire|contact|connect|who|whereto)\b", q, re.I
+    ):
+        hist = _history_text(conversation_history)
+        if re.search(r"\b(plumber|professional\s+plumber|consult\s+a\s+plumber)\b", hist, re.I):
+            return True
+    return False
+
+
     r"^(hi|hello|hey|hiya|greetings?|thanks|thank\s*you|bye|goodbye|good\s*(morning|evening)|"
     r"namaste|how are you)\s*[!.?]*$",
     re.I,
@@ -140,6 +175,7 @@ _IN_SCOPE_RE = re.compile(
     r"basin\s*mixer|pillar\s*cock|bib\s*cock|angle\s*valve|stop\s*cock|"
     r"health\s*faucet|jet\s*spray|cp\s*fitting|"
     r"towel|accessories|accessory|soap\s*dish|grating|"
+    r"pipe|pipes|pvc|cpvc|supreme|astral|pressure|"
     r"small\s*bathroom|compact\s*bath|powder\s*room|"
     r"color|colour|shade|tone|palette|match|goes\s+with|coordinate|complement|"
     r"aesthetic|decor|design|style|look|theme|modern|minimal|sleek|contemporary|"
@@ -734,7 +770,7 @@ def check_input(query: str, conversation_history: list | None = None) -> dict:
     empty = {
         "blocked": False, "response": "", "catalog_browse": False,
         "curated_bundle": False, "standalone": False, "block_reason": "",
-        "greeting_only": False,
+        "greeting_only": False, "instant_response": False,
     }
     if not q:
         return empty
@@ -744,6 +780,16 @@ def check_input(query: str, conversation_history: list | None = None) -> dict:
             "blocked": False, "response": _GREETING_RESPONSE,
             "catalog_browse": False, "standalone": True,
             "block_reason": "greeting", "greeting_only": True,
+            "instant_response": True,
+        }
+
+    if is_plumber_referral_query(q, conversation_history):
+        return {
+            "blocked": False, "response": _PLUMBER_REFERRAL_RESPONSE,
+            "catalog_browse": False, "curated_bundle": False,
+            "standalone": False,
+            "block_reason": "plumber_referral", "greeting_only": False,
+            "instant_response": True,
         }
 
     for pat in _BLOCKED_PATTERNS:

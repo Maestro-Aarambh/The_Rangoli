@@ -16,7 +16,24 @@ const LINE_LABELS = {
   showers: 'Showers',
   sanitarywares: 'Sanitaryware',
   accessories: 'Accessories',
+  pipes: 'Pipes',
 };
+
+const PIPE_TYPE_LABELS = {
+  'PVC Pipe': 'PVC Pipes',
+  'CPVC Pipe': 'CPVC Pipes',
+};
+
+function lineLabelForRule(r) {
+  if (r.product_type && PIPE_TYPE_LABELS[r.product_type]) {
+    return PIPE_TYPE_LABELS[r.product_type];
+  }
+  return r.source_collection ? LINE_LABELS[r.source_collection] || r.source_collection : null;
+}
+
+function encodeLineOptionValue(sourceCollection, productType) {
+  return productType ? `${sourceCollection}|${productType}` : sourceCollection;
+}
 
 function serializeRule(doc) {
   const r = doc.toObject ? doc.toObject() : doc;
@@ -25,7 +42,8 @@ function serializeRule(doc) {
     scope: r.scope,
     brand: r.brand,
     source_collection: r.source_collection || null,
-    lineLabel: r.source_collection ? LINE_LABELS[r.source_collection] || r.source_collection : null,
+    product_type: r.product_type || null,
+    lineLabel: lineLabelForRule(r),
     discountPercent: r.discountPercent,
     active: r.active,
     label: r.label || '',
@@ -46,7 +64,7 @@ export async function listPricingRules(req, res, next) {
 
 export async function createPricingRule(req, res, next) {
   try {
-    const { scope, brand, source_collection, discountPercent, active, label, startsAt, endsAt } = req.body;
+    const { scope, brand, source_collection, product_type, discountPercent, active, label, startsAt, endsAt } = req.body;
 
     if (!['brand', 'brand_line'].includes(scope)) {
       return res.status(400).json({ message: 'scope must be brand or brand_line.' });
@@ -57,6 +75,13 @@ export async function createPricingRule(req, res, next) {
     if (scope === 'brand_line' && !SOURCE_LINES.includes(source_collection)) {
       return res.status(400).json({ message: 'source_collection required for brand_line scope.' });
     }
+    const pipeType = product_type?.trim() || null;
+    if (pipeType && source_collection !== 'pipes') {
+      return res.status(400).json({ message: 'product_type is only valid for the pipes line.' });
+    }
+    if (pipeType && !PIPE_TYPE_LABELS[pipeType]) {
+      return res.status(400).json({ message: 'product_type must be PVC Pipe or CPVC Pipe.' });
+    }
     const pct = Number(discountPercent);
     if (Number.isNaN(pct) || pct < 0 || pct > 100) {
       return res.status(400).json({ message: 'discountPercent must be 0–100.' });
@@ -66,6 +91,7 @@ export async function createPricingRule(req, res, next) {
       scope,
       brand: brand.trim(),
       source_collection: scope === 'brand_line' ? source_collection : undefined,
+      product_type: scope === 'brand_line' && pipeType ? pipeType : undefined,
       discountPercent: pct,
       active: active !== false,
       label: label?.trim() || '',
@@ -315,18 +341,43 @@ export async function getBrandProductLines(req, res, next) {
       },
       {
         $group: {
-          _id: '$source_collection',
+          _id: {
+            source_collection: '$source_collection',
+            product_type: {
+              $cond: [{ $eq: ['$source_collection', 'pipes'] }, '$type', null],
+            },
+          },
           count: { $sum: 1 },
         },
       },
-      { $sort: { _id: 1 } },
+      { $sort: { '_id.source_collection': 1, '_id.product_type': 1 } },
     ]);
 
-    const lines = rows.map((row) => ({
-      value: row._id,
-      label: LINE_LABELS[row._id] || row._id,
-      count: row.count,
-    }));
+    const lines = rows
+      .filter((row) => {
+        if (row._id.source_collection !== 'pipes') return true;
+        return Boolean(row._id.product_type);
+      })
+      .map((row) => {
+        const coll = row._id.source_collection;
+        const pipeType = row._id.product_type || null;
+        if (coll === 'pipes' && pipeType) {
+          return {
+            value: encodeLineOptionValue(coll, pipeType),
+            source_collection: coll,
+            product_type: pipeType,
+            label: PIPE_TYPE_LABELS[pipeType] || pipeType,
+            count: row.count,
+          };
+        }
+        return {
+          value: coll,
+          source_collection: coll,
+          product_type: null,
+          label: LINE_LABELS[coll] || coll,
+          count: row.count,
+        };
+      });
 
     return res.json({ brand, lines });
   } catch (err) {

@@ -24,11 +24,23 @@ export default function useChatSession({ active = true } = {}) {
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
   const menuRef = useRef(null);
+  const wasLoadingRef = useRef(false);
 
   useEffect(() => {
     if (active) inputRef.current?.focus();
     else setMenuOpen(false);
   }, [active]);
+
+  /** Re-focus composer when a reply finishes (textarea is disabled while loading). */
+  useEffect(() => {
+    const wasLoading = wasLoadingRef.current;
+    wasLoadingRef.current = loading;
+    if (wasLoading && !loading && active) {
+      requestAnimationFrame(() => {
+        inputRef.current?.focus({ preventScroll: true });
+      });
+    }
+  }, [loading, active]);
 
   useEffect(() => {
     const container = messagesRef.current;

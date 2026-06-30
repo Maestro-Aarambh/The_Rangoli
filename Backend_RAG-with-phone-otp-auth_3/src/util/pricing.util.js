@@ -8,7 +8,7 @@ import ProductOverride from '../models/productOverride.model.js';
 
 const CACHE_TTL_MS = 30_000;
 
-const SOURCE_LINES = ['faucets', 'basins', 'showers', 'sanitarywares', 'accessories'];
+const SOURCE_LINES = ['faucets', 'basins', 'showers', 'sanitarywares', 'accessories', 'pipes'];
 
 let cache = null;
 let cacheAt = 0;
@@ -73,13 +73,21 @@ function pickBrandRule(product, ctx) {
   if (!brand) return null;
 
   const coll = product.source_collection || product.category || '';
+  const productType = (product.type || '').trim();
 
   const lineRules = ctx.activeRules.filter(
     (r) => r.scope === 'brand_line'
       && normalizeBrand(r.brand).toLowerCase() === brand.toLowerCase()
       && r.source_collection === coll,
   );
-  if (lineRules.length) return lineRules[0];
+
+  const typeSpecific = lineRules.filter(
+    (r) => r.product_type && r.product_type === productType,
+  );
+  if (typeSpecific.length) return typeSpecific[0];
+
+  const lineWide = lineRules.filter((r) => !r.product_type);
+  if (lineWide.length) return lineWide[0];
 
   const brandRules = ctx.activeRules.filter(
     (r) => r.scope === 'brand'

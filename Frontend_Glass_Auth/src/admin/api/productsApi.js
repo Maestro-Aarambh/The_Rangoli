@@ -24,7 +24,7 @@ function buildProductFormData(body, files = []) {
     form.append(key, String(value));
   });
   for (const file of files) {
-    form.append("images", file);
+    form.append("imageFiles", file);
   }
   return form;
 }
@@ -96,7 +96,7 @@ export function retryProductRagSync(sku) {
 export async function uploadProductImages(sku, files) {
   const form = new FormData();
   for (const file of files) {
-    form.append("images", file);
+    form.append("imageFiles", file);
   }
   const res = await fetch(`${API_BASE}/admin/products/${encodeURIComponent(sku)}/images`, {
     method: "POST",

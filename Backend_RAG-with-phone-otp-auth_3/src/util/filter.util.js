@@ -247,6 +247,47 @@ export function applyUnionCatalogFilters(query, clauses) {
   query.$and.push({ $or: clauses });
 }
 
+/** AND across filter dimensions; OR within the same dimension (e.g. two brands). */
+export function applyCatalogFilters(query, reqQuery, fieldKeys, attrKeys) {
+  const andParts = [];
+
+  for (const key of fieldKeys) {
+    const values = queryParamList(reqQuery[key]);
+    if (!values.length) continue;
+    if (values.length === 1) {
+      andParts.push({ [key]: values[0] });
+    } else {
+      andParts.push({ $or: values.map((v) => ({ [key]: v })) });
+    }
+  }
+
+  for (const key of attrKeys) {
+    if (!reqQuery[key]) continue;
+    const orClauses = [];
+    for (const raw of queryParamList(reqQuery[key])) {
+      const values = expandAttrFilterValues(key, [raw]);
+      const clause = attrOrFieldMatchClause(key, values);
+      if (clause) orClauses.push(clause);
+    }
+    if (orClauses.length === 1) andParts.push(orClauses[0]);
+    else if (orClauses.length > 1) andParts.push({ $or: orClauses });
+  }
+
+  if (reqQuery.tag) {
+    const tags = queryParamList(reqQuery.tag);
+    if (tags.length === 1) andParts.push({ tags: tags[0] });
+    else if (tags.length > 1) andParts.push({ $or: tags.map((t) => ({ tags: t })) });
+  }
+
+  if (!andParts.length) return;
+  if (andParts.length === 1) {
+    Object.assign(query, andParts[0]);
+    return;
+  }
+  query.$and = query.$and || [];
+  query.$and.push(...andParts);
+}
+
 export function applyPriceFilter(query, reqQuery) {
   if (!reqQuery.minPrice && !reqQuery.maxPrice) return;
   query.price = {};
@@ -401,7 +442,7 @@ function selectToProjection(select) {
 }
 
 /**
- * List catalog products with union (OR) filters and priority ranking.
+ * List catalog products with facet filters (AND across dimensions) and priority ranking.
  * Most recently selected filter matches appear first when multiple filters are active.
  */
 export async function listCatalogProducts(model, {
@@ -416,9 +457,7 @@ export async function listCatalogProducts(model, {
 }) {
   const query = { ...scope };
   applyPriceFilter(query, reqQuery);
-
-  const clauses = collectFilterClauses(reqQuery, fieldKeys, attrKeys);
-  applyUnionCatalogFilters(query, clauses);
+  applyCatalogFilters(query, reqQuery, fieldKeys, attrKeys);
 
   const filterOrder = resolveFilterOrder(reqQuery, fieldKeys, attrKeys);
   const useRandom = isRandomSort(sortKey);
@@ -472,7 +511,7 @@ export async function listCatalogProducts(model, {
       data: [
         { $skip: skip },
         { $limit: limit },
-        { $project: { ...projection, _filterPriority: 0, _rand: 0 } },
+        { $project: projection },
       ],
       total: [{ $count: 'count' }],
     },

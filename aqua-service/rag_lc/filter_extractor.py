@@ -21,7 +21,7 @@ class QueryFilters(BaseModel):
         description="product | knowledge | both | out_of_scope"
     )
     source_collection: Optional[str] = Field(
-        None, description="basins | faucets | sanitarywares | showers | accessories | null"
+        None, description="basins | faucets | sanitarywares | showers | accessories | pipes | null"
     )
     finish_canonical: Optional[str] = Field(
         None,
@@ -102,6 +102,9 @@ CLASSIFICATION RULES:
 - "soap dish" → source_collection=accessories, product_type="Soap Dish"
 - "health faucet"/"jet spray" → source_collection=accessories, product_type="Health Faucet"
 - "connection pipe" → source_collection=accessories, product_type="Connection Pipe"
+- "PVC pipe"/"PVC pipes" → source_collection=pipes, product_type="PVC Pipe"
+- "CPVC pipe"/"CPVC pipes" → source_collection=pipes, product_type="CPVC Pipe"
+- "show me pipes"/"plumbing pipes" → source_collection=pipes
 - "bathroom accessories"/"accessories" → source_collection=accessories
 - "show me Azaro products" / "Azaro faucets" → brand=Azaro, query_type=product
 - "Parryware basin mixer" → brand=Parryware when brand is explicit
@@ -139,11 +142,20 @@ _BRAND_ALIASES = {
     "azaro": "Azaro",
     "parryware": "Parryware",
     "cera": "CERA",
+    "supreme": "Supreme",
+    "astral": "Astral",
 }
 _BRAND_RE = re.compile(
-    r"\b(azaro|parryware|cera)\b",
+    r"\b(azaro|parryware|cera|supreme|astral)\b",
     re.I,
 )
+
+_PIPE_RULES = [
+    (re.compile(r"\bcpvc\s+pipes?\b", re.I), "pipes", "CPVC Pipe"),
+    (re.compile(r"\bpvc\s+pipes?\b", re.I), "pipes", "PVC Pipe"),
+    (re.compile(r"\bplumbing\s+pipes?\b", re.I), "pipes", None),
+    (re.compile(r"\bpipes?\b", re.I), "pipes", None),
+]
 
 _ACCESSORY_RULES = [
     (re.compile(r"\btowel\s+racks?\b", re.I), "accessories", "Towel Rack"),
@@ -155,6 +167,13 @@ _ACCESSORY_RULES = [
     (re.compile(r"\btowel\b", re.I), "accessories", None),
     (re.compile(r"\baccessories\b|\bbathroom\s+accessories\b", re.I), "accessories", None),
 ]
+
+
+def _infer_pipes_from_query(query: str) -> tuple[str, str | None] | None:
+    for pattern, collection, product_type in _PIPE_RULES:
+        if pattern.search(query or ""):
+            return collection, product_type
+    return None
 
 
 def _infer_accessories_from_query(query: str) -> tuple[str, str | None] | None:
@@ -230,7 +249,7 @@ def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
         f.query_type = "product" if f.query_type != "both" else f.query_type
         f.needs_clarification = False
 
-    inferred_accessory = _infer_accessories_from_query(query)
+    inferred_accessory = _infer_pipes_from_query(query)
     if inferred_accessory:
         coll, product_type = inferred_accessory
         f.source_collection = coll
@@ -238,6 +257,15 @@ def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
             f.product_type = product_type
         f.query_type = "product" if f.query_type != "both" else f.query_type
         f.needs_clarification = False
+    else:
+        inferred_accessory = _infer_accessories_from_query(query)
+        if inferred_accessory:
+            coll, product_type = inferred_accessory
+            f.source_collection = coll
+            if product_type:
+                f.product_type = product_type
+            f.query_type = "product" if f.query_type != "both" else f.query_type
+            f.needs_clarification = False
 
     from rag.category_inference import apply_sanitaryware_category, infer_sanitaryware_category
     from rag.guardrails import is_educational_knowledge_query, is_finish_choice_query, is_in_scope, is_product_focused_query

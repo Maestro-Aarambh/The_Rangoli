@@ -25,6 +25,7 @@ const Basins        = lazy(() => import("./pages/Basins"));
 const Showers       = lazy(() => import("./pages/Showers"));
 const Sanitaryware  = lazy(() => import("./pages/Sanitaryware"));
 const Accessories   = lazy(() => import("./pages/Accessories"));
+const Pipes         = lazy(() => import("./pages/Pipes"));
 const About         = lazy(() => import("./pages/About"));
 const Aqua          = lazy(() => import("./pages/Aqua"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
@@ -90,12 +91,14 @@ function AppShell() {
               <Route path="/showers" element={<Showers />} />
               <Route path="/sanitaryware" element={<Sanitaryware />} />
               <Route path="/accessories" element={<Accessories />} />
+              <Route path="/pipes" element={<Pipes />} />
               <Route path="/showroom-wc" element={<Navigate to="/sanitaryware" replace />} />
               <Route path="/faucets/:id" element={<ProductDetail category="faucets" />} />
               <Route path="/basins/:id"  element={<ProductDetail category="basins"  />} />
               <Route path="/showers/:id" element={<ProductDetail category="showers" />} />
               <Route path="/sanitaryware/:id" element={<ProductDetail category="sanitaryware" />} />
               <Route path="/accessories/:id" element={<ProductDetail category="accessories" />} />
+              <Route path="/pipes/:id" element={<ProductDetail category="pipes" />} />
               <Route path="/showroom-wc/:id" element={<RedirectShowroomDetail />} />
             </Routes>
           </Suspense>

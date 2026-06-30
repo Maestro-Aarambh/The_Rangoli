@@ -17,9 +17,14 @@ const EMPTY_RULE = {
   scope: "brand_line",
   brand: "",
   source_collection: "",
+  product_type: "",
   discountPercent: 10,
   label: "",
 };
+
+function lineOptionKey(sourceCollection, productType) {
+  return productType ? `${sourceCollection}|${productType}` : sourceCollection;
+}
 
 function hasPriceOverride(product) {
   const o = product?.override;
@@ -83,10 +88,13 @@ export default function PricingManagementPage() {
       setBrandLines(lines || []);
       setRuleForm((f) => {
         if (f.scope !== "brand_line") return f;
-        const stillValid = (lines || []).some((l) => l.value === f.source_collection);
+        const currentKey = lineOptionKey(f.source_collection, f.product_type);
+        const stillValid = (lines || []).some((l) => l.value === currentKey);
+        const first = lines?.[0];
         return {
           ...f,
-          source_collection: stillValid ? f.source_collection : (lines?.[0]?.value || ""),
+          source_collection: stillValid ? f.source_collection : (first?.source_collection || ""),
+          product_type: stillValid ? f.product_type : (first?.product_type || ""),
         };
       });
     } catch {
@@ -122,9 +130,12 @@ export default function PricingManagementPage() {
     }
     try {
       await createPricingRule({
-        ...ruleForm,
+        scope: ruleForm.scope,
         brand: ruleForm.brand.trim(),
+        source_collection: ruleForm.source_collection,
+        product_type: ruleForm.product_type || undefined,
         discountPercent: Number(ruleForm.discountPercent),
+        label: ruleForm.label,
         active: true,
       });
       setRuleForm(EMPTY_RULE);
@@ -234,8 +245,9 @@ export default function PricingManagementPage() {
           <h2 className="text-sm font-bold text-slate-900">Discount rules</h2>
         </div>
 
-        <form onSubmit={handleCreateRule} className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 border-b border-slate-100 bg-slate-50/80">
-          <label className="text-xs font-semibold text-slate-600 lg:col-span-2">
+        <form onSubmit={handleCreateRule} className="p-5 border-b border-slate-100 bg-slate-50/80">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+            <label className="text-xs font-semibold text-slate-600 lg:col-span-2">
             Scope
             <select
               value={ruleForm.scope}
@@ -258,8 +270,15 @@ export default function PricingManagementPage() {
             <label className="text-xs font-semibold text-slate-600 lg:col-span-3 min-w-0">
               Product line
               <select
-                value={ruleForm.source_collection}
-                onChange={(e) => setRuleForm((f) => ({ ...f, source_collection: e.target.value }))}
+                value={lineOptionKey(ruleForm.source_collection, ruleForm.product_type)}
+                onChange={(e) => {
+                  const picked = brandLines.find((l) => l.value === e.target.value);
+                  setRuleForm((f) => ({
+                    ...f,
+                    source_collection: picked?.source_collection || "",
+                    product_type: picked?.product_type || "",
+                  }));
+                }}
                 disabled={!ruleForm.brand.trim() || linesLoading}
                 className="mt-1 w-full min-w-0 rounded-lg border border-slate-300 px-2 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-500"
               >
@@ -275,38 +294,43 @@ export default function PricingManagementPage() {
                 {!linesLoading && !ruleForm.brand.trim() && "Pick a brand first"}
                 {!linesLoading && ruleForm.brand.trim() && brandLines.length === 0 && "No categories for this brand"}
                 {!linesLoading && ruleForm.brand.trim() && brandLines.length > 0 && !ruleForm.source_collection &&
-                  "Choose a category (aisle)"}
+                  "Choose a category (aisle or pipe type)"}
               </p>
             </label>
           )}
-          <label className="text-xs font-semibold text-slate-600 lg:col-span-1 min-w-[5rem]">
-            Discount %
-            <input
-              type="number"
-              min={0}
-              max={100}
-              value={ruleForm.discountPercent}
-              onChange={(e) => setRuleForm((f) => ({ ...f, discountPercent: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
-            />
-          </label>
-          <label className="text-xs font-semibold text-slate-600 lg:col-span-2 min-w-0">
-            Label (optional)
-            <input
-              type="text"
-              value={ruleForm.label}
-              onChange={(e) => setRuleForm((f) => ({ ...f, label: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
-              placeholder="Festive sale"
-            />
-          </label>
-          <div className="flex items-end lg:col-span-1">
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-slate-900 text-white text-sm font-semibold py-2.5 hover:bg-slate-800"
+            <label className="text-xs font-semibold text-slate-600 lg:col-span-1 min-w-0 max-w-[4.25rem]">
+              Disc. %
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={ruleForm.discountPercent}
+                onChange={(e) => setRuleForm((f) => ({ ...f, discountPercent: e.target.value }))}
+                className="mt-1 w-full max-w-[4.25rem] rounded-lg border border-slate-300 px-1.5 py-2 text-sm tabular-nums"
+              />
+            </label>
+            <div
+              className={`min-w-0 col-span-1 sm:col-span-2 ${
+                ruleForm.scope === "brand_line" ? "lg:col-span-3" : "lg:col-span-6"
+              }`}
             >
-              Add rule
-            </button>
+              <span className="block text-xs font-semibold text-slate-600">Label (optional)</span>
+              <div className="mt-1 flex gap-2 items-stretch">
+                <input
+                  type="text"
+                  value={ruleForm.label}
+                  onChange={(e) => setRuleForm((f) => ({ ...f, label: e.target.value }))}
+                  className="flex-1 min-w-0 rounded-lg border border-slate-300 px-2 py-2 text-sm"
+                  placeholder="Festive sale"
+                />
+                <button
+                  type="submit"
+                  className="shrink-0 flex items-center justify-center rounded-lg bg-slate-900 text-white text-xs font-semibold px-3 hover:bg-slate-800 whitespace-nowrap"
+                >
+                  Add rule
+                </button>
+              </div>
+            </div>
           </div>
         </form>
 

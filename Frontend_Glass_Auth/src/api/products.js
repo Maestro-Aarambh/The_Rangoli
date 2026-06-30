@@ -57,7 +57,7 @@ async function fetchJson(url, { ttl } = {}) {
 
 /**
  * Get products for a category with optional filters and page.
- * category: "faucets" | "basins" | "showers" | "sanitaryware" | "accessories"
+ * category: "faucets" | "basins" | "showers" | "sanitaryware" | "accessories" | "pipes"
  */
 export async function getProducts(category, filters = {}, page = 1) {
   const { price, filterOrder, ...rest } = filters;
