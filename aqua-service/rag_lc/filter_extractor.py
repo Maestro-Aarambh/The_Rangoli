@@ -136,7 +136,7 @@ _PROMPT = ChatPromptTemplate.from_messages([
     ("human", "{query}"),
 ])
 
-from rag_lc.openai_config import openai_timeout_seconds
+from rag_lc.openai_config import openai_timeout_seconds, openai_max_retries
 
 _BRAND_ALIASES = {
     "azaro": "Azaro",
@@ -220,6 +220,7 @@ _llm = ChatOpenAI(
     temperature=0,
     api_key=os.environ["OPENAI_API_KEY"],
     timeout=openai_timeout_seconds(),
+    max_retries=openai_max_retries(),
 )
 
 _extractor = _PROMPT | _llm.with_structured_output(QueryFilters)

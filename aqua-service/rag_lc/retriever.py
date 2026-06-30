@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pymongo import MongoClient
 from langchain_voyageai import VoyageAIEmbeddings, VoyageAIRerank
 from langchain_mongodb import MongoDBAtlasVectorSearch
@@ -45,6 +46,8 @@ _reranker = VoyageAIRerank(
     voyage_api_key=os.environ["VOYAGE_API_KEY"],
     top_k=5,
 )
+
+_retrieval_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="aqua-retrieval")
 
 _KNOWLEDGE_ONLY_RE = re.compile(
     r"^(what\s+is|what\s+are|what's|how\s+does|how\s+do|how\s+to|"
@@ -233,6 +236,21 @@ def _finalize_visible_product_docs(product_docs: list[Document]) -> list[Documen
     return visible
 
 
+def _product_similarity_search_by_vector(
+    query_vector: list[float],
+    *,
+    k: int,
+    pre_filter: dict | None = None,
+) -> list[Document]:
+    """Atlas vector search with a precomputed embedding (one embed per query)."""
+    docs_and_scores = _product_vs._similarity_search_with_score(
+        query_vector,
+        k=k,
+        pre_filter=pre_filter if pre_filter else None,
+    )
+    return [doc for doc, _ in docs_and_scores]
+
+
 class AquaRetriever(BaseRetriever):
     """Vector search with Mongo pre-filter and adaptive candidate pool."""
 
@@ -250,6 +268,10 @@ class AquaRetriever(BaseRetriever):
     ) -> list[Document]:
         docs: list[Document] = []
 
+        knowledge_future = _retrieval_pool.submit(
+            KnowledgeContextRetriever(top_k=self.knowledge_k).invoke, query,
+        )
+
         if not self.knowledge_only:
             f = dict(self.mongo_filter)
             if "is_concealed_part" not in f:
@@ -261,9 +283,10 @@ class AquaRetriever(BaseRetriever):
             search_k = min(k * 4, max(limits["top_k"] * 4, k + 5))
 
             product_docs = []
+            query_vector = _product_embeddings.embed_query(query)
             for attempt_filter in filter_fallback_chain(f):
-                product_docs = _product_vs.similarity_search(
-                    query,
+                product_docs = _product_similarity_search_by_vector(
+                    query_vector,
                     k=search_k,
                     pre_filter=attempt_filter if attempt_filter else None,
                 )
@@ -292,9 +315,7 @@ class AquaRetriever(BaseRetriever):
 
             docs.extend(product_docs)
 
-        knowledge_retriever = KnowledgeContextRetriever(top_k=self.knowledge_k)
-        docs.extend(knowledge_retriever.invoke(query))
-
+        docs.extend(knowledge_future.result())
         return docs
 
 

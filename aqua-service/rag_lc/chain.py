@@ -12,7 +12,7 @@ from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain.chains.combine_documents import create_stuff_documents_chain
 
-from rag_lc.openai_config import openai_timeout_seconds
+from rag_lc.openai_config import openai_timeout_seconds, openai_max_retries
 
 _llm = ChatOpenAI(
     model="gpt-4o-mini",
@@ -20,6 +20,7 @@ _llm = ChatOpenAI(
     max_tokens=700,
     api_key=os.environ["OPENAI_API_KEY"],
     timeout=openai_timeout_seconds(),
+    max_retries=openai_max_retries(),
 )
 
 _QA_SYSTEM = """You are Aqua, the bathroom advisor for The Rangoli sanitaryware \

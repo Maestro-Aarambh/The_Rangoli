@@ -87,6 +87,51 @@ def _assert_port_available(host: str, port: int) -> None:
     sys.exit(1)
 
 
+def _warm_external_connections() -> None:
+    """Force real network connections to open during startup, not on the first
+    customer request. Each call below is intentionally trivial/cheap."""
+    import time
+
+    # 1. MongoDB Atlas — opens the actual TCP/TLS connection + does topology discovery.
+    try:
+        t0 = time.monotonic()
+        from rag_lc.retriever import _db
+        _db.command("ping")
+        print(f"Aqua: Mongo warm ({time.monotonic() - t0:.2f}s)", flush=True)
+    except Exception as exc:
+        print(f"Aqua: Mongo warmup failed (non-fatal) — {exc}", flush=True)
+
+    # 2. Voyage embeddings client — TLS handshake to Voyage's API.
+    try:
+        t0 = time.monotonic()
+        from rag_lc.retriever import _product_embeddings
+        _product_embeddings.embed_query("warmup")
+        print(f"Aqua: Voyage embeddings warm ({time.monotonic() - t0:.2f}s)", flush=True)
+    except Exception as exc:
+        print(f"Aqua: Voyage embeddings warmup failed (non-fatal) — {exc}", flush=True)
+
+    # 3. Voyage reranker — separate API client/connection from embeddings.
+    try:
+        t0 = time.monotonic()
+        from rag_lc.retriever import _reranker
+        from langchain_core.documents import Document
+        _reranker.compress_documents(
+            [Document(page_content="warmup")], "warmup",
+        )
+        print(f"Aqua: Voyage reranker warm ({time.monotonic() - t0:.2f}s)", flush=True)
+    except Exception as exc:
+        print(f"Aqua: Voyage reranker warmup failed (non-fatal) — {exc}", flush=True)
+
+    # 4. OpenAI — TLS handshake, separate from the above.
+    try:
+        t0 = time.monotonic()
+        from rag_lc.chain import _llm
+        _llm.invoke("warmup — reply with one word")
+        print(f"Aqua: OpenAI warm ({time.monotonic() - t0:.2f}s)", flush=True)
+    except Exception as exc:
+        print(f"Aqua: OpenAI warmup failed (non-fatal) — {exc}", flush=True)
+
+
 def get_handle_turn():
     """Load LangChain RAG pipeline once (startup warmup + first chat fallback)."""
     global _handle_turn, _pipeline_error
@@ -101,6 +146,7 @@ def get_handle_turn():
 
             _handle_turn = handle_turn
             _pipeline_error = None
+            _warm_external_connections()
             print("Aqua: LangChain pipeline ready", flush=True)
         except Exception as exc:
             _pipeline_error = str(exc)
