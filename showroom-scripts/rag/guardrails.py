@@ -131,6 +131,7 @@ def is_plumber_referral_query(query: str, conversation_history: list | None = No
     return False
 
 
+_CONVERSATIONAL_RE = re.compile(
     r"^(hi|hello|hey|hiya|greetings?|thanks|thank\s*you|bye|goodbye|good\s*(morning|evening)|"
     r"namaste|how are you)\s*[!.?]*$",
     re.I,
