@@ -1,0 +1,43 @@
+# The Rangoli — loose Python dependency constraints (human-maintained).
+# Covers: aqua-service (Aqua RAG API) + showroom-scripts (RAG pipeline, embedders, tools)
+#
+# For a known-good lockfile from the working environment, use requirements.txt
+# (generated via pip freeze on Windows — see header there).
+#
+# Install top-level only:
+#   python -m pip install -r requirements.in
+#
+# Reproducible install (Linux migration / production):
+#   python -m pip install -r requirements.txt
+#
+# Env vars: copy showroom-scripts/.env and/or aqua-service/.env (OPENAI_API_KEY,
+# VOYAGE_API_KEY, MONGO_URI; optional TAVILY_API_KEY for web knowledge).
+
+# --- Aqua HTTP API ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+slowapi>=0.1.9
+
+# --- Config & validation ---
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+
+# --- LLM & embeddings ---
+openai>=1.0.0
+voyageai>=0.3.0
+
+# --- MongoDB (catalogue, vector store) ---
+pymongo>=4.0.0
+
+# --- LangChain RAG (aqua-service/rag_lc) ---
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-openai>=0.2.0
+langchain-voyageai>=0.1.0
+langchain-mongodb>=0.2.0
+
+# --- HTTP client (showroom-scripts/rag/reranker.py) ---
+requests>=2.31.0
+
+# --- Optional: local Gradio chat UI (aqua-service/ui.py) ---
+gradio>=4.44.0
