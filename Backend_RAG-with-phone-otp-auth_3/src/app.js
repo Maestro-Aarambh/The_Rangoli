@@ -36,7 +36,15 @@ app.use(
 app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
-app.use(mongoSanitize());
+// express-mongo-sanitize's default middleware reassigns req.query; Express 5
+// exposes query as read-only — sanitize each object in place instead.
+app.use((req, res, next) => {
+  if (req.body) mongoSanitize.sanitize(req.body);
+  if (req.params) mongoSanitize.sanitize(req.params);
+  if (req.query) mongoSanitize.sanitize(req.query);
+  if (req.headers) mongoSanitize.sanitize(req.headers);
+  next();
+});
 
 app.use('/api', faucetRouter);
 app.use('/api', showerRouter);

@@ -179,6 +179,7 @@ app = FastAPI(
 )
 
 _chat_rate_limit = os.environ.get("AQUA_CHAT_RATE_LIMIT", "30/minute")
+_chat_clear_rate_limit = os.environ.get("AQUA_CHAT_CLEAR_RATE_LIMIT", "20/minute")
 limiter = Limiter(key_func=get_remote_address, default_limits=[])
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -280,7 +281,8 @@ def chat_turn(request: Request, body: ChatRequest):
 
 
 @app.post("/v1/chat/clear")
-def chat_clear():
+@limiter.limit(_chat_clear_rate_limit)
+def chat_clear(request: Request):
     return {"history": []}
 
 
