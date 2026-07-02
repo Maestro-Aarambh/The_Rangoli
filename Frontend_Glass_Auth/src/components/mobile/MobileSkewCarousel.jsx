@@ -2,48 +2,53 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
 /**
- * Horizontal within-page carousel with edge skew (pseudo-3D ring feel).
+ * Mobile horizontal carousel — one aisle card per viewport with snap scrolling.
  */
 export default function MobileSkewCarousel({ children, className = "" }) {
   const ref = useRef(null);
-  const { scrollXProgress } = useScroll({ container: ref });
+  const items = Array.isArray(children) ? children : [children];
+  const { scrollXProgress } = useScroll({ container: ref, axis: "x" });
 
   return (
     <div
       ref={ref}
       className={[
-        "flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4",
+        "flex overflow-x-auto snap-x snap-mandatory",
+        "gap-0 pb-3 scroll-smooth",
         "scrollbar-none overscroll-x-contain mobile-skew-carousel",
         className,
       ].join(" ")}
       style={{ WebkitOverflowScrolling: "touch" }}
     >
-      {Array.isArray(children)
-        ? children.map((child, i) => (
-            <CarouselItem key={i} index={i} total={children.length} scrollXProgress={scrollXProgress}>
-              {child}
-            </CarouselItem>
-          ))
-        : children}
+      {items.map((child, i) => (
+        <CarouselItem
+          key={child?.key ?? i}
+          index={i}
+          total={items.length}
+          scrollXProgress={scrollXProgress}
+        >
+          {child}
+        </CarouselItem>
+      ))}
     </div>
   );
 }
 
 function CarouselItem({ children, index, total, scrollXProgress }) {
   const center = total <= 1 ? 0.5 : index / (total - 1);
-  const skew = useTransform(scrollXProgress, (p) => {
-    const dist = Math.abs(p - center);
-    return `${Math.min(8, dist * 22) * (p > center ? -1 : 1)}deg`;
-  });
   const scale = useTransform(scrollXProgress, (p) => {
     const dist = Math.abs(p - center);
-    return 1 - Math.min(0.06, dist * 0.14);
+    return 1 - Math.min(0.04, dist * 0.1);
+  });
+  const opacity = useTransform(scrollXProgress, (p) => {
+    const dist = Math.abs(p - center);
+    return 1 - Math.min(0.18, dist * 0.35);
   });
 
   return (
     <motion.div
-      style={{ skewY: skew, scale }}
-      className="snap-center shrink-0 w-[min(82vw,18rem)] origin-center"
+      style={{ scale, opacity }}
+      className="snap-center shrink-0 grow-0 basis-full w-full box-border px-1"
     >
       {children}
     </motion.div>

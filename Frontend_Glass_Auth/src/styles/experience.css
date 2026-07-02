@@ -401,6 +401,17 @@ nav .contextual-reveal {
 
 .mobile-skew-carousel {
   scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+
+@media (max-width: 1023px) {
+  .mobile-skew-carousel {
+    padding-inline: 0.125rem;
+    margin-inline: 0.125rem;
+  }
 }
 
 .mobile-skew-carousel::-webkit-scrollbar {

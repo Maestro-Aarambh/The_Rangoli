@@ -57,8 +57,8 @@ function CuratedAisles() {
         ))}
       </div>
 
-      {/* Mobile — skew carousel with snap pagination feel */}
-      <div className="lg:hidden">
+      {/* Mobile — one aisle per snap, with side margin */}
+      <div className="lg:hidden mt-1 px-0.5">
         <MobileSkewCarousel>
           {categories.map((cat, index) => (
             <CategoryCard key={cat.title} {...cat} priority={index < 3} />

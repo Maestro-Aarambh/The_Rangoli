@@ -22,11 +22,6 @@ import { springSheet } from "@/lib/motionPresets";
 
 import { apiRequest } from "@/api/http";
 import { postAssistedEnquiry } from "@/api/assistedApi";
-import { useAdminOrderNotificationPushOptional } from "@/admin/components/notifications/AdminOrderNotification";
-import {
-  buildOrderNotificationPayload,
-  notifyAdminOrderPlaced,
-} from "@/admin/lib/orderNotification";
 
 async function postEnquiry(payload) {
   return apiRequest("/enquiry", { method: "POST", body: payload });
@@ -441,7 +436,6 @@ export default function CartDrawer() {
   const navigate = useNavigate();
   const { items, total, itemCount, clearCart, closeCart, drawerOpen, openCart } = useCart();
   const { user, isAuthenticated, canAssistCustomers, isEmployee, refreshMe } = useAuth();
-  const pushAdminOrderNotification = useAdminOrderNotificationPushOptional();
   const [step, setStep]         = useState("cart");
   const [checkoutMode, setCheckoutMode] = useState("self");
   const [assistedCustomer, setAssistedCustomer] = useState(null);
@@ -552,19 +546,6 @@ export default function CartDrawer() {
       if (result.customer) {
         setAssistedCustomer(result.customer);
       }
-
-      notifyAdminOrderPlaced(
-        pushAdminOrderNotification,
-        buildOrderNotificationPayload({
-          id: result.id,
-          uuid: result.uuid,
-          customer: result.customer,
-          total: result.total ?? total,
-          itemCount: result.itemCount ?? itemCount,
-          placedBy: result.placedBy?.name || user?.name,
-          placedByRole: result.placedBy?.role || user?.role,
-        }),
-      );
 
       setStep("done");
       clearCart();

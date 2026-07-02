@@ -7,13 +7,13 @@ function CategoryCard({ to, image, title, description, outcome, priority = false
 
   return (
     <Link to={to} className="no-underline block focus-ring rounded-2xl contextual-reveal-host h-full">
-      <div className="relative rounded-2xl overflow-hidden cursor-pointer group elevation-card theme-aisle-card h-full">
+      <div className="relative rounded-2xl overflow-hidden cursor-pointer group elevation-card theme-aisle-card h-full min-h-[15.5rem] sm:min-h-[18rem]">
         <ResponsiveImage
           src={image}
           alt={title}
           preset="hero"
           priority={priority}
-          className="w-full h-56 sm:h-72 lg:h-105 object-cover transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-56 sm:h-72 lg:h-105 object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-[1.02]"
         />
 
         <div className="absolute inset-0 hero-gradient-bottom pointer-events-none" />

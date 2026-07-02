@@ -9,6 +9,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Bell, X } from "lucide-react";
 import { formatINR, formatDateTime } from "@/admin/lib/format";
+import { randomUUID } from "@/lib/uuid";
 
 const AdminOrderNotificationContext = createContext(null);
 
@@ -126,7 +127,7 @@ export function AdminOrderNotificationProvider({ children }) {
 
     const receivedAt = payload.placedAt || new Date().toISOString();
     const entry = {
-      id: crypto.randomUUID(),
+      id: randomUUID(),
       payload: { ...payload, placedAt: receivedAt },
       receivedAt,
     };
@@ -138,9 +139,14 @@ export function AdminOrderNotificationProvider({ children }) {
       return [entry, ...withoutDup].slice(0, MAX_RECENT);
     });
 
-    const toastId = crypto.randomUUID();
-    setToasts((prev) => [{ id: toastId, payload: entry.payload }, ...prev].slice(0, MAX_TOAST));
-    window.setTimeout(() => dismissToast(toastId), AUTO_DISMISS_MS);
+    setToasts((prev) => {
+      if (prev.some((t) => String(t.payload.orderId) === String(payload.orderId))) {
+        return prev;
+      }
+      const toastId = randomUUID();
+      window.setTimeout(() => dismissToast(toastId), AUTO_DISMISS_MS);
+      return [{ id: toastId, payload: entry.payload }, ...prev].slice(0, MAX_TOAST);
+    });
   }, [dismissToast]);
 
   const openOrder = useCallback(

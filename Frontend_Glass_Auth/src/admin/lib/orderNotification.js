@@ -36,8 +36,12 @@ export function buildOrderNotificationPayload({
 /** Push to admin notification store + refresh orders dashboard listeners. */
 export function notifyAdminOrderPlaced(push, payload) {
   if (!push || !payload?.orderId) return;
-  push(payload);
-  window.dispatchEvent(
-    new CustomEvent(ADMIN_ORDER_PLACED_EVENT, { detail: payload }),
-  );
+  try {
+    push(payload);
+    window.dispatchEvent(
+      new CustomEvent(ADMIN_ORDER_PLACED_EVENT, { detail: payload }),
+    );
+  } catch (err) {
+    console.warn("[admin] order notification failed:", err);
+  }
 }
