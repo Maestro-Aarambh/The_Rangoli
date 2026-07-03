@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOP = (
     "fastapi,uvicorn[standard],slowapi,python-dotenv,pydantic,openai,voyageai,"
     "pymongo,langchain,langchain-core,langchain-openai,langchain-voyageai,"
-    "langchain-mongodb,requests,gradio"
+    "langchain-mongodb,requests"
 )
 
 

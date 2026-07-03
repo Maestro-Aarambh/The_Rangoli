@@ -38,6 +38,3 @@ langchain-mongodb>=0.2.0
 
 # --- HTTP client (showroom-scripts/rag/reranker.py) ---
 requests>=2.31.0
-
-# --- Optional: local Gradio chat UI (aqua-service/ui.py) ---
-gradio>=4.44.0

@@ -1,5 +1,5 @@
 """
-engine_langchain.py — Production LangChain engine (used by main.py and ui.py).
+engine_langchain.py — Production LangChain engine (used by main.py).
 
 LangChain handles conversation via chat_history in the QA chain, filter extraction
 with prior turns, follow-up resolution, and ContextualCompressionRetriever reranking.
