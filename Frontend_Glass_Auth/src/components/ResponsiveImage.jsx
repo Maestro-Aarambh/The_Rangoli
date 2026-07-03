@@ -15,12 +15,13 @@ export default function ResponsiveImage({
   ...props
 }) {
   const [loaded, setLoaded] = useState(false);
+  const normalizedSrc = typeof src === "string" ? src.trim() : src;
   const cfg = PRESET_CONFIG[preset] ?? PRESET_CONFIG.card;
   const resolvedWidths = widths ?? cfg.widths;
   const resolvedSizes = sizes ?? cfg.sizes;
   const { src: resolvedSrc, srcSet } = widths
-    ? buildImageSrcSet(src, resolvedWidths, cfg.quality)
-    : buildPresetImageSrcSet(src, preset);
+    ? buildImageSrcSet(normalizedSrc, resolvedWidths, cfg.quality)
+    : buildPresetImageSrcSet(normalizedSrc, preset);
 
   if (!resolvedSrc) return null;
 

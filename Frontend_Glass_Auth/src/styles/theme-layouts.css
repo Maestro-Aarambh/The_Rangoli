@@ -169,8 +169,8 @@
     0 16px 40px rgba(26, 45, 55, 0.1);
 }
 
-[data-theme="bento-grid"] .theme-aisle-card img,
-[data-theme="bento-grid"] .theme-aisle-card picture {
+[data-theme="bento-grid"] .theme-layout-aisle-card .theme-aisle-card img,
+[data-theme="bento-grid"] .theme-layout-aisle-card .theme-aisle-card picture {
   position: absolute !important;
   inset: 0;
   width: 100% !important;

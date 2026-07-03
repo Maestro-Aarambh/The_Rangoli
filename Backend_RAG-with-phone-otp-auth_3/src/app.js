@@ -15,6 +15,7 @@ import orderRouter        from './routes/order.route.js';
 import authRouter         from './routes/auth.route.js';
 import accountRouter      from './routes/account.route.js';
 import adminRouter        from './routes/admin.route.js';
+import siteRouter         from './routes/site.route.js';
 import assistedRouter     from './routes/assisted.route.js';
 import { handleUploadErrors } from './util/upload.util.js';
 
@@ -58,6 +59,7 @@ app.use('/api', orderRouter);
 app.use('/api', authRouter);
 app.use('/api', accountRouter);
 app.use('/api', adminRouter);
+app.use('/api', siteRouter);
 app.use('/api', assistedRouter);
 
 app.use(handleUploadErrors);

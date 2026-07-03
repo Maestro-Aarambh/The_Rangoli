@@ -6,19 +6,22 @@ function CategoryCard({ to, image, title, description, outcome, priority = false
   const lead = outcome || description;
 
   return (
-    <Link to={to} className="no-underline block focus-ring rounded-2xl contextual-reveal-host h-full">
-      <div className="relative rounded-2xl overflow-hidden cursor-pointer group elevation-card theme-aisle-card h-full min-h-[15.5rem] sm:min-h-[18rem]">
-        <ResponsiveImage
-          src={image}
-          alt={title}
-          preset="hero"
-          priority={priority}
-          className="w-full h-56 sm:h-72 lg:h-105 object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-[1.02]"
-        />
+    <Link to={to} className="no-underline block focus-ring rounded-2xl contextual-reveal-host">
+      <div className="relative rounded-2xl overflow-hidden cursor-pointer group elevation-card theme-aisle-card">
+        <div className="relative w-full aspect-[5/4] sm:aspect-[16/10] lg:aspect-auto lg:h-105">
+          <ResponsiveImage
+            src={image}
+            alt={title}
+            preset="aisle"
+            priority={priority}
+            sizes="(max-width: 1024px) 100vw, 33vw"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out lg:group-hover:scale-105"
+          />
+        </div>
 
         <div className="absolute inset-0 hero-gradient-bottom pointer-events-none" />
 
-        <div className="absolute bottom-0 left-0 p-4 sm:p-6 text-white theme-aisle-caption">
+        <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white theme-aisle-caption">
           <h3 className="font-display text-display text-xl sm:text-2xl lg:text-[28px] font-normal flow-to-media">
             {title}
           </h3>

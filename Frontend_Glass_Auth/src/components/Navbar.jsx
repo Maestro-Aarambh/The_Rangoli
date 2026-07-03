@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import MegaMenu from "./MegaMenu";
 import MobileDrawer from "./MobileDrawer";
 import SearchBar from "./SearchBar";
-import ThemeSwitcher, { ThemePickerList } from "./ThemeSwitcher";
 import { navCategories } from "@/config/navLinks";
 
 function navLinkClass(active) {
@@ -109,8 +108,6 @@ function Navbar() {
           </Button>
 
           <SearchBar />
-
-          <ThemeSwitcher />
 
             {showCartNav && (
               <Button
@@ -309,11 +306,6 @@ function Navbar() {
               </span>
             </Link>
           )}
-        </div>
-
-        <div className="border-t border-line pt-6 mt-6">
-          <p className="mobile-drawer-section-label mb-3">Theme</p>
-          <ThemePickerList onSelect={closeMobile} inDrawer />
         </div>
       </MobileDrawer>
     </>

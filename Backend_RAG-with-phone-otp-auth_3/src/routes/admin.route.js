@@ -31,6 +31,10 @@ import {
   bulkUploadProductsCsv,
   downloadBulkCsvTemplate,
 } from '../controllers/adminProduct.controller.js';
+import {
+  getAdminSiteTheme,
+  updateSiteTheme,
+} from '../controllers/siteTheme.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/admin.middleware.js';
 import { uploadMultiple, uploadCsv } from '../util/upload.util.js';
@@ -67,5 +71,8 @@ router.patch('/admin/products/:sku', uploadMultiple('imageFiles', 10), updatePro
 router.delete('/admin/products/:sku', deleteProduct);
 router.post('/admin/products/:sku/sync-rag', retryProductRagSync);
 router.post('/admin/products/:sku/images', uploadMultiple('imageFiles', 10), uploadProductImages);
+
+router.get('/admin/site/theme', getAdminSiteTheme);
+router.put('/admin/site/theme', updateSiteTheme);
 
 export default router;

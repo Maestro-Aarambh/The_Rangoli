@@ -54,7 +54,7 @@ function buildGoogleImageUrl(url, width) {
 
 function buildUnsplashUrl(url, width) {
   const base = url.split("?")[0];
-  return `${base}?auto=format&fit=max&w=${width}&q=75`;
+  return `${base}?auto=format&fit=max&w=${width}&q=85`;
 }
 
 export const PRESET_CONFIG = {
@@ -79,9 +79,14 @@ export const PRESET_CONFIG = {
     sizes: "64px",
   },
   hero: {
-    widths: [480, 768, 1024, 1440],
+    widths: [768, 1024, 1440, 1920],
     quality: "auto:good",
     sizes: "(max-width: 768px) 100vw, 33vw",
+  },
+  aisle: {
+    widths: [640, 768, 1024, 1280],
+    quality: "auto:good",
+    sizes: "(max-width: 1024px) 100vw, 33vw",
   },
 };
 
@@ -107,17 +112,19 @@ function buildUrlForWidth(url, width, quality) {
  * Uses the smallest width as `src` so the first paint request stays light.
  */
 export function buildImageSrcSet(url, widths = PRESET_CONFIG.card.widths, quality = "auto:eco") {
-  if (!url) return { src: "", srcSet: undefined };
+  const trimmed = typeof url === "string" ? url.trim() : url;
+  if (!trimmed) return { src: "", srcSet: undefined };
 
-  if (isCloudinaryUrl(url) || isUnsplashUrl(url) || isGoogleImageUrl(url)) {
+  if (isCloudinaryUrl(trimmed) || isUnsplashUrl(trimmed) || isGoogleImageUrl(trimmed)) {
     const srcSet = widths
-      .map((w) => `${buildUrlForWidth(url, w, quality)} ${w}w`)
+      .map((w) => `${buildUrlForWidth(trimmed, w, quality)} ${w}w`)
       .join(", ");
-    const src = buildUrlForWidth(url, widths[0], quality);
+    const fallbackIndex = Math.min(1, widths.length - 1);
+    const src = buildUrlForWidth(trimmed, widths[fallbackIndex], quality);
     return { src, srcSet };
   }
 
-  return { src: url, srcSet: undefined };
+  return { src: trimmed, srcSet: undefined };
 }
 
 export function buildPresetImageSrcSet(url, preset = "card") {

@@ -1,12 +1,11 @@
 import CategoryCard from "../components/CategoryCard";
-import MobileSkewCarousel from "../components/mobile/MobileSkewCarousel";
 import { Link } from "react-router-dom";
 
 const categories = [
   {
     to: "/basins",
     image:
-      " https://lh3.googleusercontent.com/aida-public/AB6AXuC7hSer0t94ZhMS_Sjwr62OxbZ8CpMBqNGEAap7jTpdF8LPLLAw60GAaCeEOmzwZyW04uHhhvVy64y7LdONKaYD0vbNO12WH3bsuxv13lGZ78FhzirdCvHa5NqilVkGFBTnLYzIQHQLBR0B6F7hR4C6EMn4hrp8VZWeLp3pseo_UB5qP7X9WVbbrIjGTA5MFwXmczkaiJazkCsRs3aYU4VQ9zEmKX6qeqaL9M751N62zogt-xvhA61q44mzo1XJl1VHs-sZ7uUCQLs",
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuC7hSer0t94ZhMS_Sjwr62OxbZ8CpMBqNGEAap7jTpdF8LPLLAw60GAaCeEOmzwZyW04uHhhvVy64y7LdONKaYD0vbNO12WH3bsuxv13lGZ78FhzirdCvHa5NqilVkGFBTnLYzIQHQLBR0B6F7hR4C6EMn4hrp8VZWeLp3pseo_UB5qP7X9WVbbrIjGTA5MFwXmczkaiJazkCsRs3aYU4VQ9zEmKX6qeqaL9M751N62zogt-xvhA61q44mzo1XJl1VHs-sZ7uUCQLs",
     title: "Basins",
     outcome: "Wake up to a basin that fits your space — and your routine.",
   },
@@ -57,13 +56,11 @@ function CuratedAisles() {
         ))}
       </div>
 
-      {/* Mobile — one aisle per snap, with side margin */}
-      <div className="lg:hidden mt-1 px-0.5">
-        <MobileSkewCarousel>
-          {categories.map((cat, index) => (
-            <CategoryCard key={cat.title} {...cat} priority={index < 3} />
-          ))}
-        </MobileSkewCarousel>
+      {/* Mobile — vertical stack so page scroll works naturally on cards */}
+      <div className="lg:hidden flex flex-col gap-5 mt-1">
+        {categories.map((cat, index) => (
+          <CategoryCard key={cat.title} {...cat} priority={index < 2} />
+        ))}
       </div>
     </section>
   );

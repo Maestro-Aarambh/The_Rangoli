@@ -5,6 +5,7 @@ import PricingManagementPage from "@/admin/pages/PricingManagementPage";
 import ProductManagementPage from "@/admin/pages/ProductManagementPage";
 import UsersManagementPage from "@/admin/pages/UsersManagementPage";
 import EmployeesManagementPage from "@/admin/pages/EmployeesManagementPage";
+import AppearancePage from "@/admin/pages/AppearancePage";
 
 export default function AdminShell() {
   return (
@@ -16,6 +17,7 @@ export default function AdminShell() {
         <Route path="products" element={<ProductManagementPage />} />
         <Route path="users" element={<UsersManagementPage />} />
         <Route path="employees" element={<EmployeesManagementPage />} />
+        <Route path="appearance" element={<AppearancePage />} />
         <Route path="*" element={<Navigate to="orders" replace />} />
       </Routes>
     </AdminPageLayout>

@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { fetchSiteTheme, updateSiteTheme } from "@/api/siteThemeApi";
 import { THEME_CATALOG, getThemeById, isValidThemeId } from "./catalog";
 import {
   applyThemeToDocument,
@@ -8,35 +9,53 @@ import {
 
 const ThemeContext = createContext(null);
 
-/**
- * Provides theme state site-wide. Wrap the app once in App.jsx.
- *
- * Usage:
- *   const { theme, currentTheme, setTheme, themes } = useTheme();
- */
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(loadStoredThemeId);
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     applyThemeToDocument(theme);
     saveThemeId(theme);
   }, [theme]);
 
-  const setTheme = (id) => {
-    if (isValidThemeId(id)) setThemeState(id);
-  };
+  useEffect(() => {
+    let cancelled = false;
+    fetchSiteTheme()
+      .then(({ theme: serverTheme }) => {
+        if (!cancelled && isValidThemeId(serverTheme)) {
+          setThemeState(serverTheme);
+        }
+      })
+      .catch(() => {
+        /* keep bootstrap/local theme */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const setTheme = useCallback(async (id) => {
+    if (!isValidThemeId(id)) return;
+    setThemeState(id);
+    setSyncing(true);
+    try {
+      await updateSiteTheme(id);
+    } catch (err) {
+      console.warn("[theme] failed to save storefront theme:", err);
+    } finally {
+      setSyncing(false);
+    }
+  }, []);
 
   const value = useMemo(
     () => ({
-      /** Active theme id (e.g. "glass") */
       theme,
-      /** Full catalog entry for the active theme */
       currentTheme: getThemeById(theme),
       setTheme,
-      /** All themes for pickers */
       themes: THEME_CATALOG,
+      syncing,
     }),
-    [theme],
+    [theme, syncing, setTheme],
   );
 
   return (
