@@ -47,19 +47,12 @@ function CuratedAisles() {
         </Link>
       </div>
 
-      {/* Desktop grid */}
-      <div className="hidden lg:grid theme-layout-aisles">
+      {/* Single responsive grid — one card per category, no duplicate mobile/desktop trees */}
+      <div className="theme-layout-aisles theme-layout-aisles--stack-mobile">
         {categories.map((cat, index) => (
-          <div key={cat.title} className="theme-layout-aisle-card">
-            <CategoryCard {...cat} priority={index < 3} />
+          <div key={cat.title} className="theme-layout-aisle-card min-w-0">
+            <CategoryCard {...cat} priority={index < 2} />
           </div>
-        ))}
-      </div>
-
-      {/* Mobile — vertical stack so page scroll works naturally on cards */}
-      <div className="lg:hidden flex flex-col gap-5 mt-1">
-        {categories.map((cat, index) => (
-          <CategoryCard key={cat.title} {...cat} priority={index < 2} />
         ))}
       </div>
     </section>

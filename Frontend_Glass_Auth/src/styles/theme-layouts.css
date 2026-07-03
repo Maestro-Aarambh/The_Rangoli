@@ -27,6 +27,15 @@
   min-width: 0;
 }
 
+/* Mobile: always one column — avoids 2-up grid + separate mobile tree duplicating cards */
+@media (max-width: 1023px) {
+  .theme-layout-aisles--stack-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    BENTO GRID — balanced modular tiles
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -177,6 +186,7 @@
   height: 100% !important;
   min-height: 0 !important;
   object-fit: cover;
+  object-position: center;
 }
 
 [data-theme="bento-grid"] .theme-aisle-caption {
@@ -315,8 +325,9 @@
   color: var(--theme-brand-dark);
 }
 
-[data-theme="spatial-ui"] .theme-aisle-card .hero-gradient-bottom {
-  opacity: 0.35;
+[data-theme="spatial-ui"] .theme-aisle-card .hero-gradient-bottom,
+[data-theme="spatial-ui"] .theme-aisle-card .aisle-card-scrim {
+  opacity: 0.45;
 }
 
 [data-theme="spatial-ui"] .theme-product-tile {

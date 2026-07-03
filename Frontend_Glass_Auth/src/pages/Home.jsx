@@ -70,12 +70,12 @@ const fadeInUp = {
  *   caused blank content on back-navigation — see fix note in file header.)
  * viewport.amount = 0.15 → triggers when 15% of the section enters viewport
  */
-function Section({ children }) {
+function Section({ children, animateOnce = false }) {
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: false, amount: 0.15 }}
+      viewport={{ once: animateOnce, amount: 0.15 }}
       variants={fadeInUp}
       style={{ display: "block" }}
     >
@@ -144,7 +144,7 @@ export default function Home() {
       </section>
 
       {/* ── Scroll sections — each wrapped in fade-up animation ──────────── */}
-      <Section><CuratedAisles /></Section>
+      <Section animateOnce><CuratedAisles /></Section>
       <Section><VisitGallery /></Section>
       <Section><Footer /></Section>
     </div>

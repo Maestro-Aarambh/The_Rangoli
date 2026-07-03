@@ -136,6 +136,53 @@
   );
 }
 
+/* Category aisle cards — fixed aspect + bottom scrim for legible captions */
+.aisle-card-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  min-height: 15.5rem;
+  touch-action: pan-y;
+}
+
+@media (min-width: 640px) {
+  .aisle-card-shell {
+    aspect-ratio: 16 / 10;
+    min-height: 17rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .aisle-card-shell {
+    aspect-ratio: auto;
+    min-height: 26.25rem;
+    height: 100%;
+  }
+}
+
+.aisle-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.38) 38%,
+    rgba(0, 0, 0, 0.08) 62%,
+    transparent 100%
+  );
+}
+
+.theme-aisle-caption {
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.theme-aisle-caption h3,
+.theme-aisle-caption p,
+.theme-aisle-caption .contextual-reveal {
+  color: inherit;
+}
+
 /* ── Nav ghost links (affordance: hover + active + focus) ──────────────── */
 .nav-ghost-link {
   display: inline-flex;
