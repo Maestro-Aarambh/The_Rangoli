@@ -136,6 +136,19 @@
   );
 }
 
+/* Mobile hero — stronger bottom scrim only (no full-screen dim) for headline legibility */
+@media (max-width: 1023px) {
+  .hero-gradient-bottom--mobile {
+    background: linear-gradient(
+      to top,
+      rgba(26, 25, 24, 0.88) 0%,
+      rgba(26, 25, 24, 0.55) 32%,
+      rgba(26, 25, 24, 0.12) 58%,
+      transparent 100%
+    );
+  }
+}
+
 /* Category aisle cards — fixed aspect + bottom scrim for legible captions */
 .aisle-card-shell {
   position: relative;

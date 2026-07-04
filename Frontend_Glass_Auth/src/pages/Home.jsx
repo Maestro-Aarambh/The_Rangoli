@@ -89,7 +89,7 @@ export default function Home() {
     <div className="flex flex-col">
 
       {/* ── Hero — full-screen background image ──────────────────────────── */}
-      <section className="relative h-screen w-full overflow-hidden theme-hero-shell">
+      <section className="relative min-h-[100dvh] lg:h-screen w-full overflow-hidden theme-hero-shell bg-ink">
 
         <ResponsiveImage
           src="/images/hero-showroom.png"
@@ -97,12 +97,12 @@ export default function Home() {
           preset="hero"
           priority
           sizes="100vw"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="absolute inset-0 w-full h-full object-contain object-center lg:object-cover lg:object-center"
         />
 
-        {/* Progressive gradient — keeps image sharp, text readable */}
-        <div className="absolute inset-0 hero-gradient-overlay pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-2/5 hero-gradient-bottom pointer-events-none" />
+        {/* Desktop: diagonal overlay. Mobile: bottom scrim only so full photo stays visible */}
+        <div className="absolute inset-0 hero-gradient-overlay pointer-events-none hidden lg:block" />
+        <div className="absolute inset-x-0 bottom-0 h-[58%] lg:h-2/5 hero-gradient-bottom hero-gradient-bottom--mobile pointer-events-none" />
 
         <motion.div
           className="absolute bottom-16 sm:bottom-20 left-4 sm:left-8 lg:left-12 z-10 max-w-[90vw] sm:max-w-2xl"

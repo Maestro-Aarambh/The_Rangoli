@@ -8,10 +8,11 @@ connectDB()
   .then(() => initializeRoleSystem())
   .then(() => {
     warmUpMailTransport();
-    const Port = process.env.PORT || 3001;
+    const host = process.env.HOST || '127.0.0.1';
+    const port = process.env.PORT || 3001;
 
-    app.listen(Port, () => {
-      console.log(`Server is running at http://localhost:${Port}`);
+    app.listen(port, host, () => {
+      console.log(`Server is running at http://${host}:${port}`);
     });
   })
   .catch((err) => {

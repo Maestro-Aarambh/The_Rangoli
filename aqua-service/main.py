@@ -4,8 +4,10 @@ Aqua HTTP API — wraps showroom-scripts RAG pipeline (read-only import).
 Run locally:
   python main.py
 
-Production (recommended):
-  uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}
+Production (recommended — behind nginx on the same host):
+  uvicorn main:app --host 127.0.0.1 --port ${PORT:-8000}
+
+Override bind address: HOST or AQUA_HOST (default 127.0.0.1).
 """
 from __future__ import annotations
 
@@ -263,7 +265,7 @@ if __name__ == "__main__":
         print(f"  Copy keys into {_env_showroom} or {_env_local}", flush=True)
         sys.exit(1)
 
-    host = os.environ.get("HOST", os.environ.get("AQUA_HOST", "0.0.0.0"))
+    host = os.environ.get("HOST", os.environ.get("AQUA_HOST", "127.0.0.1"))
     port = int(os.environ.get("PORT", os.environ.get("AQUA_PORT", "8000")))
 
     print(f"Aqua: starting http://{host}:{port}", flush=True)
