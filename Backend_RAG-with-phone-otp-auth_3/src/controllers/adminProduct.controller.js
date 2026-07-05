@@ -334,7 +334,8 @@ export async function createProduct(req, res, next) {
 
     invalidateAllCatalogFilterCaches();
 
-    return res.status(201).json({
+    const ragFailed = rag.ragStatus === 'failed';
+    return res.status(ragFailed ? 207 : 201).json({
       message: uploadedUrls.length
         ? `Product created with ${uploadedUrls.length} image(s).`
         : 'Product created.',

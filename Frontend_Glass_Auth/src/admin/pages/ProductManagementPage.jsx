@@ -168,9 +168,16 @@ export default function ProductManagementPage() {
       }
 
       const imgNote = res.imagesUploaded ? ` ${res.imagesUploaded} image(s) on Cloudinary.` : "";
+      const ragNote =
+        res.ragStatus === "failed"
+          ? ` RAG embed failed: ${res.ragError || "see server logs"}`
+          : ` RAG: ${res.ragStatus || "pending"}`;
       setSuccess(
-        `${editSku ? "Updated" : "Created"} ${res.product?.sku || form.sku}.${imgNote} RAG: ${res.ragStatus || "pending"}`
+        `${editSku ? "Updated" : "Created"} ${res.product?.sku || form.sku}.${imgNote}${ragNote}`
       );
+      if (res.ragStatus === "failed") {
+        setError(res.ragError || "Product saved but RAG embedding failed.");
+      }
       resetForm();
       await loadAll();
     } catch (err) {
@@ -202,7 +209,11 @@ export default function ProductManagementPage() {
     setError("");
     try {
       const res = await retryProductRagSync(sku);
-      setSuccess(`RAG sync for ${sku}: ${res.ragStatus}`);
+      if (res.ragStatus === "failed") {
+        setError(res.ragError || `RAG sync failed for ${sku}.`);
+      } else {
+        setSuccess(`RAG sync for ${sku}: ${res.ragStatus}`);
+      }
       await loadAll();
     } catch (err) {
       setError(err.message);
