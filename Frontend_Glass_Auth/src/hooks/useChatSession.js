@@ -48,14 +48,14 @@ export default function useChatSession({ active = true } = {}) {
     scrollMessagesToBottom(container, "smooth");
   }, [history, loading, active]);
 
-  // Trap Page Up/Down while focus is inside the Aqua chat panel
+  // Trap Page Up/Down while focus is inside the Rangoli AI chat panel
   useEffect(() => {
     if (!active) return;
     const onKey = (e) => {
       if (!["PageUp", "PageDown", "Home", "End"].includes(e.key)) return;
       const container = messagesRef.current;
       const chatRoot = container?.closest(
-        '[aria-label="Aqua chat"], [aria-label="Aqua advisor chat"]'
+        '[aria-label="Rangoli AI chat"], [aria-label="Rangoli AI advisor chat"]'
       );
       if (!chatRoot || !container) return;
       const focused = document.activeElement;
@@ -139,7 +139,7 @@ export default function useChatSession({ active = true } = {}) {
     } catch (err) {
       setError(
         err.message ||
-          "Could not reach Aqua. Start aqua-service: cd aqua-service && python main.py"
+          "Could not reach Rangoli AI. Start aqua-service: cd aqua-service && python main.py"
       );
       setHistory(prior);
       setInput(text);

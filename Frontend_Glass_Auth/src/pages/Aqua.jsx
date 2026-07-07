@@ -29,7 +29,7 @@ export default function Aqua() {
         variant="page"
         starterPrompts={STARTER_PROMPTS}
         onSelectPrompt={applyPrompt}
-        pageTitle="Meet Aqua"
+        pageTitle="Meet Rangoli AI"
         pageEyebrow="AI advisor"
         {...session}
       />

@@ -218,7 +218,7 @@ export default function PricingManagementPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">Pricing & visibility</h1>
           <p className="text-sm text-slate-600 mt-1">
-            Brand and line discounts apply automatically on the site, checkout, and Aqua when a rule is{" "}
+            Brand and line discounts apply automatically on the site, checkout, and Rangoli AI when a rule is{" "}
             <span className="font-medium text-slate-800">Active</span>.
           </p>
         </div>

@@ -60,7 +60,7 @@ _ALL_BUNDLE_COLLECTIONS = ("basins", "faucets", "sanitarywares", "showers")
 
 # User-facing redirect — keep positive; do not list what we refuse (rules stay internal).
 _SCOPE_REDIRECT = (
-    "I'm Aqua at The Rangoli — I help with bathroom products, fittings, and interiors. "
+    "I'm Rangoli AI at The Rangoli — I help with bathroom products, fittings, and interiors. "
     "What are you looking for? For example a basin, faucet, toilet, shower, or a "
     "finish like chrome or matte black."
 )
@@ -202,7 +202,7 @@ OFF_TOPIC_RESPONSE = _OFF_TOPIC_RESPONSE
 SCOPE_REDIRECT = _SCOPE_REDIRECT
 
 _GREETING_RESPONSE = (
-    "Hello! I'm Aqua, The Rangoli's bathroom and plumbing advisor. "
+    "Hello! I'm Rangoli AI, The Rangoli's bathroom and plumbing advisor. "
     "I can help you find basins, faucets, toilets, and showers, and advise on "
     "bathroom interiors — colours, tiles, and finishes that work together. "
     "What are you looking for today?"

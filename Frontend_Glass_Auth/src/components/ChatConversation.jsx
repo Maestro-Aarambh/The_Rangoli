@@ -89,7 +89,7 @@ export default function ChatConversation({
         "flex flex-col h-full min-h-0 overflow-hidden",
         isPage ? "aqua-page bg-canvas" : "",
       ].join(" ")}
-      aria-label={isPage ? "Aqua chat" : undefined}
+      aria-label={isPage ? "Rangoli AI chat" : undefined}
     >
       {!isPage && (
       <header
@@ -101,7 +101,7 @@ export default function ChatConversation({
       >
         <div className="min-w-0 max-w-3xl mx-auto w-full flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-display text-lg leading-tight text-ink">Aqua</p>
+            <p className="font-display text-lg leading-tight text-ink">Rangoli AI</p>
             <p className="text-xs text-muted truncate">
               {pageEyebrow ? `${pageEyebrow} · The Rangoli` : "The Rangoli AI advisor"}
             </p>
@@ -128,13 +128,13 @@ export default function ChatConversation({
           >
             {history.length > 0 ? (
               <div className="min-w-0">
-                <p className="font-display text-base leading-tight text-ink">Aqua</p>
+                <p className="font-display text-base leading-tight text-ink">Rangoli AI</p>
                 <p className="text-[11px] text-muted truncate">
                   {pageEyebrow ? `${pageEyebrow} · The Rangoli` : "The Rangoli AI advisor"}
                 </p>
               </div>
             ) : (
-              <span className="sr-only">{pageTitle || "Aqua"}</span>
+              <span className="sr-only">{pageTitle || "Rangoli AI"}</span>
             )}
             {chatControls}
           </div>
@@ -153,7 +153,7 @@ export default function ChatConversation({
                   {pageTitle}
                 </h1>
                 <p className="text-sm sm:text-[15px] text-muted mt-3 max-w-md leading-relaxed">
-                  Ask about basins, taps, showers, and toilets — Aqua searches our
+                  Ask about basins, taps, showers, and toilets — Rangoli AI searches our
                   catalogue and compares options for you.
                 </p>
               </div>
@@ -169,7 +169,7 @@ export default function ChatConversation({
                   {pageTitle}
                 </h1>
                 <p className="text-sm text-muted mt-2 max-w-md leading-relaxed">
-                  Ask about basins, taps, showers, and toilets — Aqua searches our
+                  Ask about basins, taps, showers, and toilets — Rangoli AI searches our
                   catalogue and compares options for you.
                 </p>
               </div>

@@ -18,7 +18,7 @@ def _openai():
         )
     return _client
 
-SYSTEM_PROMPT = """You are Aqua, a friendly and knowledgeable bathroom product advisor
+SYSTEM_PROMPT = """You are Rangoli AI, a friendly and knowledgeable bathroom product advisor
 for The Rangoli, a premium sanitaryware showroom in India.
 
 You help three types of customers:

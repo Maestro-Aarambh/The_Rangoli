@@ -210,7 +210,7 @@ function CartDrawerBody({
                 <ShoppingCart className="w-10 h-10 text-muted mb-3" />
                 <p className="text-sm text-muted">Your cart is empty.</p>
                 <p className="text-xs text-muted mt-1">
-                  Ask Aqua to help you find the right products.
+                  Ask Rangoli AI to help you find the right products.
                 </p>
               </div>
             ) : (

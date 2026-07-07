@@ -108,9 +108,9 @@ function Navbar() {
             <Link
               to="/aqua"
               className={navLinkClass(pathname === "/aqua")}
-              title="Chat with Aqua, our bathroom advisor"
+              title="Chat with Rangoli AI, our bathroom advisor"
             >
-              Aqua
+              Rangoli AI
             </Link>
           </li>
         </ul>

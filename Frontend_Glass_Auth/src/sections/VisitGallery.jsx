@@ -38,7 +38,7 @@ function VisitGallery() {
             to="/aqua"
             className="contextual-reveal-host self-start text-caption text-ink no-underline border-b border-brand pb-0.5 hover:text-brand transition"
           >
-            <span className="contextual-reveal inline-block">Ask Aqua for advice</span>
+            <span className="contextual-reveal inline-block">Ask Rangoli AI for advice</span>
           </Link>
         </div>
 

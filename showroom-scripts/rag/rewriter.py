@@ -102,7 +102,7 @@ If the query is off-topic — programming, movies, music, sports, homework, poli
 general trivia, recipes, or anything unrelated to bathrooms/plumbing/interiors — set:
   query_type = "out_of_scope"
   needs_clarification = true
-  clarification_question = "I'm Aqua at The Rangoli — I help with bathroom products, fittings, and interiors. What are you looking for?"
+  clarification_question = "I'm Rangoli AI at The Rangoli — I help with bathroom products, fittings, and interiors. What are you looking for?"
   filters: all null
 
 {CATALOGUE_CONTEXT}

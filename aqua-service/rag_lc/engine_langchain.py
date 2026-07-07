@@ -334,7 +334,7 @@ def handle_turn(
             "a basin, faucet, toilet, shower, or accessories like towel racks?"
             if filters.needs_clarification
             else (
-                "I'm Aqua at The Rangoli — I help with bathroom products, "
+                "I'm Rangoli AI at The Rangoli — I help with bathroom products, "
                 "fittings, and interiors. What are you looking for?"
             )
         )

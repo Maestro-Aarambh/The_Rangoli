@@ -12,7 +12,7 @@ function ChatBubble() {
     <button
       type="button"
       onClick={openChat}
-      aria-label="Open Aqua chat advisor"
+      aria-label="Open Rangoli AI chat advisor"
       className="chat-bubble-fab ui-press"
     >
       <MessageSquare className="w-5 h-5" strokeWidth={1.8} />
