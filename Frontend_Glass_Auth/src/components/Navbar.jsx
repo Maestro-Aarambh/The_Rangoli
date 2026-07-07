@@ -128,6 +128,17 @@ function Navbar() {
             </Button>
           )}
 
+          {!isAuthenticated && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className={`ui-press shrink-0 text-xs lg:hidden px-2 ${isLoginActive ? "text-brand" : ""}`}
+              asChild
+            >
+              <Link to="/login">Sign in</Link>
+            </Button>
+          )}
+
           <div className="hidden lg:flex items-center gap-0.5 sm:gap-1">
             {showCartNav && (
               <Button
@@ -275,7 +286,7 @@ function Navbar() {
               </span>
             </button>
           )}
-          {isAuthenticated ? (
+          {isAuthenticated && (
             <>
               {!isAdmin && (
                 <Link
@@ -325,17 +336,6 @@ function Navbar() {
                 </span>
               </button>
             </>
-          ) : (
-            <Link
-              to="/login"
-              className={mobileNavClass(isLoginActive)}
-              onClick={closeMobile}
-            >
-              <span className="mobile-drawer-link-title flex items-center gap-2">
-                <User className="w-4 h-4" />
-                Sign in
-              </span>
-            </Link>
           )}
         </div>
       </MobileDrawer>
