@@ -76,7 +76,7 @@ function SidebarFilters({ filterConfig, activeFilters, onChange, className = "w-
 
       {/* ── Filter header + Clear all ────────────────────────────────────── */}
       <div className="flex items-center justify-between mb-4">
-        <p className="text-caption text-muted">
+        <p className="text-caption text-ink/75 font-semibold">
           Filters
         </p>
 
@@ -124,7 +124,7 @@ function FilterBlock({ filter, value, onUpdate }) {
   return (
     <div>
       {/* Filter label (e.g. "Finish", "Price", "Mounting") */}
-      <p className="text-[10px] uppercase tracking-[0.25em] text-ink mb-3 font-medium">
+      <p className="text-[10px] uppercase tracking-[0.25em] text-ink mb-3 font-semibold">
         {filter.label}
       </p>
 
@@ -186,10 +186,10 @@ function CheckboxFilter({ options, value, onUpdate }) {
             <span
               onClick={() => toggle(option)}
               className={[
-                "text-[12px] tracking-wide transition",
+                "text-[12px] tracking-wide font-medium transition",
                 value.includes(option)
-                  ? "text-brand"
-                  : "text-muted group-hover:text-ink",
+                  ? "text-brand font-semibold"
+                  : "text-ink/80 group-hover:text-ink",
               ].join(" ")}
             >
               {option}
@@ -261,7 +261,7 @@ function ToggleFilter({ label, value, onUpdate }) {
       </div>
 
       {/* Label */}
-      <span className={`text-[12px] tracking-wide transition ${value ? "text-brand" : "text-muted group-hover:text-ink"}`}>
+      <span className={`text-[12px] tracking-wide font-medium transition ${value ? "text-brand font-semibold" : "text-ink/80 group-hover:text-ink"}`}>
         {label}
       </span>
     </button>
@@ -398,13 +398,13 @@ function RangeFilter({ min, max, value, onUpdate }) {
 
       <div className="relative mt-2 h-4">
         <span
-          className="absolute text-[11px] text-muted whitespace-nowrap"
+          className="absolute text-[11px] text-ink/75 font-medium whitespace-nowrap"
           style={labelStyle(toPercent(localMin))}
         >
           ₹{localMin.toLocaleString("en-IN")}
         </span>
         <span
-          className="absolute text-[11px] text-muted whitespace-nowrap"
+          className="absolute text-[11px] text-ink/75 font-medium whitespace-nowrap"
           style={labelStyle(toPercent(localMax))}
         >
           {localMax >= catalogMax

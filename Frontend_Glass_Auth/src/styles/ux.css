@@ -61,7 +61,7 @@
 
 .text-inactive {
   color: var(--theme-muted-light);
-  opacity: 0.72;
+  opacity: 0.85;
 }
 
 /* ── Elevation (soft shadows — content first) ──────────────────────────── */

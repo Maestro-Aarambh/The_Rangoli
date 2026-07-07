@@ -10,8 +10,8 @@
   --theme-brand-dark: #3d6d82;
   --theme-brand-light: #8eb4c8;
   --theme-ink: #1a1918;
-  --theme-muted: #5c6369;
-  --theme-muted-light: #8a9198;
+  --theme-muted: #454b50;
+  --theme-muted-light: #5c6369;
   --theme-surface: rgba(255, 255, 255, 0.22);
   --theme-canvas: rgba(255, 255, 255, 0.55);
   --theme-line: rgba(255, 255, 255, 0.48);
@@ -65,8 +65,8 @@
   --theme-brand: #9a7b4f;
   --theme-brand-dark: #7a6240;
   --theme-brand-light: #c4a574;
-  --theme-muted: #6e6a65;
-  --theme-muted-light: #9a9590;
+  --theme-muted: #5a5550;
+  --theme-muted-light: #6e6a65;
   --theme-surface: #faf8f5;
   --theme-canvas: #ffffff;
   --theme-line: #e5e0d8;
@@ -107,8 +107,8 @@
   --theme-brand-dark: #357088;
   --theme-brand-light: #7eb4cc;
   --theme-ink: #1a1918;
-  --theme-muted: #5c6369;
-  --theme-muted-light: #8a9198;
+  --theme-muted: #454b50;
+  --theme-muted-light: #5c6369;
   --theme-surface: rgba(255, 255, 255, 0.08);
   --theme-canvas: rgba(255, 255, 255, 0.22);
   --theme-line: rgba(255, 255, 255, 0.55);

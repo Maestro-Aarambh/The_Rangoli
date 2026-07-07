@@ -27,7 +27,7 @@ function getClient() {
     const authToken = process.env.TWILIO_AUTH_TOKEN;
     if (!accountSid || !authToken) {
       throw new Error(
-        'Twilio credentials missing. Set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN in Backend_RAG/.env',
+        'Twilio credentials missing. Set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN in Backend_RAG-with-phone-otp-auth_3/.env',
       );
     }
     client = twilio(accountSid, authToken);
@@ -38,7 +38,7 @@ function getClient() {
 function getServiceSid() {
   const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
   if (!serviceSid) {
-    throw new Error('TWILIO_VERIFY_SERVICE_SID is not set in Backend_RAG/.env');
+    throw new Error('TWILIO_VERIFY_SERVICE_SID is not set in Backend_RAG-with-phone-otp-auth_3/.env');
   }
   return serviceSid;
 }

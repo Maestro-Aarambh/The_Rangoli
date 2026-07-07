@@ -169,7 +169,8 @@ body {
 
 .filter-pill {
   border: 1.5px solid var(--theme-control-border, var(--theme-line));
-  color: var(--theme-muted);
+  color: color-mix(in srgb, var(--theme-ink) 78%, transparent);
+  font-weight: 600;
 }
 
 .filter-pill:hover {

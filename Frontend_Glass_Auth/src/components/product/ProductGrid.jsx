@@ -263,7 +263,7 @@ function ProductGrid({
             {category}
           </h1>
           {heroDescription && (
-            <p className="text-body text-muted mt-3 sm:mt-4 flow-lead">
+            <p className="text-body text-ink/80 mt-3 sm:mt-4 flow-lead">
               {heroDescription}
             </p>
           )}
@@ -282,7 +282,7 @@ function ProductGrid({
               type="button"
               variant="outline"
               onClick={() => setFiltersOpen(true)}
-              className="w-full sm:w-auto rounded-none border-line text-[10px] uppercase tracking-[0.2em] h-9 gap-2"
+              className="w-full sm:w-auto rounded-none border-line text-[10px] uppercase tracking-[0.2em] text-ink/85 font-semibold h-9 gap-2"
             >
               <SlidersHorizontal className="w-4 h-4" />
               Filters
@@ -297,7 +297,7 @@ function ProductGrid({
             aria-live="polite"
             aria-busy={loading}
           >
-            <p className={`text-caption text-muted ${loading ? "ui-loading-pulse" : ""}`}>
+            <p className={`text-caption text-ink/75 font-semibold ${loading ? "ui-loading-pulse" : ""}`}>
               {loading && products.length === 0
                 ? "Loading products…"
                 : loading
@@ -312,11 +312,11 @@ function ProductGrid({
             </p>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-muted">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-ink/75 font-semibold">
                 Sort by
               </span>
               <Select value={sort} onValueChange={handleSortChange}>
-                <SelectTrigger className="h-auto border-0 border-b border-ink rounded-none bg-transparent px-0 py-0.5 text-[10px] uppercase tracking-[0.15em] text-ink focus:ring-0 shadow-none w-auto gap-1 min-w-[7rem]">
+                <SelectTrigger className="h-auto border-0 border-b border-ink rounded-none bg-transparent px-0 py-0.5 text-[10px] uppercase tracking-[0.15em] text-ink font-semibold focus:ring-0 shadow-none w-auto gap-1 min-w-[7rem]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-canvas border-line shadow-xl">

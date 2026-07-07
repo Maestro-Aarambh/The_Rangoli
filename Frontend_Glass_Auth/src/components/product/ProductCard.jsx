@@ -86,7 +86,7 @@ function ProductCard({
           className="w-full h-full object-contain p-2 sm:p-3 lg:p-5 transition-transform duration-500 group-hover:scale-105"
         />
 
-        <div className="hidden lg:block absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/75 to-transparent pointer-events-none" />
+        <div className="hidden lg:block absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none" />
 
         {tag && (
           <Badge className="absolute top-1.5 left-1.5 lg:top-2 lg:left-2 bg-ink text-white text-[8px] lg:text-[9px] uppercase tracking-[0.18em] rounded-none px-1.5 py-0.5 border-0 hover:bg-ink">
@@ -105,7 +105,7 @@ function ProductCard({
             initial={false}
             animate={{ y: showCartBar ? "0%" : "100%" }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="hidden lg:flex absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/85 via-black/70 to-transparent items-center justify-center gap-3 py-2.5"
+            className="hidden lg:flex absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/75 to-transparent items-center justify-center gap-3 py-2.5"
             onClick={(e) => e.stopPropagation()}
           >
             {inCartQty > 0 ? (
@@ -144,7 +144,7 @@ function ProductCard({
 
         <div className="hidden lg:flex absolute bottom-0 left-0 right-0 px-3 pb-9 pt-4 pointer-events-none flex-col">
           <div className="flex items-end justify-between gap-2">
-            <h3 className="font-display text-[15px] font-normal text-white leading-tight line-clamp-2 max-w-[70%]">
+            <h3 className="font-display text-[15px] font-medium text-white leading-tight line-clamp-2 max-w-[70%] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               {name}
             </h3>
             <PriceDisplay
@@ -163,11 +163,11 @@ function ProductCard({
       </div>
 
       <div className="pt-1.5 pb-1 lg:hidden min-w-0">
-        <h3 className="font-display text-[11px] sm:text-[12px] font-normal text-ink leading-snug line-clamp-2">
+        <h3 className="font-display text-[11px] sm:text-[12px] font-medium text-ink leading-snug line-clamp-2">
           {name}
         </h3>
         <div className="flex items-baseline justify-between gap-1 mt-0.5">
-          <p className="text-[9px] uppercase tracking-[0.12em] text-brand truncate min-w-0 flex-1">
+          <p className="text-[9px] uppercase tracking-[0.12em] text-ink/80 font-semibold truncate min-w-0 flex-1">
             {brand}
             {subtitle ? ` · ${subtitle}` : ""}
           </p>
@@ -219,7 +219,7 @@ function ProductCard({
       </div>
 
       <div className="hidden lg:block pt-2 pb-1">
-        <p className="text-[9px] uppercase tracking-[0.2em] text-brand truncate">
+        <p className="text-[9px] uppercase tracking-[0.2em] text-ink/80 font-semibold truncate">
           {brand}
           {subtitle ? ` · ${subtitle}` : ""}
         </p>

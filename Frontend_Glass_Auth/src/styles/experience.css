@@ -175,6 +175,8 @@ nav .contextual-reveal {
   position: relative;
   border: 1px solid color-mix(in srgb, var(--theme-line) 80%, transparent);
   background: color-mix(in srgb, var(--theme-canvas) 85%, transparent);
+  color: color-mix(in srgb, var(--theme-ink) 78%, transparent);
+  font-weight: 600;
   transition:
     background-color 0.28s ease,
     border-color 0.28s ease,
@@ -184,6 +186,7 @@ nav .contextual-reveal {
 
 .filter-pill--active {
   border-color: color-mix(in srgb, var(--theme-brand) 35%, transparent);
+  color: var(--theme-brand-dark);
   box-shadow: 0 2px 12px color-mix(in srgb, var(--theme-brand) 12%, transparent);
 }
 
