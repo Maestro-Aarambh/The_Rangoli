@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { navCategories } from "@/config/navLinks";
+import { useCatalog } from "@/context/CatalogContext";
 
 const ITEMS_PER_COLUMN = 4;
 
@@ -39,14 +40,24 @@ const itemVariants = {
   }),
 };
 
-function MegaMenu({ open }) {
+/**
+ * Portaled below the navbar so backdrop-filter / overflow on <nav> cannot clip it.
+ */
+function MegaMenu({ open, onMouseEnter, onMouseLeave, onNavigate }) {
+  const { navCategories } = useCatalog();
   const columns = chunkItems(navCategories, ITEMS_PER_COLUMN);
 
-  return (
-    <div className="mega-menu-anchor hidden lg:block absolute top-18 left-1/2 -translate-x-1/2 z-[60]">
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      className="mega-menu-anchor hidden lg:block fixed left-1/2 top-[4.5rem] z-[60] -translate-x-1/2 w-max max-w-[calc(100vw-2rem)]"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
       <div
         className={[
-          "mega-menu-shell theme-dropdown elevation-popover w-max min-w-64 px-8 py-8",
+          "mega-menu-shell theme-dropdown elevation-popover w-max min-w-64 max-w-full px-8 py-8",
           open ? "mega-menu-shell--open" : "mega-menu-shell--idle",
         ].join(" ")}
         role="menu"
@@ -77,12 +88,17 @@ function MegaMenu({ open }) {
                       animate="visible"
                       role="none"
                     >
-                      <Link to={item.to} className="mega-menu-link" role="menuitem">
-                        <span className="block text-[11px] uppercase tracking-[0.15em] text-ink font-medium">
+                      <Link
+                        to={item.to}
+                        className="mega-menu-link"
+                        role="menuitem"
+                        onClick={onNavigate}
+                      >
+                        <span className="block text-[11px] uppercase tracking-[0.15em] text-ink font-medium whitespace-nowrap">
                           {item.label}
                         </span>
                         {item.outcome && (
-                          <span className="block text-[10px] text-muted leading-snug mt-1 normal-case tracking-normal max-w-[12rem]">
+                          <span className="block text-[10px] text-muted leading-snug mt-1 normal-case tracking-normal max-w-[14rem]">
                             {item.outcome}
                           </span>
                         )}
@@ -93,8 +109,13 @@ function MegaMenu({ open }) {
               ))}
           </AnimatePresence>
         </div>
+
+        {!navCategories.length && open && (
+          <p className="text-sm text-muted">No product categories configured yet.</p>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

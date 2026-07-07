@@ -2,6 +2,10 @@ import Product from '../models/product.model.js';
 import PricingRule from '../models/pricingRule.model.js';
 import ProductOverride from '../models/productOverride.model.js';
 import {
+  getSourceCollectionsForAdmin,
+  loadCatalogCategories,
+} from '../services/catalogCategory.service.js';
+import {
   SOURCE_LINES,
   invalidatePricingCache,
   syncProductVisibilityFlag,
@@ -184,6 +188,7 @@ export async function searchCatalogProducts(req, res, next) {
         brand: d.brand || '',
         source_collection: d.source_collection,
         collection: d.collection,
+        images: Array.isArray(d.images) ? d.images.filter(Boolean) : [],
         listPrice: enriched.listPrice,
         effectivePrice: enriched.effectivePrice,
         discountPercent: enriched.discountPercent,
@@ -289,8 +294,10 @@ export async function updateProductOverride(req, res, next) {
 
 export async function getPricingMeta(req, res, next) {
   try {
+    await loadCatalogCategories();
+    const collections = getSourceCollectionsForAdmin();
     return res.json({
-      lines: SOURCE_LINES.map((value) => ({ value, label: LINE_LABELS[value] || value })),
+      lines: collections.map(({ value, label }) => ({ value, label })),
     });
   } catch (err) {
     next(err);

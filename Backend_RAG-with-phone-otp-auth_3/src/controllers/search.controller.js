@@ -1,5 +1,5 @@
 import Product from '../models/product.model.js';
-import { MODEL_REGISTRY } from '../config/modelRegistry.js';
+import { buildModelRegistry } from '../config/modelRegistry.js';
 import { SOURCE_BY_API, API_BY_SOURCE } from '../util/catalog.util.js';
 import { catalogListResponse } from '../util/catalogPricing.util.js';
 import {
@@ -34,7 +34,7 @@ export const searchProducts = async (req, res, next) => {
     const visible = { is_concealed_part: { $ne: true }, is_visible: { $ne: false } };
 
     const results = await Promise.all(
-      MODEL_REGISTRY.map(({ category, scope }) => {
+      buildModelRegistry().map(({ category, scope }) => {
         const filter = { $and: [scope, textFilter] };
         return Promise.all([
           Product.find(filter)

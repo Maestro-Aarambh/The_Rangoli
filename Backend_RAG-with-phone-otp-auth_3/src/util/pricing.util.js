@@ -5,10 +5,31 @@
 import Product from '../models/product.model.js';
 import PricingRule from '../models/pricingRule.model.js';
 import ProductOverride from '../models/productOverride.model.js';
+import { getSourceLines } from '../services/catalogCategory.service.js';
 
 const CACHE_TTL_MS = 30_000;
 
-const SOURCE_LINES = ['faucets', 'basins', 'showers', 'sanitarywares', 'accessories', 'pipes'];
+const STATIC_SOURCE_LINES = ['faucets', 'basins', 'showers', 'sanitarywares', 'accessories', 'pipes'];
+
+function resolveSourceLines() {
+  const lines = getSourceLines();
+  return lines.length ? lines : STATIC_SOURCE_LINES;
+}
+
+export const SOURCE_LINES = new Proxy(STATIC_SOURCE_LINES, {
+  get(target, prop) {
+    const lines = resolveSourceLines();
+    if (prop === 'length') return lines.length;
+    if (prop === Symbol.iterator) return lines[Symbol.iterator].bind(lines);
+    if (typeof prop === 'string' && /^\d+$/.test(prop)) return lines[Number(prop)];
+    if (prop === 'includes') return lines.includes.bind(lines);
+    if (prop === 'map') return lines.map.bind(lines);
+    if (prop === 'filter') return lines.filter.bind(lines);
+    if (prop === 'forEach') return lines.forEach.bind(lines);
+    if (prop === 'some') return lines.some.bind(lines);
+    return target[prop];
+  },
+});
 
 let cache = null;
 let cacheAt = 0;
@@ -184,4 +205,4 @@ export async function syncProductVisibilityFlag(sku, isVisible) {
   );
 }
 
-export { SOURCE_LINES, normalizeSku };
+export { normalizeSku };

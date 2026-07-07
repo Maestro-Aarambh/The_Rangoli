@@ -71,7 +71,7 @@ export async function getProducts(category, filters = {}, page = 1) {
   }
 
   const query = buildQuery(mapped);
-  const url = `${BASE}/${category}${query ? `?${query}` : ""}`;
+  const url = `${BASE}/catalog/${category}${query ? `?${query}` : ""}`;
 
   const json = await fetchJson(url, { ttl: CACHE_TTL.list });
   return Array.isArray(json) ? { data: json, totalPages: 1 } : json;
@@ -81,7 +81,7 @@ export async function getProducts(category, filters = {}, page = 1) {
  * Get a single product by id.
  */
 export async function getProductById(category, id) {
-  const url = `${BASE}/${category}/${id}`;
+  const url = `${BASE}/catalog/${category}/${id}`;
   const json = await fetchJson(url, { ttl: CACHE_TTL.detail });
   return json.data ?? json;
 }
@@ -89,7 +89,7 @@ export async function getProductById(category, id) {
 /** Warm the detail cache when the user hovers a product card. */
 export function prefetchProduct(category, id) {
   if (!category || !id) return;
-  const url = `${BASE}/${category}/${id}`;
+  const url = `${BASE}/catalog/${category}/${id}`;
   if (getCached(url)) return;
   fetchJson(url, { ttl: CACHE_TTL.detail }).catch(() => {});
 }
@@ -138,7 +138,7 @@ export async function searchProducts(q, limit = 12, page = 1, { signal } = {}) {
 
 // Get dynamic filter options for a category (always fresh — admin catalogue changes often)
 export async function getFilters(category, { force = false } = {}) {
-  const url = `${BASE}/${category}/filters`;
+  const url = `${BASE}/catalog/${category}/filters`;
   if (force) cache.delete(url);
 
   const res = await fetch(url, { credentials: "include", cache: "no-store" });

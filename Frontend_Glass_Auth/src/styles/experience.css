@@ -80,7 +80,7 @@ nav .contextual-reveal {
 
 .mega-menu-shell {
   pointer-events: auto;
-  overflow: hidden;
+  overflow: visible;
   transform-origin: top center;
   transition:
     opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
