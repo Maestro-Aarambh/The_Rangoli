@@ -77,7 +77,9 @@ export default function AdminProductEditDrawer({ sku, open, onClose, onSaved }) 
       const ragNote =
         res.ragStatus === "failed"
           ? ` Saved, but RAG sync failed: ${res.ragError || "check server logs"}`
-          : ` RAG: ${res.ragStatus || "pending"}.`;
+          : res.ragStatus === "skipped"
+            ? " RAG sync skipped (images and other non-search fields only)."
+            : ` RAG: ${res.ragStatus || "pending"}.`;
       setSuccess(`Product updated.${ragNote}`);
       setImageFiles([]);
       onSaved?.(res.product);
@@ -304,7 +306,7 @@ export default function AdminProductEditDrawer({ sku, open, onClose, onSaved }) 
               disabled={saving || loading || !form}
               className="flex-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
             >
-              {saving ? "Saving…" : "Save & update RAG"}
+              {saving ? "Saving…" : "Save"}
             </button>
           </div>
         </Dialog.Content>

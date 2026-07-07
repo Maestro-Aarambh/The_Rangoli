@@ -171,7 +171,9 @@ export default function ProductManagementPage() {
       const ragNote =
         res.ragStatus === "failed"
           ? ` RAG embed failed: ${res.ragError || "see server logs"}`
-          : ` RAG: ${res.ragStatus || "pending"}`;
+          : res.ragStatus === "skipped"
+            ? " RAG sync skipped (no search-relevant fields changed)."
+            : ` RAG: ${res.ragStatus || "pending"}`;
       setSuccess(
         `${editSku ? "Updated" : "Created"} ${res.product?.sku || form.sku}.${imgNote}${ragNote}`
       );

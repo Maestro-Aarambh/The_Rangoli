@@ -16,6 +16,7 @@ import {
   snapshotProduct,
   validateProductInput,
 } from '../util/productCatalog.util.js';
+import { hasRagRelevantChanges } from '../util/productRag.util.js';
 import { invalidateAllCatalogFilterCaches } from '../util/filter.util.js';
 import {
   buildCsvTemplateContent,
@@ -384,7 +385,12 @@ export async function updateProduct(req, res, next) {
       ...uploadedUrls,
     ];
 
-    existing.set({ ...payload, images: imageUrls, rag_sync_status: 'pending' });
+    const afterPayload = { ...payload, images: imageUrls };
+    const ragNeeded = hasRagRelevantChanges(before, afterPayload);
+    if (ragNeeded) {
+      afterPayload.rag_sync_status = 'pending';
+    }
+    existing.set(afterPayload);
     await existing.save();
 
     const after = snapshotProduct(existing);
@@ -397,21 +403,32 @@ export async function updateProduct(req, res, next) {
       snapshotAfter: after,
       createdBy: req.user?._id || null,
       note: req.body.note?.trim() || '',
-      ragStatus: 'pending',
+      ragStatus: ragNeeded ? 'pending' : 'skipped',
     });
 
-    const rag = await runRagSync(changeLog._id, sku);
+    let rag;
+    if (ragNeeded) {
+      rag = await runRagSync(changeLog._id, sku);
+    } else {
+      rag = { ragStatus: 'skipped' };
+    }
     const fresh = await Product.findById(existing._id).lean();
 
     invalidateAllCatalogFilterCaches();
 
+    const imgPart = uploadedUrls.length
+      ? `${uploadedUrls.length} image(s) uploaded. `
+      : '';
+    const ragPart = ragNeeded
+      ? ''
+      : 'RAG sync skipped (no search-relevant fields changed).';
+
     return res.json({
-      message: uploadedUrls.length
-        ? `Product updated. ${uploadedUrls.length} image(s) uploaded.`
-        : 'Product updated.',
+      message: `Product updated. ${imgPart}${ragPart}`.trim(),
       product: productForAdminResponse(fresh),
       changeLogId: String(changeLog._id),
       imagesUploaded: uploadedUrls.length,
+      ragSkipped: !ragNeeded,
       ...rag,
     });
   } catch (err) {
