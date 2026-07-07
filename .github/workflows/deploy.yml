@@ -17,7 +17,8 @@ jobs:
           script: |
             set -e
             cd ~/rangoli-aqua
-            git pull origin development
+            git fetch origin development
+            git reset --hard origin/development
 
             echo "Installing backend deps..."
             cd ~/rangoli-aqua/Backend_RAG-with-phone-otp-auth_3
