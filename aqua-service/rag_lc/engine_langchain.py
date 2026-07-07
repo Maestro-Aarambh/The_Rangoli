@@ -82,6 +82,7 @@ def _extract_ui_products(context_docs: list) -> list[dict]:
             "source_collection":  meta.get("source_collection", ""),
             "category_canonical": meta.get("category_canonical", ""),
             "finish_display":     meta.get("finish_display", ""),
+            "finish_canonical":   meta.get("finish_canonical", ""),
             "brand":              meta.get("brand", ""),
             "advisor_context":    doc.page_content,
             "_id":                meta.get("_id"),
@@ -354,6 +355,14 @@ def handle_turn(
 
     # ── 5. Retrieval with reranking ──────────────────────────────────────────
     mongo_filter   = filters_to_mongo(filters)
+    from rag.finish_inference import infer_sticky_filter_keys, filter_products_by_constraints
+
+    sticky_filter_keys = infer_sticky_filter_keys(
+        user_input,
+        lc_history,
+        finish_canonical=filters.finish_canonical,
+        source_collection=filters.source_collection,
+    )
     knowledge_only = (
         (_is_knowledge_only(user_input) or filters.query_type == "knowledge")
         and not is_product_context_follow_up(user_input, history)
@@ -367,6 +376,7 @@ def handle_turn(
         knowledge_only=knowledge_only,
         filter_first=retrieval_plan["filter_first"],
         rerank_query=retrieval_plan["rerank_query"],
+        sticky_filter_keys=sticky_filter_keys,
     )
 
     vector_query = retrieval_plan["vector_query"]
@@ -380,6 +390,11 @@ def handle_turn(
     )
 
     raw_products = _extract_ui_products(context_docs)
+    raw_products = filter_products_by_constraints(
+        raw_products,
+        finish_canonical=filters.finish_canonical,
+        source_collection=filters.source_collection,
+    )
 
     product_browse = (
         filters.query_type in ("product", "both")

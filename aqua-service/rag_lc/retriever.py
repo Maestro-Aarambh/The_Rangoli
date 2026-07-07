@@ -255,6 +255,7 @@ class AquaRetriever(BaseRetriever):
     """Vector search with Mongo pre-filter and adaptive candidate pool."""
 
     mongo_filter: dict = Field(default_factory=dict)
+    sticky_filter_keys: frozenset[str] = Field(default_factory=frozenset)
     knowledge_only: bool = Field(default=False)
     filter_first: bool = Field(default=False)
     product_candidates: int = Field(default=10)
@@ -284,7 +285,7 @@ class AquaRetriever(BaseRetriever):
 
             product_docs = []
             query_vector = _product_embeddings.embed_query(query)
-            for attempt_filter in filter_fallback_chain(f):
+            for attempt_filter in filter_fallback_chain(f, sticky_keys=self.sticky_filter_keys):
                 product_docs = _product_similarity_search_by_vector(
                     query_vector,
                     k=search_k,
@@ -297,6 +298,26 @@ class AquaRetriever(BaseRetriever):
                 doc for doc in product_docs
                 if doc.metadata.get("is_visible") is not False
             ]
+
+            finish_eq = (self.mongo_filter.get("finish_canonical") or {}).get("$eq")
+            if finish_eq and "finish_canonical" in self.sticky_filter_keys:
+                from rag.finish_inference import finish_matches_requested
+
+                finish_matched = [
+                    doc for doc in product_docs
+                    if finish_matches_requested(finish_eq, doc.metadata or {})
+                ]
+                if finish_matched:
+                    product_docs = finish_matched
+
+            collection_eq = (self.mongo_filter.get("source_collection") or {}).get("$eq")
+            if collection_eq and "source_collection" in self.sticky_filter_keys:
+                collection_matched = [
+                    doc for doc in product_docs
+                    if (doc.metadata or {}).get("source_collection") == collection_eq
+                ]
+                if collection_matched:
+                    product_docs = collection_matched
 
             brand_eq = (self.mongo_filter.get("brand") or {}).get("$eq")
             if brand_eq:
@@ -326,10 +347,12 @@ def build_reranking_retriever(
     filter_first: bool = False,
     rerank_query: str = "",
     product_candidates: int | None = None,
+    sticky_filter_keys: frozenset[str] | None = None,
 ) -> ContextualCompressionRetriever:
     limits = retrieval_limits(filter_first)
     base = AquaRetriever(
         mongo_filter=mongo_filter or {},
+        sticky_filter_keys=sticky_filter_keys or frozenset(),
         knowledge_only=knowledge_only,
         filter_first=filter_first,
         product_candidates=product_candidates or limits["top_k"],

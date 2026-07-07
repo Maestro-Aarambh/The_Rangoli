@@ -81,8 +81,11 @@ to that exact catalogue name and keep query_type=product.
 FINISH MAPPING:
 - "gold"/"golden"/"rose gold" → deep_rose_gold
 - "CP"/"silver"/"nickel"/"chrome plated" → chrome
-- "black"/"matte black" → matte_black
+- "black"/"matte black"/"kala"/"kaala"/"kaali" → matte_black
+- "white"/"safed" → white
 - "cream"/"off-white" → white
+
+HINGLISH BROWSE: "dikhao", "batao", "chahiye", "dikha do" mean show/recommend products → query_type=product, never knowledge.
 
 CLASSIFICATION RULES:
 - "basin tap"/"basin mixer"/"basin faucet" → source_collection=faucets, category_canonical="Basin Mixer"
@@ -235,14 +238,51 @@ def extract_filters(query: str, chat_history: list | None = None) -> QueryFilter
     except Exception:
         f = QueryFilters(rewritten_query=query, query_type="product")
 
-    return _normalize_filters(query, f)
+    return _normalize_filters(query, f, chat_history=chat_history)
 
 
-def _normalize_filters(query: str, f: QueryFilters) -> QueryFilters:
+def _normalize_filters(
+    query: str,
+    f: QueryFilters,
+    *,
+    chat_history: list | None = None,
+) -> QueryFilters:
     """Deterministic fixes after LLM extraction."""
     import re
 
     f = _sanitize_query_filters(f)
+
+    from rag.finish_inference import (
+        combined_user_text,
+        enrich_rewritten_query_for_finish,
+        infer_finish_from_text,
+        infer_source_collection,
+    )
+
+    combined = combined_user_text(query, chat_history)
+    inferred_finish = infer_finish_from_text(combined)
+    if inferred_finish:
+        f.finish_canonical = inferred_finish
+        f.rewritten_query = enrich_rewritten_query_for_finish(
+            f.rewritten_query or query,
+            inferred_finish,
+            source_collection=f.source_collection,
+        )
+        f.query_type = "product" if f.query_type != "both" else f.query_type
+        f.needs_clarification = False
+
+    if not f.source_collection:
+        inferred_collection = infer_source_collection(combined)
+        if inferred_collection:
+            f.source_collection = inferred_collection
+            f.query_type = "product" if f.query_type != "both" else f.query_type
+            f.needs_clarification = False
+    elif inferred_finish:
+        f.rewritten_query = enrich_rewritten_query_for_finish(
+            f.rewritten_query or query,
+            inferred_finish,
+            source_collection=f.source_collection,
+        )
 
     inferred_brand = _infer_brand_from_query(query)
     if inferred_brand:

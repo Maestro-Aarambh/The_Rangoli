@@ -48,19 +48,24 @@ def _eq(mongo_filter: dict, key: str) -> Optional[str]:
     return None
 
 
-def filter_fallback_chain(filters: dict | None) -> list[dict]:
+def filter_fallback_chain(
+    filters: dict | None,
+    *,
+    sticky_keys: frozenset[str] | None = None,
+) -> list[dict]:
     """Progressively relax Mongo pre-filters when strict combos return no hits."""
     if not filters:
         return [{}]
 
+    sticky = sticky_keys or frozenset()
     chain = [dict(filters)]
     relaxed = dict(filters)
     for key in FILTER_RELAX_ORDER:
-        if key in relaxed:
+        if key in relaxed and key not in sticky:
             relaxed = {k: v for k, v in relaxed.items() if k != key}
             if relaxed not in chain:
                 chain.append(dict(relaxed))
-    if {} not in chain:
+    if not sticky and {} not in chain:
         chain.append({})
     return chain
 
