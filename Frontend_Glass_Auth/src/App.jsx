@@ -12,23 +12,18 @@ import { ThemeProvider } from "@/theme";
 import { ChatProvider, useChat } from "@/context/ChatContext";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { CatalogProvider } from "@/context/CatalogContext";
 import AdminOrderNotificationsGate from "@/admin/components/notifications/AdminOrderNotificationsGate";
 import { MobileOverlayProvider } from "@/context/MobileOverlayContext";
 import CartDrawer from "@/components/CartDrawer";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminRoute from "@/components/AdminRoute";
+import { useCatalogRouteElements } from "@/components/catalog/DynamicCatalogRoutes";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 
 const Home          = lazy(() => import("./pages/Home"));
-const Faucets       = lazy(() => import("./pages/Faucets"));
-const Basins        = lazy(() => import("./pages/Basins"));
-const Showers       = lazy(() => import("./pages/Showers"));
-const Sanitaryware  = lazy(() => import("./pages/Sanitaryware"));
-const Accessories   = lazy(() => import("./pages/Accessories"));
-const Pipes         = lazy(() => import("./pages/Pipes"));
 const About         = lazy(() => import("./pages/About"));
 const Aqua          = lazy(() => import("./pages/Aqua"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
 const AdminShell = lazy(() => import("./admin/pages/AdminShell"));
 const Login = lazy(() => import("./pages/Login"));
 const MyOrdersPage = lazy(() => import("./account/pages/MyOrdersPage"));
@@ -56,6 +51,38 @@ function ChatLayer() {
   return <ChatPanel open={chatOpen} onClose={closeChat} />;
 }
 
+function AppRoutes() {
+  const catalogRoutes = useCatalogRouteElements();
+
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/aqua" element={<Aqua />} />
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/my-orders"
+        element={(
+          <ProtectedRoute excludeAdmin>
+            <MyOrdersPage />
+          </ProtectedRoute>
+        )}
+      />
+      <Route
+        path="/admin/*"
+        element={(
+          <AdminRoute>
+            <AdminShell />
+          </AdminRoute>
+        )}
+      />
+      <Route path="/showroom-wc" element={<Navigate to="/sanitaryware" replace />} />
+      <Route path="/showroom-wc/:id" element={<RedirectShowroomDetail />} />
+      {catalogRoutes}
+    </Routes>
+  );
+}
+
 function AppShell() {
   return (
     <MobileOverlayProvider>
@@ -65,42 +92,7 @@ function AppShell() {
 
         <div id="app-shell-content" className="min-h-screen">
           <Suspense fallback={<PageFallback />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/aqua" element={<Aqua />} />
-              <Route path="/login" element={<Login />} />
-              <Route
-                path="/my-orders"
-                element={(
-                  <ProtectedRoute excludeAdmin>
-                    <MyOrdersPage />
-                  </ProtectedRoute>
-                )}
-              />
-              <Route
-                path="/admin/*"
-                element={(
-                  <AdminRoute>
-                    <AdminShell />
-                  </AdminRoute>
-                )}
-              />
-              <Route path="/faucets" element={<Faucets />} />
-              <Route path="/basins"  element={<Basins />} />
-              <Route path="/showers" element={<Showers />} />
-              <Route path="/sanitaryware" element={<Sanitaryware />} />
-              <Route path="/accessories" element={<Accessories />} />
-              <Route path="/pipes" element={<Pipes />} />
-              <Route path="/showroom-wc" element={<Navigate to="/sanitaryware" replace />} />
-              <Route path="/faucets/:id" element={<ProductDetail category="faucets" />} />
-              <Route path="/basins/:id"  element={<ProductDetail category="basins"  />} />
-              <Route path="/showers/:id" element={<ProductDetail category="showers" />} />
-              <Route path="/sanitaryware/:id" element={<ProductDetail category="sanitaryware" />} />
-              <Route path="/accessories/:id" element={<ProductDetail category="accessories" />} />
-              <Route path="/pipes/:id" element={<ProductDetail category="pipes" />} />
-              <Route path="/showroom-wc/:id" element={<RedirectShowroomDetail />} />
-            </Routes>
+            <AppRoutes />
           </Suspense>
         </div>
 
@@ -117,15 +109,17 @@ export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <ChatProvider>
-          <AuthProvider>
-            <AdminOrderNotificationsGate>
-              <CartProvider>
-                <AppShell />
-              </CartProvider>
-            </AdminOrderNotificationsGate>
-          </AuthProvider>
-        </ChatProvider>
+        <CatalogProvider>
+          <ChatProvider>
+            <AuthProvider>
+              <AdminOrderNotificationsGate>
+                <CartProvider>
+                  <AppShell />
+                </CartProvider>
+              </AdminOrderNotificationsGate>
+            </AuthProvider>
+          </ChatProvider>
+        </CatalogProvider>
       </BrowserRouter>
     </ThemeProvider>
   );

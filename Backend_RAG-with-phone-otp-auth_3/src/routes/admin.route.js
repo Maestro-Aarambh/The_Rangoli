@@ -37,6 +37,12 @@ import {
 } from '../controllers/siteTheme.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/admin.middleware.js';
+import {
+  createCatalogCategory,
+  deleteCatalogCategory,
+  listAdminCatalogCategories,
+  updateCatalogCategory,
+} from '../controllers/adminCatalogCategory.controller.js';
 import { uploadMultiple, uploadCsv } from '../util/upload.util.js';
 
 const router = Router();
@@ -74,5 +80,10 @@ router.post('/admin/products/:sku/images', uploadMultiple('imageFiles', 10), upl
 
 router.get('/admin/site/theme', getAdminSiteTheme);
 router.put('/admin/site/theme', updateSiteTheme);
+
+router.get('/admin/catalog/categories', listAdminCatalogCategories);
+router.post('/admin/catalog/categories', createCatalogCategory);
+router.patch('/admin/catalog/categories/:id', updateCatalogCategory);
+router.delete('/admin/catalog/categories/:id', deleteCatalogCategory);
 
 export default router;

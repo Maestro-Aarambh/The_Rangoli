@@ -2,6 +2,8 @@
  * Normalize and validate admin product create/update payloads.
  */
 
+import { getSourceLines, getSpecFieldsMap } from '../services/catalogCategory.service.js';
+
 export const SOURCE_COLLECTIONS = [
   { value: 'faucets', label: 'Faucets' },
   { value: 'basins', label: 'Basins' },
@@ -11,7 +13,19 @@ export const SOURCE_COLLECTIONS = [
   { value: 'pipes', label: 'Pipes' },
 ];
 
-const VALID_SOURCES = new Set(SOURCE_COLLECTIONS.map((s) => s.value));
+const VALID_SOURCES_FALLBACK = new Set(SOURCE_COLLECTIONS.map((s) => s.value));
+
+function getValidSources() {
+  const lines = getSourceLines();
+  if (lines.length) return new Set(lines);
+  return VALID_SOURCES_FALLBACK;
+}
+
+function getSpecFieldsForSource(source) {
+  const fromDb = getSpecFieldsMap()[source];
+  if (fromDb?.length) return fromDb;
+  return SPEC_FIELDS[source] || [];
+}
 
 const FINISH_MAP = {
   white: ['white', 'White'],
@@ -110,7 +124,7 @@ function normalizeSpecText(value) {
 }
 
 function buildAttributes(body, source) {
-  const keys = ['type', ...(SPEC_FIELDS[source] || [])];
+  const keys = ['type', ...getSpecFieldsForSource(source)];
   const attrs = [];
   const seen = new Set();
   for (const key of keys) {
@@ -177,7 +191,7 @@ export function validateProductInput(body, { partial = false } = {}) {
   const source = body.source_collection?.trim();
 
   if (!partial && !source) errors.push('source_collection is required.');
-  if (source && !VALID_SOURCES.has(source)) errors.push('Invalid source_collection.');
+  if (source && !getValidSources().has(source)) errors.push('Invalid source_collection.');
 
   if (!partial && !body.name?.trim()) errors.push('name is required.');
   if (!partial && !body.sku?.trim()) errors.push('sku is required.');
@@ -223,7 +237,7 @@ export function buildProductDocument(body, existing = null) {
     ...finishParts,
   };
 
-  for (const key of SPEC_FIELDS[source] || []) {
+  for (const key of getSpecFieldsForSource(source)) {
     const normalized = normalizeSpecText(body[key]);
     if (normalized) {
       doc[key] = normalized;
@@ -250,4 +264,4 @@ export function productForAdminResponse(doc) {
   return plain;
 }
 
-export { VALID_SOURCES, SPEC_FIELDS };
+export { getValidSources, SPEC_FIELDS };

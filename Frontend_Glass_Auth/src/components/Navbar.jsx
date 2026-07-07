@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ShoppingCart, Menu, LayoutDashboard, User, LogOut, Package } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import MegaMenu from "./MegaMenu";
 import MobileDrawer from "./MobileDrawer";
 import SearchBar from "./SearchBar";
-import { navCategories } from "@/config/navLinks";
+import { useCatalog } from "@/context/CatalogContext";
 
 function navLinkClass(active) {
   return ["nav-ghost-link", active ? "nav-ghost-link--active" : ""].filter(Boolean).join(" ");
@@ -27,11 +27,33 @@ function Navbar() {
   const { pathname } = useLocation();
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const productsCloseTimer = useRef(null);
+
+  const openProductsMenu = () => {
+    if (productsCloseTimer.current) {
+      clearTimeout(productsCloseTimer.current);
+      productsCloseTimer.current = null;
+    }
+    setProductsOpen(true);
+  };
+
+  const scheduleCloseProductsMenu = () => {
+    productsCloseTimer.current = setTimeout(() => setProductsOpen(false), 150);
+  };
+
+  const closeProductsMenu = () => {
+    if (productsCloseTimer.current) {
+      clearTimeout(productsCloseTimer.current);
+      productsCloseTimer.current = null;
+    }
+    setProductsOpen(false);
+  };
 
   const closeMobile = () => setMobileOpen(false);
   const { itemCount, openCart } = useCart();
   const { user, isAuthenticated, isAdmin, canAssistCustomers, signOut } = useAuth();
   const showCartNav = !isAdmin || canAssistCustomers;
+  const { navCategories } = useCatalog();
   const isProductsActive = navCategories.some((c) => pathname.startsWith(c.to));
   const isAdminActive = pathname.startsWith("/admin");
   const isLoginActive = pathname === "/login";
@@ -43,7 +65,7 @@ function Navbar() {
     <>
       <nav
         className={[
-          "fixed top-0 left-0 right-0 z-50 h-[4.5rem] flex items-center gap-2 min-w-0 px-3 sm:px-6 lg:px-12 overflow-hidden",
+          "fixed top-0 left-0 right-0 z-50 h-[4.5rem] flex items-center gap-2 min-w-0 px-3 sm:px-6 lg:px-12",
           isAquaPage
             ? "aqua-page-nav bg-canvas border-b-0"
             : "theme-panel-strong border-b border-line nav-ambient-blur",
@@ -66,8 +88,8 @@ function Navbar() {
           </li>
           <li
             className="relative h-full flex items-center"
-            onMouseEnter={() => setProductsOpen(true)}
-            onMouseLeave={() => setProductsOpen(false)}
+            onMouseEnter={openProductsMenu}
+            onMouseLeave={scheduleCloseProductsMenu}
           >
             <span
               className={navLinkClass(productsOpen || isProductsActive)}
@@ -76,7 +98,6 @@ function Navbar() {
             >
               Products
             </span>
-            <MegaMenu open={productsOpen} />
           </li>
           <li className="h-full flex items-center">
             <Link to="/about" className={navLinkClass(pathname === "/about")}>
@@ -223,6 +244,13 @@ function Navbar() {
           </div>
         </div>
       </nav>
+
+      <MegaMenu
+        open={productsOpen}
+        onMouseEnter={openProductsMenu}
+        onMouseLeave={scheduleCloseProductsMenu}
+        onNavigate={closeProductsMenu}
+      />
 
       <MobileDrawer open={mobileOpen} onClose={closeMobile} title="Menu" variant="menu">
         <p className="mobile-drawer-section-label mb-3">Find your fit</p>

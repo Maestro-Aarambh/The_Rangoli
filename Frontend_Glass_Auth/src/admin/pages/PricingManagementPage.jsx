@@ -469,8 +469,26 @@ export default function PricingManagementPage() {
               {products.map((p) => (
                 <tr key={p.id} className="border-b border-slate-100 align-top">
                   <td className="px-5 py-3">
-                    <p className="font-medium text-slate-900 line-clamp-2">{p.name}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">{p.sku} · {p.brand}</p>
+                    <div className="flex items-start gap-3 min-w-[12rem] max-w-[18rem]">
+                      {p.images?.[0] ? (
+                        <img
+                          src={p.images[0]}
+                          alt=""
+                          className="h-10 w-10 shrink-0 rounded border border-slate-200 object-cover bg-slate-50"
+                        />
+                      ) : (
+                        <span
+                          className="h-10 w-10 shrink-0 rounded border border-dashed border-slate-200 bg-slate-50 flex items-center justify-center text-[10px] text-slate-400"
+                          aria-hidden
+                        >
+                          —
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-900 line-clamp-2">{p.name}</p>
+                        <p className="text-xs text-slate-500 mt-0.5">{p.sku} · {p.brand}</p>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-3 py-3 tabular-nums text-slate-600">{formatINR(p.listPrice)}</td>
                   <td className="px-3 py-3 tabular-nums font-semibold text-brand">

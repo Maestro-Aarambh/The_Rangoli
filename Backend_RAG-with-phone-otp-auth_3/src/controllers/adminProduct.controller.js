@@ -3,9 +3,13 @@ import ProductChangeLog from '../models/productChangeLog.model.js';
 import { syncProductRag } from '../services/productRag.service.js';
 import { uploadImage } from '../services/cloudinary.service.js';
 import {
-  SOURCE_COLLECTIONS,
-  SPEC_FIELDS,
+  getSourceCollectionsForAdmin,
+  getSpecFieldsMap,
+  loadCatalogCategories,
+} from '../services/catalogCategory.service.js';
+import {
   buildProductDocument,
+  getValidSources,
   normalizeSku,
   productForAdminResponse,
   resolveProductImages,
@@ -82,9 +86,10 @@ async function runRagSync(changeLogId, sku) {
 
 export async function getProductMeta(req, res, next) {
   try {
+    await loadCatalogCategories();
     return res.json({
-      sourceCollections: SOURCE_COLLECTIONS,
-      specFields: SPEC_FIELDS,
+      sourceCollections: getSourceCollectionsForAdmin(),
+      specFields: getSpecFieldsMap(),
       bulkCsvColumns: bulkCsvTemplateBySource(),
     });
   } catch (err) {
@@ -95,7 +100,7 @@ export async function getProductMeta(req, res, next) {
 export async function downloadBulkCsvTemplate(req, res, next) {
   try {
     const source = (req.query.source_collection || '').trim();
-    if (!SOURCE_COLLECTIONS.some((s) => s.value === source)) {
+    if (!getValidSources().has(source)) {
       return res.status(400).json({ message: 'Valid source_collection query parameter is required.' });
     }
     const csv = buildCsvTemplateContent(source);
@@ -113,7 +118,7 @@ export async function downloadBulkCsvTemplate(req, res, next) {
 export async function bulkUploadProductsCsv(req, res, next) {
   try {
     const source = (req.body?.source_collection || req.query?.source_collection || '').trim();
-    if (!SOURCE_COLLECTIONS.some((s) => s.value === source)) {
+    if (!getValidSources().has(source)) {
       return res.status(400).json({ message: 'source_collection is required (aisle for this upload).' });
     }
 

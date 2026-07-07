@@ -97,7 +97,7 @@ export default function Home() {
           preset="hero"
           priority
           sizes="100vw"
-          className="absolute inset-0 w-full h-full object-contain object-center lg:object-cover lg:object-center"
+          className="absolute inset-0 w-full h-full object-cover object-top lg:object-center"
         />
 
         {/* Desktop: diagonal overlay. Mobile: bottom scrim only so full photo stays visible */}

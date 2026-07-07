@@ -17,6 +17,7 @@ import accountRouter      from './routes/account.route.js';
 import adminRouter        from './routes/admin.route.js';
 import siteRouter         from './routes/site.route.js';
 import assistedRouter     from './routes/assisted.route.js';
+import catalogRouter      from './routes/catalog.route.js';
 import { handleUploadErrors } from './util/upload.util.js';
 
 const app = express();
@@ -61,6 +62,7 @@ app.use('/api', accountRouter);
 app.use('/api', adminRouter);
 app.use('/api', siteRouter);
 app.use('/api', assistedRouter);
+app.use('/api', catalogRouter);
 
 app.use(handleUploadErrors);
 
