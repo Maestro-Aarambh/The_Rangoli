@@ -12,6 +12,8 @@ import { Search, X, Loader2 } from "lucide-react";
 import { searchProducts } from "@/api/products";
 import ResponsiveImage from "./ResponsiveImage";
 import useDebouncedValue from "@/hooks/useDebouncedValue";
+import { Button } from "@/components/ui/button";
+import { useMobileOverlay } from "@/context/MobileOverlayContext";
 
 const SEARCH_DEBOUNCE_MS = 400;
 const SEARCH_MIN_LEN = 2;
@@ -49,7 +51,7 @@ function SearchResultCard({ product, onClick }) {
   );
 }
 
-function SearchBar({ onClose }) {
+function SearchBar({ onClose, mobileExpanded = false, onMobileExpandedChange }) {
   const [query,     setQuery]     = useState("");
   const [results,   setResults]   = useState([]);
   const [total,     setTotal]     = useState(0);
@@ -66,6 +68,9 @@ function SearchBar({ onClose }) {
   const [dropdownPos, setDropdownPos] = useState(null);
   const navigate      = useNavigate();
   const debouncedQ = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
+  const isMobileShell = mobileExpanded;
+
+  useMobileOverlay(mobileExpanded);
 
   const clearSearch = useCallback(() => {
     setQuery("");
@@ -77,10 +82,17 @@ function SearchBar({ onClose }) {
     const navBottom = nav?.getBoundingClientRect().bottom ?? 72;
     const rect = containerRef.current.getBoundingClientRect();
     setDropdownPos({
-      top: navBottom,
-      right: Math.max(16, window.innerWidth - rect.right - 32),
+      top: mobileExpanded ? rect.bottom + 8 : navBottom,
+      left: mobileExpanded ? 16 : undefined,
+      right: mobileExpanded ? 16 : Math.max(16, window.innerWidth - rect.right - 32),
     });
-  }, []);
+  }, [mobileExpanded]);
+
+  const closeMobileSearch = useCallback(() => {
+    clearSearch();
+    onMobileExpandedChange?.(false);
+    onClose?.();
+  }, [clearSearch, onClose, onMobileExpandedChange]);
 
   // Escape clears the query (or closes modal search when onClose is provided).
   useEffect(() => {
@@ -90,11 +102,21 @@ function SearchBar({ onClose }) {
         clearSearch();
         return;
       }
+      if (mobileExpanded) {
+        closeMobileSearch();
+        return;
+      }
       onClose?.();
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [onClose, query, clearSearch]);
+  }, [onClose, query, clearSearch, mobileExpanded, closeMobileSearch]);
+
+  useEffect(() => {
+    if (!mobileExpanded) return undefined;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+    return () => window.clearTimeout(timer);
+  }, [mobileExpanded]);
 
   // Outside click dismisses results by clearing the query.
   useEffect(() => {
@@ -214,6 +236,7 @@ function SearchBar({ onClose }) {
   const handleViewMore = () => {
     const q = query.trim();
     clearSearch();
+    onMobileExpandedChange?.(false);
     onClose?.();
     const activeCategories = breakdown.filter(b => b.total > 0);
     if (activeCategories.length === 1) {
@@ -225,14 +248,19 @@ function SearchBar({ onClose }) {
 
   const handleResultClick = (product) => {
     clearSearch();
+    onMobileExpandedChange?.(false);
     onClose?.();
     navigate(`/${product.category}/${product._id}`);
   };
 
+  const fieldShellClass = isMobileShell
+    ? "relative flex items-center gap-2 bg-white border border-line px-3 py-2 w-full min-w-0"
+    : "relative hidden lg:flex items-center gap-1 bg-white border border-line px-2 py-1 w-[168px] xl:w-[192px] shrink-0";
+
   return (
     <div
       ref={containerRef}
-      className="relative flex items-center gap-1 bg-white border border-line px-2 py-1 w-[120px] sm:w-[140px] lg:w-[168px] xl:w-[192px] shrink-0"
+      className={fieldShellClass}
     >
       <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" strokeWidth={1.8} />
 
@@ -242,7 +270,9 @@ function SearchBar({ onClose }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search…"
-        className="flex-1 min-w-0 w-0 text-[11px] tracking-wide outline-none bg-transparent text-ink placeholder:text-gray-400"
+        className={`flex-1 min-w-0 w-0 tracking-wide outline-none bg-transparent text-ink placeholder:text-gray-400 ${
+          isMobileShell ? "text-sm" : "text-[11px]"
+        }`}
       />
 
       {loading
@@ -258,7 +288,11 @@ function SearchBar({ onClose }) {
       {showDropdown && dropdownPos && createPortal(
         <div
           ref={dropdownRef}
-          style={{ top: dropdownPos.top, right: dropdownPos.right }}
+          style={{
+            top: dropdownPos.top,
+            left: dropdownPos.left,
+            right: dropdownPos.right,
+          }}
           className="fixed w-[min(860px,calc(100dvw-2rem))] bg-white border border-gray-200 shadow-xl z-40 flex flex-col"
         >
           <div ref={scrollRef} className="overflow-y-auto overscroll-contain max-h-[440px] p-3">
@@ -305,5 +339,57 @@ function SearchBar({ onClose }) {
     </div>
   );
 }
+
+function MobileSearchLauncher() {
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="lg:hidden ui-press shrink-0"
+        aria-label="Search products"
+        title="Search"
+        onClick={() => setMobileExpanded(true)}
+      >
+        <Search className="w-5 h-5" strokeWidth={1.8} />
+      </Button>
+
+      {mobileExpanded && createPortal(
+        <>
+          <button
+            type="button"
+            className="fixed inset-0 z-40 bg-black/20 lg:hidden"
+            aria-label="Close search"
+            onClick={() => setMobileExpanded(false)}
+          />
+          <div className="fixed inset-x-0 top-[4.5rem] z-50 px-3 py-2 lg:hidden theme-panel-strong border-b border-line">
+            <div className="flex items-center gap-2">
+              <SearchBar
+                mobileExpanded
+                onMobileExpandedChange={setMobileExpanded}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="ui-press shrink-0"
+                aria-label="Close search"
+                onClick={() => setMobileExpanded(false)}
+              >
+                <X className="w-5 h-5" strokeWidth={1.8} />
+              </Button>
+            </div>
+          </div>
+        </>,
+        document.body
+      )}
+    </>
+  );
+}
+
+SearchBar.MobileLauncher = MobileSearchLauncher;
 
 export default SearchBar;

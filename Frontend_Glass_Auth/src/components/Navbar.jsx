@@ -43,7 +43,7 @@ function Navbar() {
     <>
       <nav
         className={[
-          "fixed top-0 left-0 right-0 z-50 h-[4.5rem] flex items-center px-4 sm:px-6 lg:px-12",
+          "fixed top-0 left-0 right-0 z-50 h-[4.5rem] flex items-center gap-2 min-w-0 px-3 sm:px-6 lg:px-12 overflow-hidden",
           isAquaPage
             ? "aqua-page-nav bg-canvas border-b-0"
             : "theme-panel-strong border-b border-line nav-ambient-blur",
@@ -53,7 +53,7 @@ function Navbar() {
       >
         <Link
           to="/"
-          className="font-display text-display text-[18px] sm:text-[22px] font-medium tracking-[0.1em] uppercase text-ink no-underline shrink-0 focus-ring rounded-sm relative z-10"
+          className="font-display text-display text-[16px] sm:text-[18px] lg:text-[22px] font-medium tracking-[0.08em] sm:tracking-[0.1em] uppercase text-ink no-underline shrink min-w-0 max-w-[38%] sm:max-w-none truncate focus-ring rounded-sm relative z-10"
         >
           The Rangoli
         </Link>
@@ -108,7 +108,27 @@ function Navbar() {
           </Button>
 
           <SearchBar />
+          <SearchBar.MobileLauncher />
 
+          {showCartNav && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ui-press relative shrink-0 lg:hidden"
+              aria-label="Shopping cart"
+              title={itemCount > 0 ? `Cart (${itemCount} items)` : "Open cart"}
+              onClick={openCart}
+            >
+              <ShoppingCart className="w-5 h-5" strokeWidth={1.8} />
+              {itemCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-ink text-white text-[10px] flex items-center justify-center font-semibold">
+                  {itemCount > 9 ? "9+" : itemCount}
+                </span>
+              )}
+            </Button>
+          )}
+
+          <div className="hidden lg:flex items-center gap-0.5 sm:gap-1">
             {showCartNav && (
               <Button
                 variant="ghost"
@@ -189,6 +209,7 @@ function Navbar() {
                 <Link to="/login">Sign in</Link>
               </Button>
             )}
+          </div>
         </div>
       </nav>
 
@@ -280,6 +301,16 @@ function Navbar() {
                   </span>
                 </Link>
               )}
+              <Link
+                to="/login"
+                className={mobileNavClass(isLoginActive)}
+                onClick={closeMobile}
+              >
+                <span className="mobile-drawer-link-title flex items-center gap-2">
+                  <User className="w-4 h-4" />
+                  Account{user?.name ? ` (${user.name})` : ""}
+                </span>
+              </Link>
               <button
                 type="button"
                 className={mobileNavClass(false)}
