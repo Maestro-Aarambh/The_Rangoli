@@ -16,6 +16,31 @@
 import { verifyAccessToken, ACCESS_TOKEN_COOKIE } from '../util/jwt.util.js';
 import VerifiedUser from '../models/verified_user.model.js';
 
+export async function optionalAuthenticate(req, res, next) {
+  try {
+    const header = req.headers.authorization || '';
+    const bearerToken = header.startsWith('Bearer ') ? header.slice(7).trim() : null;
+    const token = bearerToken || req.cookies?.[ACCESS_TOKEN_COOKIE] || null;
+
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    try {
+      const decoded = verifyAccessToken(token);
+      const user = await VerifiedUser.findById(decoded.id);
+      req.user = user || null;
+    } catch {
+      req.user = null;
+    }
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function authenticate(req, res, next) {
   try {
     const header = req.headers.authorization || '';

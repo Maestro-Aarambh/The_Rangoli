@@ -129,6 +129,9 @@ export async function logout(req, res) {
 }
 
 export async function getMe(req, res) {
+  if (!req.user) {
+    return res.status(200).json({ user: null });
+  }
   return res.status(200).json({ user: serializeUser(req.user) });
 }
 
