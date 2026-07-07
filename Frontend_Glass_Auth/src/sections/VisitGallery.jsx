@@ -26,7 +26,7 @@ function VisitGallery() {
           <div className="flex flex-col sm:flex-row gap-6 sm:gap-12 mb-6 sm:mb-10">
             <div>
               <p className="text-caption text-brand mb-2">Operating Hours</p>
-              <p className="text-body text-muted">Mon — Sat: 09:00 - 20:00</p>
+              <p className="text-body text-muted">Mon — Sat: 10:00 - 20:00</p>
             </div>
             <div>
               <p className="text-caption text-brand mb-2">Direct Hotline</p>

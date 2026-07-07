@@ -147,7 +147,7 @@ export default function About() {
               </li>
               <li className="flex gap-3 text-[13px] text-muted">
                 <Clock className="w-4 h-4 shrink-0 text-brand mt-0.5" aria-hidden />
-                <span>Mon — Sat: 09:00 – 20:00</span>
+                <span>Mon — Sat: 10:00 – 20:00</span>
               </li>
               <li className="flex gap-3 text-[13px] text-muted">
                 <Phone className="w-4 h-4 shrink-0 text-brand mt-0.5" aria-hidden />

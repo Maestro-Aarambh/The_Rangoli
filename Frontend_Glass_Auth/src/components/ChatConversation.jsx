@@ -309,7 +309,7 @@ export default function ChatConversation({
         </div>
         {isPage && (
           <p className="text-[10px] text-muted-light/80 text-center mt-2">
-            Showroom Mon–Sat 09:00–20:00 · Shivaji Marg, Lucknow ·{" "}
+            Showroom Mon–Sat 10:00–20:00 · Shivaji Marg, Lucknow ·{" "}
             <a href="tel:+917905994709" className="text-muted hover:text-ink no-underline">
               +91 7905994709
             </a>

@@ -111,7 +111,7 @@ _PLUMBER_REFERRAL_RE = re.compile(
 _PLUMBER_REFERRAL_RESPONSE = (
     "For a reliable plumber, contact The Rangoli showroom — our team can put you in touch "
     "with an experienced plumber for installation and bathroom fittings. "
-    "Visit Shivaji Marg, Lucknow (Mon–Sat 09:00–20:00) or call +91 7905994709."
+    "Visit Shivaji Marg, Lucknow (Mon–Sat 10:00–20:00) or call +91 7905994709."
 )
 
 
