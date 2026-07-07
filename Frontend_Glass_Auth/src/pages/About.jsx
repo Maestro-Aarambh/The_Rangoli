@@ -46,7 +46,7 @@ export default function About() {
             About The Rangoli
           </h1>
           <p className="text-body sm:text-[14px] text-muted mt-4 sm:mt-5 flow-lead-wide leading-relaxed">
-            We help Lucknow homeowners and professionals turn bathroom decisions into rooms that feel intentional — from first visit through install and beyond.
+            We help Lucknow homeowners and professionals turn bathroom decisions into rooms that feel stunning — from first visit through install and beyond.
           </p>
           <span className="flow-eyeline" aria-hidden="true" />
         </motion.div>

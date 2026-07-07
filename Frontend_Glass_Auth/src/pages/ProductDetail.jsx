@@ -12,7 +12,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion }                  from "framer-motion";
 import { getProductById } from "../api/products";
 import Footer                      from "../sections/Footer";
-import { ChevronLeft, Minus, Plus } from "lucide-react";
+import { ChevronLeft, Minus, Pencil, Plus } from "lucide-react";
+import AdminProductEditDrawer from "@/admin/components/products/AdminProductEditDrawer";
 import { Button }         from "@/components/ui/button";
 import { Badge }          from "@/components/ui/badge";
 import PriceDisplay       from "@/components/product/PriceDisplay";
@@ -33,6 +34,15 @@ export default function ProductDetail({ category }) {
   const [product,     setProduct]     = useState(null);
   const [loading,     setLoading]     = useState(true);
   const [activeImage, setActiveImage] = useState(0);
+  const [editOpen,    setEditOpen]    = useState(false);
+
+  const reloadProduct = () => {
+    setLoading(true);
+    getProductById(category, id)
+      .then(setProduct)
+      .catch(() => setProduct(null))
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -235,13 +245,23 @@ export default function ProductDetail({ category }) {
                 )}
 
                 {/* SKU / Product Code */}
-                <div className="flex items-center gap-3 mb-5">
+                <div className="flex flex-wrap items-center gap-3 mb-5">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-muted">
                     Product Code
                   </span>
                   <span className="text-[10px] uppercase tracking-[0.2em] text-muted font-medium">
                     {product.sku}
                   </span>
+                  {isAdmin && product.sku && (
+                    <button
+                      type="button"
+                      onClick={() => setEditOpen(true)}
+                      className="ml-auto inline-flex items-center gap-1.5 rounded border border-line bg-canvas px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-ink hover:bg-surface transition"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit product
+                    </button>
+                  )}
                 </div>
 
                 <div className={`${rule} mb-5`} aria-hidden="true" />
@@ -404,6 +424,18 @@ export default function ProductDetail({ category }) {
           Back to {category}
         </button>
       </div>
+
+      {isAdmin && product.sku && (
+        <AdminProductEditDrawer
+          sku={product.sku}
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          onSaved={() => {
+            setEditOpen(false);
+            reloadProduct();
+          }}
+        />
+      )}
 
       <Footer withTopRule />
     </div>

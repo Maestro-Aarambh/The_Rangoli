@@ -117,7 +117,7 @@ export default function Home() {
             Spaces you&apos;re proud to show — not just use
           </h1>
           <p className="text-body text-white/80 mt-4 flow-lead max-w-md">
-            From first sketch to final install, we help you pick fixtures that look intentional and perform for years.
+            From first sketch to final install, we help you pick fixtures that look stunning and perform for years.
           </p>
           <span className="flow-eyeline flow-eyeline--light" aria-hidden="true" />
 
