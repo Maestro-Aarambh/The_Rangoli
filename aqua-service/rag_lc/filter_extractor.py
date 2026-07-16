@@ -129,7 +129,12 @@ CLASSIFICATION RULES:
 - S-trap = drain through floor, P-trap = drain through wall
 - Bare SKU code → query_type="product", never out_of_scope
 - Off-topic (jokes, movies) → query_type="out_of_scope", needs_clarification=true
-- needs_clarification=true ONLY when query has zero signal even with history
+- needs_clarification=true ONLY when query has ZERO product signal even with history
+  (e.g. just "hello", "something nice", "wall mount" alone). NEVER true when the
+  customer already named a family: basin, faucet/tap/mixer, toilet/WC/seat, shower,
+  accessories, pipes — even if finish/material is unusual (transparent, glass, etc.).
+- "I want a transparent basin" / "glass basin" → source_collection=basins,
+  query_type=product, needs_clarification=false (retrieve basins; do not ask product type)
 - "suggest me a basin"/"show me options" after history with preferences →
   needs_clarification=false, carry forward all prior constraints
 
@@ -384,6 +389,36 @@ def _normalize_filters(
     if f.query_type == "out_of_scope" and is_in_scope(query):
         f.query_type = "knowledge"
         f.needs_clarification = False
+
+    # Hard rule: never ask "which product type?" when the customer already named one.
+    # LLMs sometimes set needs_clarification=true for unusual adjectives (transparent,
+    # glass, etc.) even when source_collection is already clear.
+    from rag.guardrails import _NAMES_OWN_PRODUCT_RE
+
+    named_collection = infer_source_collection(query) or infer_source_collection(combined)
+    if named_collection and not f.source_collection:
+        f.source_collection = named_collection
+    if (
+        f.source_collection
+        or named_collection
+        or infer_sanitaryware_category(query)
+        or _NAMES_OWN_PRODUCT_RE.search(query or "")
+        or is_product_focused_query(query)
+    ):
+        # Keep bare wall-mount clarification only (handled by early return above)
+        if not _BARE_WALL_MOUNT_RE.search(query or ""):
+            f.needs_clarification = False
+            if f.query_type in ("out_of_scope", None, ""):
+                f.query_type = "product"
+
+    # Unusual material adjectives — keep as product browse, enrich rewrite for ranking
+    if re.search(r"\b(transparent|glass|clear|see[\s-]?through)\b", query or "", re.I):
+        if f.source_collection or named_collection:
+            f.needs_clarification = False
+            f.query_type = "product" if f.query_type != "both" else f.query_type
+            rq = f.rewritten_query or query
+            if not re.search(r"\b(transparent|glass)\b", rq, re.I):
+                f.rewritten_query = f"{rq} transparent glass".strip()
 
     return _sanitize_query_filters(f)
 

@@ -332,35 +332,66 @@ def handle_turn(
         bare_wall_mount = bool(
             re.search(r"^\s*wall[\s-]?mount(?:ed)?\s*[.!]?\s*$", user_input, re.I)
         )
-        if bare_wall_mount and filters.needs_clarification:
+        from rag.finish_inference import infer_source_collection
+        from rag.guardrails import _NAMES_OWN_PRODUCT_RE
+
+        # Safety net: never show the generic "basin or faucet?" prompt when they
+        # already named a product family — fall through to retrieval instead.
+        if (
+            filters.needs_clarification
+            and not bare_wall_mount
+            and (
+                filters.source_collection
+                or infer_source_collection(user_input)
+                or _NAMES_OWN_PRODUCT_RE.search(user_input)
+            )
+        ):
+            filters.needs_clarification = False
+            if filters.query_type == "out_of_scope":
+                filters.query_type = "product"
+        elif bare_wall_mount and filters.needs_clarification:
             clarification = (
                 "Are you looking for a wall-mounted faucet/tap, a wall-hung basin, "
                 "or a wall-hung toilet (seat)? Tell me which one and I’ll show options."
             )
-        elif filters.needs_clarification:
+            history.append({"role": "user", "content": user_input})
+            history.append({"role": "assistant", "content": clarification})
+            return {
+                "reply": clarification,
+                "history": _trim_history(history),
+                "products": [],
+                "action": None,
+                "session_profile": _session_profile,
+                "meta": {
+                    "engine": "langchain",
+                    "query_type": filters.query_type,
+                    "clarification": True,
+                },
+            }
+        elif filters.needs_clarification or filters.query_type == "out_of_scope":
             clarification = (
-                "What specific type of bathroom product are you looking for — "
-                "a basin, faucet, toilet, shower, or accessories like towel racks?"
+                "What are you looking for — a basin, faucet, toilet, shower, "
+                "or accessories like towel racks? A bit more detail helps me pick options."
+                if filters.needs_clarification
+                else (
+                    "I'm Rangoli AI at The Rangoli — I help with bathroom products, "
+                    "fittings, and interiors. What are you looking for?"
+                )
             )
-        else:
-            clarification = (
-                "I'm Rangoli AI at The Rangoli — I help with bathroom products, "
-                "fittings, and interiors. What are you looking for?"
-            )
-        history.append({"role": "user",      "content": user_input})
-        history.append({"role": "assistant",  "content": clarification})
-        return {
-            "reply":    clarification,
-            "history":  _trim_history(history),
-            "products": [],
-            "action":   None,
-            "session_profile": _session_profile,
-            "meta": {
-                "engine":       "langchain",
-                "query_type":   filters.query_type,
-                "clarification": True,
-            },
-        }
+            history.append({"role": "user", "content": user_input})
+            history.append({"role": "assistant", "content": clarification})
+            return {
+                "reply": clarification,
+                "history": _trim_history(history),
+                "products": [],
+                "action": None,
+                "session_profile": _session_profile,
+                "meta": {
+                    "engine": "langchain",
+                    "query_type": filters.query_type,
+                    "clarification": True,
+                },
+            }
 
     # ── 5. Retrieval with reranking ──────────────────────────────────────────
     mongo_filter   = filters_to_mongo(filters)
