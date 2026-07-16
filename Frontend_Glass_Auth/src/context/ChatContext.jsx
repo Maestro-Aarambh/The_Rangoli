@@ -6,6 +6,7 @@ const ChatContext = createContext(null);
 export function ChatProvider({ children }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [{ history, sessionProfile }, setChatState] = useState(() => loadChatState());
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   const setHistory = useCallback((next) => {
     setChatState((prev) => ({
@@ -29,8 +30,33 @@ export function ChatProvider({ children }) {
   const closeChat = useCallback(() => setChatOpen(false), []);
   const toggleChat = useCallback(() => setChatOpen((v) => !v), []);
 
+  const selectProduct = useCallback((product) => {
+    if (!product?.sku) {
+      setSelectedProduct(null);
+      return;
+    }
+    const sku = String(product.sku).trim().toUpperCase();
+    setSelectedProduct((prev) => {
+      if (prev?.sku && String(prev.sku).toUpperCase() === sku) {
+        return null; // tap again to deselect
+      }
+      return {
+        sku,
+        name: product.name || "",
+        brand: product.brand || "",
+        finish: product.finish || product.finish_display || "",
+        id: product.id || product._id || null,
+        category: product.category || product.source_collection || "",
+        image: product.image || product.images?.[0] || "",
+      };
+    });
+  }, []);
+
+  const clearSelectedProduct = useCallback(() => setSelectedProduct(null), []);
+
   const clearConversation = useCallback(() => {
     setChatState({ history: [], sessionProfile: {} });
+    setSelectedProduct(null);
     clearChatState();
   }, []);
 
@@ -45,6 +71,9 @@ export function ChatProvider({ children }) {
       sessionProfile,
       setSessionProfile,
       clearConversation,
+      selectedProduct,
+      selectProduct,
+      clearSelectedProduct,
     }),
     [
       chatOpen,
@@ -52,8 +81,13 @@ export function ChatProvider({ children }) {
       closeChat,
       toggleChat,
       history,
+      setHistory,
       sessionProfile,
+      setSessionProfile,
       clearConversation,
+      selectedProduct,
+      selectProduct,
+      clearSelectedProduct,
     ]
   );
 

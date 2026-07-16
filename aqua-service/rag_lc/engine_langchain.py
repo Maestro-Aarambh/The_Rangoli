@@ -27,6 +27,7 @@ from rag.guardrails import (
     is_product_context_follow_up,
     is_educational_knowledge_query,
 )
+from rag.affirm_offers import resolve_affirm_offer, is_simplify_explanation_follow_up
 from cart_helpers import (
     _detect_cart_intent,
     _resolve_cart_product,
@@ -194,6 +195,133 @@ def handle_turn(
             "action":   action,
             "session_profile": _session_profile,
             "meta":     {"cart_action": True, "engine": "langchain"},
+        }
+
+    # ── 2b. Offer-aware short affirm (yes / haan / जी …) ─────────────────────
+    affirm = resolve_affirm_offer(user_input, history)
+    if affirm:
+        offer = affirm["offer"]
+
+        if offer == "cart":
+            cart_product = _resolve_cart_product(user_input, history, [])
+            reply = _cart_confirmation(cart_product)
+            action = (
+                {"type": "ADD_TO_CART", "product": cart_product}
+                if cart_product else None
+            )
+            history.append({"role": "user", "content": user_input})
+            history.append({"role": "assistant", "content": reply})
+            return {
+                "reply": reply,
+                "history": _trim_history(history),
+                "products": [],
+                "action": action,
+                "session_profile": _session_profile,
+                "meta": {
+                    "engine": "langchain",
+                    "affirm_offer": "cart",
+                    "cart_action": True,
+                },
+            }
+
+        if offer == "browse":
+            # Continue as a fresh browse — do not re-dump the exact same list wording.
+            user_input = (
+                "Show me other similar catalogue options related to what we just "
+                "discussed — alternatives if available."
+            )
+            # Fall through to SKU / filters with rewritten query
+        else:
+            # advice | detail | unknown → answer without re-showing the same cards
+            from rag.ordinal import resolve_shown_products
+
+            shown = resolve_shown_products(history) or []
+            lc_history = _history_to_lc(history)
+            context_docs = enrich_context_docs(products_to_context_docs(shown))
+
+            if offer == "advice":
+                reranking_retriever = build_reranking_retriever(
+                    mongo_filter={},
+                    knowledge_only=True,
+                    filter_first=False,
+                    rerank_query=(
+                        "installation fittings tips plumbing "
+                        + (affirm.get("assistant_text") or "")[:200]
+                    ),
+                )
+                knowledge_docs = reranking_retriever.invoke(
+                    "installation fittings how to install"
+                )
+                context_docs = list(context_docs) + list(knowledge_docs or [])
+                context_docs, web_knowledge_used = append_web_knowledge_docs(
+                    context_docs,
+                    "installation fittings tips",
+                    affirm.get("assistant_text") or user_input,
+                    "knowledge",
+                )
+            else:
+                web_knowledge_used = False
+
+            qa_message = (
+                f"{affirm['prompt']}\n\n"
+                f"Customer's short reply: \"{user_input}\"\n"
+                f"Your previous message (for context):\n"
+                f"{(affirm.get('assistant_text') or '')[:1200]}"
+            )
+            result = _qa_chain.invoke(qa_chain_inputs(
+                qa_message, lc_history, context_docs, history,
+            ))
+            response = result if isinstance(result, str) else result.get("answer", "")
+            history_content = _assistant_history_content(response, [], cards_only=False)
+            history.append({"role": "user", "content": user_input})
+            history.append({"role": "assistant", "content": history_content})
+            return {
+                "reply": response,
+                "history": _trim_history(history),
+                "products": [],
+                "action": None,
+                "session_profile": _session_profile,
+                "meta": {
+                    "engine": "langchain",
+                    "affirm_offer": offer,
+                    "follow_up": True,
+                    "product_count": 0,
+                    "web_knowledge_used": web_knowledge_used,
+                },
+            }
+
+    # ── 2c. "Not clear / simpler explanation" — advice rewrite, no product cards ─
+    if is_simplify_explanation_follow_up(user_input, history):
+        from rag.affirm_offers import _SIMPLIFY_PROMPT, last_assistant_text
+
+        lc_history = _history_to_lc(history)
+        prev = last_assistant_text(history)
+        # No catalogue docs — rewrite prior advice only; never re-emit product cards.
+        qa_message = (
+            f"{_SIMPLIFY_PROMPT}\n\n"
+            f"Customer's request: \"{user_input}\"\n\n"
+            f"Your previous explanation to simplify:\n{prev[:2000]}"
+        )
+        result = _qa_chain.invoke(qa_chain_inputs(
+            qa_message, lc_history, [], history,
+        ))
+        response = result if isinstance(result, str) else result.get("answer", "")
+        history_content = _assistant_history_content(response, [], cards_only=False)
+        history.append({"role": "user", "content": user_input})
+        history.append({"role": "assistant", "content": history_content})
+        return {
+            "reply": response,
+            "history": _trim_history(history),
+            "products": [],
+            "action": None,
+            "session_profile": _session_profile,
+            "meta": {
+                "engine": "langchain",
+                "simplify_follow_up": True,
+                "follow_up": True,
+                "product_count": 0,
+                "knowledge_only": True,
+            },
         }
 
     # ── 3. SKU fast-path ─────────────────────────────────────────────────────

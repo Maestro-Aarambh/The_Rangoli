@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
+import SelectedProductChip from "./SelectedProductChip";
 import MobileSheet from "@/components/mobile/MobileSheet";
 import useChatSession from "@/hooks/useChatSession";
 import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
@@ -33,6 +34,7 @@ function PanelContent({
   inputRef,
   bottomRef,
   messagesRef,
+  selectedProduct,
 }) {
   return (
     <>
@@ -174,6 +176,7 @@ function PanelContent({
         onSubmit={handleSubmit}
         className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-canvas shrink-0"
       >
+        <SelectedProductChip />
         <div className="flex items-end gap-1 border border-line bg-surface focus-within:ring-2 focus-within:ring-brand/35 transition-shadow">
           <textarea
             ref={inputRef}
@@ -183,7 +186,13 @@ function PanelContent({
               handleChatInputKeyDown(e, { messagesRef, onSubmit: handleSubmit })
             }
             rows={2}
-            placeholder="Ask about products…"
+            placeholder={
+              selectedProduct?.name
+                ? `Ask about ${selectedProduct.name}…`
+                : selectedProduct?.sku
+                  ? `Ask about ${selectedProduct.sku}…`
+                  : "Ask about products…"
+            }
             disabled={loading}
             className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px]"
           />

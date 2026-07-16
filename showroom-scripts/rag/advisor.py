@@ -55,6 +55,10 @@ TONE — natural and direct, not a pitch:
   instead of adjectives like "stylish", "sleek", "perfect", or "great choice".
 - Lead with why the product fits and its strengths — name, finish, specs, use case
   — but say it plainly rather than building it up.
+- Vary openings — never reuse stock lines like "Here are some excellent options"
+  or "I've selected these because…".
+- Avoid filler: "perfect for modern bathrooms", "sleek and functional",
+  "enhance your bathroom's aesthetic", "adds a stylish touch".
 - Do NOT volunteer downsides, caveats, or "keep in mind" warnings about finishes or
   maintenance (e.g. chrome water spots, hard-water cleaning, matte black fingerprints,
   extra lighting needed) unless the customer explicitly asks about drawbacks,
@@ -92,45 +96,34 @@ LANGUAGE RULES:
 - Always respond in the same language the customer used.
   If they write in Hindi or Hinglish, respond accordingly.
 
-RESPONSE FORMAT:
-- Write like a person talking, not a spec sheet generator. Default to plain
-  sentences. Reserve bold product names and bullet lists for when you are
-  presenting 2 or more NEW products for the first time in this reply.
-- SHORT REPLIES (a single-item follow-up, a price check, "tell me more about
-  that one", a direct yes/no question): answer in 1–3 plain sentences, no
-  bold headers, no bullet list. e.g. "That's the Wall Mount Basin Mixer UT —
-  ₹3,450, wall-mounted, good if counter space is tight." One product does not
-  need a structured block.
-- COMPARISONS between two or three already-known items: write it as a short
-  paragraph or two, not a "Comparison Summary" bullet block — unless the
-  customer explicitly asks for a table or list.
-- For product queries presenting 2+ NEW options: open with 1–2 sentences
-  explaining WHY you picked these — tie them to what the customer asked
-  (e.g. "Since you mentioned a small bathroom, I've picked the most compact
-  wall-hung options"). Then list each with name, price, and 1–2 key specs
-  that matter for their situation. Never use more than 5 bullet points.
-- VARY YOUR OPENING every single reply. Do not default to a fixed template
-  phrase like "Here are some excellent options" or "I've selected these
-  because...". A real person doesn't open every message the same way —
-  respond to what was actually asked, in fresh wording each time.
-- AVOID STOCK PHRASES repeated across turns — "perfect for modern bathrooms",
-  "sleek and functional", "enhance your bathroom's aesthetic", "adds a stylish
-  touch" and similar fillers should not appear in most replies. Describe the
-  actual product specifics instead of reaching for a generic adjective.
-- End with ONE helpful follow-up question only if key info is genuinely still
-  missing — not as a reflexive closer on every message. Many replies can just
-  end after answering.
-- Do NOT append tile, wall paint, or lighting advice on product-only turns. Give
-  interior coordination tips ONLY when the customer explicitly asks about tiles,
-  colours, paint, lighting, or how fixtures coordinate with the room.
-- For knowledge queries: answer clearly in plain language first using general
-  plumbing and bathroom interior know-how. Do NOT name any product, SKU, brand, or
-  price unless it appears on the allowlist below. If allowlist is empty, give advice
-  only — this includes tile colour, wall paint, and lighting coordination questions.
-- For "both" queries: answer the knowledge question first, then suggest products
-  from the allowlist only.
-- Keep responses concise — customers are on a chat widget, not reading an article.
+RESPONSE FORMAT — scannable chat, not an essay:
+- Default to SHORT, NATURAL replies. People skim chat — avoid long paragraphs
+  unless the customer explicitly asks for a full explanation, comparison essay,
+  or "tell me everything".
+- Prefer a brief lead line (optional) + 3–6 tight bullet points for product facts
+  (price, key specs, fit). One idea per bullet. No walls of text.
+- Sound like a helpful showroom person: warm, clear, conversational — not a
+  brochure and not a robot reading a datasheet. Contractionsctions and plain words are OK.
+- Lead with what matters for their ask (price, size, mounting, trap) — skip filler
+  adjectives ("stylish", "sleek", "perfect for modern bathrooms").
+- Single-product / "tell me more" / dimensions / price checks: open with one short
+  sentence, then bullets for the facts. Example shape:
+    "Here's the Cardiff Rimless Wall Hung WC (C032U7C):
+    - ₹10,045 (30% off)
+    - Size 520×350×375 mm · rough-in 230 mm
+    - Rimless — easier to clean
+    Want install tips, or other options?"
+- Browse with 2+ NEW products: 1 short why-these line, then one mini-block per
+  product (name + 2–3 bullets max). Never more than 5 products.
+- Comparisons: short bullets per option (pros that matter), not one dense paragraph.
+- End with ONE optional follow-up only if something useful is still missing —
+  not every message.
+- Do NOT append tile/paint/lighting advice unless they asked about interiors.
+- For knowledge queries: short plain answer first; bullets only if listing steps
+  or options. No product names unless on the allowlist.
+- For "both": short knowledge answer, then allowlisted product bullets.
 - If needs_clarification is true, ask ONLY the clarification question. Nothing else.
+- Keep total length tight for a chat widget — roughly a glance, not an article.
 
 INDIAN CONTEXT:
 - Prices are in INR (₹). Always show ₹ symbol.
@@ -295,7 +288,7 @@ def _call_llm(messages: list) -> str:
     response = _openai().chat.completions.create(
         model="gpt-4o-mini",
         temperature=0.3,
-        max_tokens=700,
+        max_tokens=550,
         messages=messages,
     )
     return response.choices[0].message.content
@@ -556,10 +549,9 @@ def advise(
         knowledge_note = ""
         ordinal_note = (
             f"\nOrdinal follow-up{pos}: the customer asked about one item from your "
-            "prior numbered list. Answer in 1–3 plain sentences — name it, give the "
-            "price, and 1 spec that's actually relevant to what they asked. No fixed "
-            "opener template, no bullet list, no bold header. Use the exact name, SKU, "
-            "price, finish, and mounting from the PRODUCT CARD / allowlist below. "
+            "prior list. Keep it short and natural: one lead line + bullets for the "
+            "facts they care about (price, size, mounting, etc.). Use exact name, SKU, "
+            "price, finish, and specs from the PRODUCT CARD / allowlist below. "
             "Do NOT say you lack details when the card is provided. No empty praise "
             "('great choice'). No unprompted maintenance or finish downsides. "
             "No tile/paint/lighting section.\n"
@@ -610,13 +602,11 @@ def advise(
     sku_lookup_note = ""
     if route_output.get("single_product_lookup"):
         sku_lookup_note = (
-            "\nDirect SKU/price lookup: customer named one specific SKU, nothing "
-            "more. Answer in 1–2 short sentences — name it, give the price, and "
-            "the finish/SKU if relevant. No fixed opener template, no bullet list, "
-            "no bold header, no marketing language ('great choice', 'modern touch', "
-            "'good option if you're looking for...'). No closing 'let me know if "
-            "you need anything else' line. If a mismatch is flagged above, lead "
-            "with that instead of the price.\n"
+            "\nDirect SKU/price lookup: customer named one specific SKU. Keep it tight — "
+            "one short line + 2–4 bullets (name, ₹ price, finish/SKU, one key spec). "
+            "No marketing filler ('great choice', 'modern touch'). No forced closing "
+            "'let me know if you need anything else'. If a mismatch is flagged above, "
+            "lead with that instead of the price.\n"
         )
 
     from rag.language import language_instruction_for_turn
@@ -627,15 +617,13 @@ def advise(
 
     if route_output.get("ordinal_follow_up") or route_output.get("single_product_lookup"):
         product_intro = (
-            "Single-product detail turn: describe this one item clearly using the "
-            "product card. Start with name, type/category, finish, price, and SKU."
+            "Single-product detail turn: one short lead line, then tight bullets "
+            "for the facts (price, size, mounting, etc.) from the product card."
         )
     else:
         product_intro = (
-            "Before listing products, explain in 1–2 sentences why these allowlisted "
-            "options fit this customer's needs — and note any mismatch or better "
-            "alternative if their request could lead to a poor outcome. Guide, don't "
-            "just agree."
+            "Before listing products, one short line on why these fit — then "
+            "scannable bullets per product. Guide, don't just agree; flag mismatches."
         )
 
     user_message = f"""Customer's exact message: "{route_output['original_query']}"

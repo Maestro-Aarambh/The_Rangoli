@@ -141,9 +141,16 @@ _CONVERSATIONAL_RE = re.compile(
 )
 
 _FOLLOW_UP_ONLY_RE = re.compile(
-    r"^(yes|no|yep|nope|ok|okay|sure|correct|right|that\s*one|this\s*one|"
+    r"^(yes|yep|yeah|yup|no|nope|ok|okay|sure|correct|right|"
+    r"that\s*one|this\s*one|"
     r"the\s+(first|second|third|fourth|fifth|1st|2nd|3rd)\s*(one|option)?|"
-    r"same\s*one|go\s*ahead|please\s*do|sounds\s*good)\s*[!.?]*$",
+    r"same\s*one|go\s*ahead|please\s*do|sounds?\s*good|"
+    r"haan+|ha\b|han\b|ji|haan\s*ji|ha\s*ji|yes\s*ji|ok\s*ji|"
+    r"theek\s*hai|thik\s*hai|sahi\s*hai|sahi|theek|thik|"
+    r"kar\s*do|kr\s*do|de\s*do|batao|bata\s*do|"
+    r"nahi|nahin|"
+    r"हाँ|हां|जी|हाँ\s*जी|हां\s*जी|ठीक\s*है|सही\s*है|कर\s*दो|बताओ|नहीं|ना"
+    r")\s*[!.।]*$",
     re.I,
 )
 

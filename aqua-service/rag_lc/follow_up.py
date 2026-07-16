@@ -22,6 +22,22 @@ def resolve_follow_up_products(query: str, history: list[dict]) -> tuple[list[di
     if is_educational_knowledge_query(query):
         return None
 
+    # Offer-aware affirms (yes / haan / जी) are handled in engine_langchain —
+    # do not reload the same product cards here (except browse, which falls through).
+    from rag.affirm_offers import (
+        is_short_affirmation,
+        is_simplify_explanation_follow_up,
+        resolve_affirm_offer,
+    )
+
+    if is_simplify_explanation_follow_up(query, history):
+        return None
+
+    if is_short_affirmation(query):
+        offer_info = resolve_affirm_offer(query, history)
+        if offer_info and offer_info.get("offer") != "browse":
+            return None
+
     if is_reference_product_follow_up(query, history):
         from rag.ordinal import resolve_referenced_product
         referenced = resolve_referenced_product(history)

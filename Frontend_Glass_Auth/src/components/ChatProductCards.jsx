@@ -3,6 +3,7 @@ import { ChevronRight, Minus, Plus } from "lucide-react";
 import PriceDisplay from "@/components/product/PriceDisplay";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { useChat } from "@/context/ChatContext";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?q=80&w=400&auto=format&fit=crop";
@@ -43,7 +44,10 @@ function CartControl({ sku, product }) {
       <div className="flex items-center gap-1 border border-line bg-surface rounded px-1 py-0.5">
         <button
           type="button"
-          onClick={() => updateQty(sku, qty - 1)}
+          onClick={(e) => {
+            e.stopPropagation();
+            updateQty(sku, qty - 1);
+          }}
           className="p-1 text-muted hover:text-ink transition ui-press rounded"
           aria-label="Decrease quantity"
         >
@@ -54,7 +58,10 @@ function CartControl({ sku, product }) {
         </span>
         <button
           type="button"
-          onClick={() => updateQty(sku, qty + 1)}
+          onClick={(e) => {
+            e.stopPropagation();
+            updateQty(sku, qty + 1);
+          }}
           className="p-1 text-muted hover:text-ink transition ui-press rounded"
           aria-label="Increase quantity"
         >
@@ -67,7 +74,10 @@ function CartControl({ sku, product }) {
   return (
     <button
       type="button"
-      onClick={() => addItem(product, { openDrawer: false })}
+      onClick={(e) => {
+        e.stopPropagation();
+        addItem(product, { openDrawer: false });
+      }}
       className="flex items-center justify-center w-9 h-9 text-muted hover:text-ink hover:bg-surface border border-line rounded transition ui-press"
       aria-label={`Add ${product.name} to cart`}
       title="Add to cart"
@@ -78,10 +88,14 @@ function CartControl({ sku, product }) {
 }
 
 function ProductCard({ p }) {
+  const { selectedProduct, selectProduct } = useChat();
   const href = categoryPath(p.category, p.id);
   const img = p.image || p.images?.[0] || FALLBACK_IMG;
   const sku = p.sku ? String(p.sku).toUpperCase() : "";
   const meta = [p.brand, p.finish].filter(Boolean).join(" · ");
+  const isSelected = Boolean(
+    sku && selectedProduct?.sku && String(selectedProduct.sku).toUpperCase() === sku
+  );
 
   const productPayload = {
     _id: p.id,
@@ -93,6 +107,11 @@ function ProductCard({ p }) {
     hasDiscount: p.hasDiscount,
     image: img,
     category: p.category,
+  };
+
+  const handleSelect = () => {
+    if (!sku) return;
+    selectProduct(p);
   };
 
   const details = (
@@ -121,29 +140,49 @@ function ProductCard({ p }) {
         {meta && (
           <p className="text-[11px] text-muted truncate">{meta}</p>
         )}
+        {isSelected && (
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-brand">
+            Selected — ask below
+          </p>
+        )}
       </div>
-      {href && (
-        <ChevronRight
-          className="w-4 h-4 text-muted/70 shrink-0 self-center group-hover:text-brand transition-colors"
-          strokeWidth={2}
-        />
-      )}
     </>
   );
 
   return (
-    <article className="group flex w-full max-w-md items-stretch border border-line bg-surface overflow-hidden hover:border-brand/45 hover:shadow-sm transition-all theme-panel">
-      {href ? (
+    <article
+      className={[
+        "group flex w-full max-w-md items-stretch border bg-surface overflow-hidden transition-all theme-panel",
+        isSelected
+          ? "border-brand shadow-sm ring-1 ring-brand/30"
+          : "border-line hover:border-brand/45 hover:shadow-sm",
+      ].join(" ")}
+    >
+      <button
+        type="button"
+        onClick={handleSelect}
+        disabled={!sku}
+        aria-pressed={isSelected}
+        aria-label={
+          isSelected
+            ? `Deselect ${p.name}`
+            : `Select ${p.name} to ask follow-up questions`
+        }
+        title={sku ? "Tap to select — then ask about this product" : undefined}
+        className="flex flex-1 items-center gap-3 min-w-0 px-3 py-3 text-left hover:bg-canvas/50 transition-colors disabled:cursor-default"
+      >
+        {details}
+      </button>
+      {href && (
         <Link
           to={href}
-          className="flex flex-1 items-center gap-3 min-w-0 px-3 py-3 hover:bg-canvas/50 transition-colors"
+          onClick={(e) => e.stopPropagation()}
+          className="shrink-0 flex items-center px-2 border-l border-line/70 text-muted hover:text-brand hover:bg-canvas/50 transition-colors"
+          aria-label={`Open ${p.name} product page`}
+          title="Open product page"
         >
-          {details}
+          <ChevronRight className="w-4 h-4" strokeWidth={2} />
         </Link>
-      ) : (
-        <div className="flex flex-1 items-center gap-3 min-w-0 px-3 py-3">
-          {details}
-        </div>
       )}
       {sku && (
         <div className="shrink-0 flex items-center px-2.5 border-l border-line/70 bg-canvas/40">

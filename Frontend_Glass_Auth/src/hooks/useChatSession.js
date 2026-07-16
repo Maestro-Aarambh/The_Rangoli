@@ -3,6 +3,7 @@ import { sendChatMessage } from "@/api/chat";
 import { useCart } from "@/context/CartContext";
 import { useChat } from "@/context/ChatContext";
 import { apiHistory, assistantMessageFromApi } from "@/lib/chatHistory";
+import { prefixMessageWithSelectedProduct } from "@/lib/chatProductSelection";
 import { scrollMessagesToBottom } from "@/lib/chatScroll";
 
 export default function useChatSession({ active = true } = {}) {
@@ -12,6 +13,7 @@ export default function useChatSession({ active = true } = {}) {
     sessionProfile,
     setSessionProfile,
     clearConversation,
+    selectedProduct,
   } = useChat();
   const { addItem, getQty } = useCart();
 
@@ -107,8 +109,10 @@ export default function useChatSession({ active = true } = {}) {
 
   const handleSubmit = async (e) => {
     e?.preventDefault();
-    const text = input.trim();
-    if (!text || loading) return;
+    const typed = input.trim();
+    if (!typed || loading) return;
+
+    const text = prefixMessageWithSelectedProduct(typed, selectedProduct);
 
     setError("");
     setInput("");
@@ -142,7 +146,7 @@ export default function useChatSession({ active = true } = {}) {
           "Could not reach Rangoli AI. Start aqua-service: cd aqua-service && python main.py"
       );
       setHistory(prior);
-      setInput(text);
+      setInput(typed);
     } finally {
       setLoading(false);
     }
@@ -163,5 +167,6 @@ export default function useChatSession({ active = true } = {}) {
     menuRef,
     handleClear,
     handleSubmit,
+    selectedProduct,
   };
 }

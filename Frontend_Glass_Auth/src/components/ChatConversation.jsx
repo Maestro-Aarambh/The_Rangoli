@@ -1,5 +1,7 @@
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
+import SelectedProductChip from "./SelectedProductChip";
 import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown } from "@/lib/chatScroll";
 
@@ -18,6 +20,7 @@ export default function ChatConversation({
   inputRef,
   bottomRef,
   messagesRef,
+  selectedProduct,
   variant = "overlay",
   emptyHint = "Try: “wall mount basin tap for a small bathroom”",
   starterPrompts = [],
@@ -225,15 +228,32 @@ export default function ChatConversation({
 
           const textBlock = showText && (assistantText || msg.streaming) && (
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div
-                className={
-                  msg.role === "user"
-                    ? "max-w-[85%] sm:max-w-[75%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white"
-                    : "max-w-[85%] sm:max-w-[75%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-surface border border-line text-ink theme-panel"
-                }
-              >
-                {assistantText}
-              </div>
+              {msg.role === "user" ? (
+                <div className="max-w-[85%] sm:max-w-[75%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white">
+                  {assistantText}
+                </div>
+              ) : (
+                <div className="max-w-[85%] sm:max-w-[75%] px-3 py-2 text-sm leading-relaxed bg-surface border border-line text-ink theme-panel">
+                  <ReactMarkdown
+                    components={{
+                      p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                      ul: ({ children }) => (
+                        <ul className="mb-2 pl-4 space-y-1 list-disc last:mb-0">{children}</ul>
+                      ),
+                      ol: ({ children }) => (
+                        <ol className="mb-2 pl-4 space-y-1 list-decimal last:mb-0">{children}</ol>
+                      ),
+                      li: ({ children }) => <li className="leading-snug">{children}</li>,
+                      strong: ({ children }) => (
+                        <strong className="font-semibold text-ink">{children}</strong>
+                      ),
+                      em: ({ children }) => <em className="italic">{children}</em>,
+                    }}
+                  >
+                    {assistantText}
+                  </ReactMarkdown>
+                </div>
+              )}
             </div>
           );
 
@@ -280,6 +300,7 @@ export default function ChatConversation({
         ].join(" ")}
       >
         <div className={isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-12 pt-1" : ""}>
+        <SelectedProductChip />
         <div className={[
           "flex items-end gap-1 aqua-composer",
           isPage
@@ -294,7 +315,13 @@ export default function ChatConversation({
               handleChatInputKeyDown(e, { messagesRef, onSubmit: handleSubmit })
             }
             rows={isPage || isEmbedded ? 2 : 2}
-            placeholder="Ask about products…"
+            placeholder={
+              selectedProduct?.name
+                ? `Ask about ${selectedProduct.name}…`
+                : selectedProduct?.sku
+                  ? `Ask about ${selectedProduct.sku}…`
+                  : "Ask about products…"
+            }
             disabled={loading}
             className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2.5 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px]"
           />
