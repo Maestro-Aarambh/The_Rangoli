@@ -56,7 +56,7 @@ export default function OrdersToolbar({
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search name, phone, email, SKU…"
+            placeholder="Search name, phone, email, SKU, customer ID…"
             className="w-full rounded-xl border-2 border-slate-400 bg-white py-2.5 pl-10 pr-10 text-sm font-medium text-slate-900 shadow-sm placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:ring-4 focus:ring-slate-900/10"
             autoComplete="off"
           />

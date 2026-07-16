@@ -23,12 +23,14 @@ import { sendOtp as sendTwilioOtp, checkOtp as checkTwilioOtp } from '../service
 import { generateAccessToken, ACCESS_TOKEN_COOKIE, ACCESS_TOKEN_COOKIE_OPTIONS } from '../util/jwt.util.js';
 
 import { resolveUserRole, ROLE_USER } from '../config/roles.js';
+import { ensureUserUuid } from '../util/customerUuid.util.js';
 
 function serializeUser(doc) {
   const u = doc.toObject ? doc.toObject() : doc;
   const role = resolveUserRole(u);
   return {
     id: String(u._id),
+    uuid: u.uuid || '',
     name: u.name,
     phone: u.phone,
     email: u.email || '',
@@ -108,6 +110,8 @@ export async function verifyOtp(req, res, next) {
       await user.save();
     }
 
+    await ensureUserUuid(user);
+
     const token = generateAccessToken(user);
     res.cookie(ACCESS_TOKEN_COOKIE, token, ACCESS_TOKEN_COOKIE_OPTIONS);
 
@@ -132,6 +136,7 @@ export async function getMe(req, res) {
   if (!req.user) {
     return res.status(200).json({ user: null });
   }
+  await ensureUserUuid(req.user);
   return res.status(200).json({ user: serializeUser(req.user) });
 }
 

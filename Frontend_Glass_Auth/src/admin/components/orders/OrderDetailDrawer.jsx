@@ -177,6 +177,19 @@ export default function OrderDetailDrawer({ orderId, onClose, onUpdated, onDelet
                   </section>
                 )}
 
+                {order.customerUuid && (
+                  <section className="rounded-lg border border-slate-200 px-3 py-2.5">
+                    <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">
+                      Customer ID
+                    </p>
+                    <CopyOnHover value={order.customerUuid} label="Copy customer ID">
+                      <span className="text-sm font-mono text-slate-800">
+                        {formatOrderUuid(order.customerUuid)}
+                      </span>
+                    </CopyOnHover>
+                  </section>
+                )}
+
                 <OrderPricingEditor
                   order={order}
                   onUpdated={async (updated) => {

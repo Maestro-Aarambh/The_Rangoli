@@ -83,6 +83,7 @@ function serializeOrder(doc) {
   return {
     id:        String(o._id),
     uuid:      o.uuid || '',
+    customerUuid: o.customerUuid || '',
     customer:  o.customer,
     items:     priced.items.map((item) => ({
       sku: item.sku,
@@ -126,6 +127,7 @@ export async function listOrders(req, res, next) {
       const re = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       filter.$or = [
         { uuid: search.toLowerCase() },
+        { customerUuid: search.toLowerCase() },
         { 'customer.name': re },
         { 'customer.phone': re },
         { 'customer.email': re },

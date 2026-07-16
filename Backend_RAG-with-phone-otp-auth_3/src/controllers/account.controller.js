@@ -23,6 +23,7 @@ function serializeOrderSummary(orderDoc) {
   return {
     id: String(plain._id),
     uuid: plain.uuid || '',
+    customerUuid: plain.customerUuid || '',
     status: plain.status,
     total: priced.total,
     subtotal: priced.subtotal,
@@ -37,6 +38,7 @@ function serializeOrderDetail(orderDoc) {
   return {
     id: String(plain._id),
     uuid: plain.uuid || '',
+    customerUuid: plain.customerUuid || '',
     status: plain.status,
     total: priced.total,
     subtotal: priced.subtotal,

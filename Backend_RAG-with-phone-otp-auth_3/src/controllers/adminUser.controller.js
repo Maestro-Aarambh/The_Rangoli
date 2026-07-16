@@ -22,6 +22,7 @@ function serializeAdminUser(doc) {
   const role = resolveUserRole(u);
   return {
     id: String(u._id),
+    uuid: u.uuid || '',
     name: u.name,
     phone: u.phone,
     email: u.email || '',
@@ -39,6 +40,7 @@ function serializeUserOrderSummary(doc) {
   return {
     id: String(o._id),
     uuid: o.uuid || '',
+    customerUuid: o.customerUuid || '',
     status: o.status,
     total: priced.total,
     itemCount: (o.items || []).reduce((s, i) => s + (Number(i.qty) || 1), 0),

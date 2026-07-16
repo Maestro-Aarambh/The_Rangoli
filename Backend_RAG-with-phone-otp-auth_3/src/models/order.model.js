@@ -31,6 +31,12 @@ const orderSchema = new mongoose.Schema({
     unique: true,
     default: () => crypto.randomUUID(),
   },
+  /** Public VerifiedUser.uuid — links order to customer account without phone matching. */
+  customerUuid: {
+    type: String,
+    index: true,
+    default: '',
+  },
   customer: {
     name:    { type: String, required: true, trim: true },
     phone:   { type: String, required: true, trim: true },

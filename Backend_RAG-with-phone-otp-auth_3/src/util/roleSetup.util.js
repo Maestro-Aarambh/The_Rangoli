@@ -2,6 +2,7 @@ import Role from '../models/role.model.js';
 import VerifiedUser from '../models/verified_user.model.js';
 import { ROLE_ADMIN, ROLE_DEFINITIONS, ROLE_USER } from '../config/roles.js';
 import { migrateUserOrderRefs } from './orderSync.util.js';
+import { migrateCustomerUuids } from './customerUuid.util.js';
 
 export async function ensureRolesSeeded() {
   for (const def of ROLE_DEFINITIONS) {
@@ -41,4 +42,5 @@ export async function initializeRoleSystem() {
   await ensureRolesSeeded();
   await migrateLegacyUserRoles();
   await migrateUserOrderRefs();
+  await migrateCustomerUuids();
 }

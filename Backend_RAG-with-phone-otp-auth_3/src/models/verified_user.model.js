@@ -11,6 +11,7 @@
  */
 
 import mongoose from 'mongoose';
+import crypto from 'crypto';
 import { ROLE_IDS, ROLE_USER } from '../config/roles.js';
 
 /** Orders still in progress from the customer's perspective */
@@ -23,6 +24,13 @@ export const ACTIVE_ORDER_STATUSES = [
 
 const verifiedUserSchema = new mongoose.Schema(
   {
+    /** Public customer reference — mirrored on orders as customerUuid. */
+    uuid: {
+      type: String,
+      unique: true,
+      sparse: true,
+      default: () => crypto.randomUUID().toLowerCase(),
+    },
     name: {
       type: String,
       required: true,

@@ -15,11 +15,13 @@ import {
   resolveUserRole,
   ROLE_USER,
 } from '../config/roles.js';
+import { ensureUserUuid, userUuidOf } from '../util/customerUuid.util.js';
 
 function serializeCustomer(doc) {
   const u = doc.toObject ? doc.toObject() : doc;
   return {
     id: String(u._id),
+    uuid: u.uuid || '',
     name: u.name,
     phone: u.phone,
     email: u.email || '',
@@ -137,6 +139,8 @@ export async function verifyCustomerOtp(req, res, next) {
       }
     }
 
+    await ensureUserUuid(customer);
+
     return res.status(200).json({
       message: 'Customer verified.',
       customer: serializeCustomer(customer),
@@ -193,8 +197,11 @@ export async function submitAssistedEnquiry(req, res, next) {
 
     const total = orderTotalFromItems(resolvedItems);
 
+    await ensureUserUuid(customer);
+
     const order = await Order.create({
       customer: customerSnapshot,
+      customerUuid: userUuidOf(customer),
       items: resolvedItems,
       subtotal: total,
       total,
@@ -227,6 +234,7 @@ export async function submitAssistedEnquiry(req, res, next) {
       message: 'Quote request placed for customer.',
       id: order._id,
       uuid: order.uuid,
+      customerUuid: order.customerUuid || '',
       total: order.total,
       itemCount: resolvedItems.reduce((sum, i) => sum + (Number(i.qty) || 1), 0),
       placedBy: {
