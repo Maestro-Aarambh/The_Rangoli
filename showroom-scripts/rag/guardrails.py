@@ -37,7 +37,10 @@ _BUNDLE_CATEGORY_PATTERNS = {
     "basins":        re.compile(r"\b(basin|wash\s*basin)\b", re.I),
     "faucets":       re.compile(r"\b(faucet|tap|mixer|cock)\b", re.I),
     "showers":       re.compile(r"\b(shower|hand\s*shower|overhead)\b", re.I),
-    "sanitarywares": re.compile(r"\b(wcs?\b|toilet|commode|ewc|closet|smart\s+toilet)\b", re.I),
+    "sanitarywares": re.compile(
+        r"\b(wcs?\b|toilet|commode|ewc|closet|seat|seats|smart\s+toilet|sanitarywares?)\b",
+        re.I,
+    ),
 }
 
 _BUNDLE_INTENT_RE = re.compile(
@@ -155,8 +158,9 @@ _ORDINAL_TOKEN_RE = re.compile(
 # already names its own product" without over-matching generic follow-ups
 # like "what's the trap type?" or "is it expensive?".
 _NAMES_OWN_PRODUCT_RE = re.compile(
-    r"\b(basin|mixer|faucet|tap|shower|wc|toilet|commode|closet|sink|"
-    r"pillar\s*cock|bib\s*cock|stop\s*cock|diverter|angle\s*valve|flush\s*cock)\b",
+    r"\b(basin|mixer|faucet|tap|shower|wc|toilet|commode|closet|seat|seats|sink|"
+    r"pillar\s*cock|bib\s*cock|stop\s*cock|diverter|angle\s*valve|flush\s*cock|"
+    r"sanitarywares?)\b",
     re.I,
 )
 
@@ -526,8 +530,8 @@ def is_design_follow_up(query: str, history: list | None) -> bool:
 
 
 _PRODUCT_BROWSE_RE = re.compile(
-    r"\b(products?|mixer|basin|faucet|tap|shower|wcs?\b|toilet|commode|closet|"
-    r"sink|kitchen|price|budget|under\s*\d|recommend|suggest|show|options?|catalogue|"
+    r"\b(products?|mixer|basin|faucet|tap|shower|wcs?\b|toilet|commode|closet|seat|seats|"
+    r"sanitarywares?|sink|kitchen|price|budget|under\s*\d|recommend|suggest|show|options?|catalogue|"
     r"technolog(?:y|ical)|smart|modern|sleek|wall[\s-]?(?:hung|mount(?:ed)?)|"
     r"deck[\s-]?mount(?:ed)?|floor[\s-]?mount(?:ed)?|"
     r"trap|finish|chrome|matte|gold|\bblack\b|white|list)\b",

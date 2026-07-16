@@ -119,7 +119,13 @@ def infer_source_collection(text: str) -> str | None:
         return "basins"
     if re.search(r"\b(smart\s+(?:wc|wcs|toilet|commode)|intellectra)\b", lower):
         return "sanitarywares"
-    if re.search(r"\b(wc|toilet|commode|closet|ewc)\b", lower):
+    if re.search(
+        r"\b(wc|toilet|commode|closet|ewc|seat|seats|sanitarywares?|sanitary\s*wares?)\b",
+        lower,
+    ):
+        return "sanitarywares"
+    # Bare "wall hung" in showroom chat → wall-hung WC/seat
+    if re.search(r"^\s*wall[\s-]?hung\s*$", lower):
         return "sanitarywares"
     if re.search(r"\b(shower|hand\s*shower|overhead|body\s*jet)\b", lower):
         return "showers"

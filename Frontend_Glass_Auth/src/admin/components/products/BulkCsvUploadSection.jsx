@@ -118,6 +118,7 @@ export default function BulkCsvUploadSection({ sourceCollections = [], bulkCsvCo
             <p className="text-[11px] text-slate-500 mt-2">
               Use comma-separated URLs in the images column.
               {aisle !== "pipes" && " Finish defaults to Chrome if omitted."}
+              {" "}Existing SKUs in the CSV are updated; new SKUs are created.
             </p>
           </div>
         )}
@@ -147,7 +148,7 @@ export default function BulkCsvUploadSection({ sourceCollections = [], bulkCsvCo
             disabled={uploading || !file}
             className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50"
           >
-            {uploading ? "Uploading…" : "Upload & embed all"}
+            {uploading ? "Uploading…" : "Upload CSV"}
           </button>
         </div>
       </form>

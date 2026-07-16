@@ -94,7 +94,11 @@ CLASSIFICATION RULES:
 - "body jet" → source_collection=showers, category_canonical="Body Jet"
 - "smart WC"/"smart toilet"/"smart commode"/"intellectra" → source_collection=sanitarywares, category_canonical="Smart Toilet"
 - "rimless WC" (without "smart") → source_collection=sanitarywares, category_canonical="Wall Hung WC" (rimless is often wall-hung)
-- "wall hung WC"/"wall hung commode" → source_collection=sanitarywares, category_canonical="Wall Hung WC"
+- "wall hung WC"/"wall hung toilet"/"wall hung seat"/"wall hung commode" → source_collection=sanitarywares, category_canonical="Wall Hung WC"
+- "wall mount seat"/"wall mounted seat"/"wall mount toilet"/"wall mount WC" → SAME as wall hung WC (customers use mount/hung interchangeably for toilets). category_canonical="Wall Hung WC"
+- "wall mount sanitaryware"/"wall hung sanitaryware" → source_collection=sanitarywares, category_canonical="Wall Hung WC"
+- Bare "wall hung" (alone) → source_collection=sanitarywares, category_canonical="Wall Hung WC"
+- Bare "wall mount"/"wall mounted" (alone, no product noun) → needs_clarification=true (ask: toilet/seat, basin, or faucet?)
 - "floor mounted WC"/"coupled closet"/"floor mounted coupled" → source_collection=sanitarywares, category_canonical="Floor Mounted Coupled WC"
 - "wall hung basin" → source_collection=basins, category_canonical="Wall Hung Basin"
 - "pedestal basin" → source_collection=basins, category_canonical="Pedestal Basin"
@@ -311,6 +315,20 @@ def _normalize_filters(
     from rag.category_inference import apply_sanitaryware_category, infer_sanitaryware_category
     from rag.guardrails import is_educational_knowledge_query, is_finish_choice_query, is_in_scope, is_product_focused_query
     from rag_lc.retriever import _is_knowledge_only
+
+    # Bare "wall mount(ed)" with no product noun — ask which family (toilet vs basin vs faucet)
+    _BARE_WALL_MOUNT_RE = re.compile(
+        r"^\s*wall[\s-]?mount(?:ed)?\s*[.!]?\s*$",
+        re.I,
+    )
+    if _BARE_WALL_MOUNT_RE.search(query or "") and not infer_sanitaryware_category(query):
+        f.needs_clarification = True
+        f.query_type = "product"
+        f.rewritten_query = (
+            f.rewritten_query
+            or "wall mounted bathroom product — toilet seat, basin, or faucet"
+        )
+        return _sanitize_query_filters(f)
 
     mongo, rq = apply_sanitaryware_category(
         query,

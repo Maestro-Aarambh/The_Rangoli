@@ -329,15 +329,24 @@ def handle_turn(
     filters = extract_filters(user_input, chat_history=lc_history)
 
     if filters.needs_clarification or filters.query_type == "out_of_scope":
-        clarification = (
-            "What specific type of bathroom product are you looking for — "
-            "a basin, faucet, toilet, shower, or accessories like towel racks?"
-            if filters.needs_clarification
-            else (
+        bare_wall_mount = bool(
+            re.search(r"^\s*wall[\s-]?mount(?:ed)?\s*[.!]?\s*$", user_input, re.I)
+        )
+        if bare_wall_mount and filters.needs_clarification:
+            clarification = (
+                "Are you looking for a wall-mounted faucet/tap, a wall-hung basin, "
+                "or a wall-hung toilet (seat)? Tell me which one and I’ll show options."
+            )
+        elif filters.needs_clarification:
+            clarification = (
+                "What specific type of bathroom product are you looking for — "
+                "a basin, faucet, toilet, shower, or accessories like towel racks?"
+            )
+        else:
+            clarification = (
                 "I'm Rangoli AI at The Rangoli — I help with bathroom products, "
                 "fittings, and interiors. What are you looking for?"
             )
-        )
         history.append({"role": "user",      "content": user_input})
         history.append({"role": "assistant",  "content": clarification})
         return {

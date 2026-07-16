@@ -158,67 +158,104 @@ export async function bulkUploadProductsCsv(req, res, next) {
       });
     }
 
-    const existing = await Product.find({ sku: { $in: skus } }).select('sku').lean();
-    if (existing.length) {
-      return res.status(409).json({
-        message: 'Some SKUs already exist in the catalogue.',
-        existingSkus: existing.map((d) => d.sku),
-      });
-    }
+    const existingDocs = await Product.find({ sku: { $in: skus } }).lean();
+    const existingBySku = new Map(existingDocs.map((d) => [d.sku, d]));
 
     const note = req.body?.note?.trim() || `Bulk CSV upload (${source})`;
     const results = [];
 
     for (const row of validation.rows) {
-      const payload = buildProductDocument(row.body);
+      const existing = existingBySku.get(normalizeSku(row.body.sku));
+      const payload = buildProductDocument(row.body, existing || null);
       const sku = payload.sku;
 
       try {
-        const created = await Product.create({
-          ...payload,
-          rag_sync_status: 'pending',
-        });
+        if (existing) {
+          const before = snapshotProduct(existing);
+          const ragNeeded = hasRagRelevantChanges(before, payload);
+          const updateDoc = { ...payload };
+          if (ragNeeded) {
+            updateDoc.rag_sync_status = 'pending';
+          }
 
-        const changeLog = await ProductChangeLog.create({
-          action: 'create',
-          sku,
-          source_collection: source,
-          snapshotBefore: null,
-          snapshotAfter: snapshotProduct(created),
-          createdBy: req.user?._id || null,
-          note,
-          ragStatus: 'pending',
-        });
+          await Product.updateOne({ _id: existing._id }, { $set: updateDoc });
+          const updated = await Product.findById(existing._id).lean();
 
-        const rag = await runRagSync(changeLog._id, sku);
-        results.push({
-          line: row.line,
-          sku,
-          ok: rag.ragStatus === 'ready',
-          ragStatus: rag.ragStatus,
-          ragError: rag.ragError || null,
-        });
+          const changeLog = await ProductChangeLog.create({
+            action: 'update',
+            sku,
+            source_collection: source,
+            snapshotBefore: before,
+            snapshotAfter: snapshotProduct(updated),
+            createdBy: req.user?._id || null,
+            note,
+            ragStatus: ragNeeded ? 'pending' : 'skipped',
+          });
+
+          let rag = { ragStatus: 'skipped' };
+          if (ragNeeded) {
+            rag = await runRagSync(changeLog._id, sku);
+          }
+
+          results.push({
+            line: row.line,
+            sku,
+            action: 'updated',
+            ok: rag.ragStatus !== 'failed',
+            ragStatus: rag.ragStatus,
+            ragError: rag.ragError || null,
+          });
+        } else {
+          const created = await Product.create({
+            ...payload,
+            rag_sync_status: 'pending',
+          });
+
+          const changeLog = await ProductChangeLog.create({
+            action: 'create',
+            sku,
+            source_collection: source,
+            snapshotBefore: null,
+            snapshotAfter: snapshotProduct(created),
+            createdBy: req.user?._id || null,
+            note,
+            ragStatus: 'pending',
+          });
+
+          const rag = await runRagSync(changeLog._id, sku);
+          results.push({
+            line: row.line,
+            sku,
+            action: 'created',
+            ok: rag.ragStatus === 'ready',
+            ragStatus: rag.ragStatus,
+            ragError: rag.ragError || null,
+          });
+        }
       } catch (err) {
         results.push({
           line: row.line,
           sku,
+          action: existing ? 'updated' : 'created',
           ok: false,
           ragStatus: 'failed',
-          ragError: err.message?.slice(0, 200) || 'Insert failed',
+          ragError: err.message?.slice(0, 200) || 'Save failed',
         });
       }
     }
 
     invalidateAllCatalogFilterCaches();
 
-    const created = results.filter((r) => r.ok).length;
+    const created = results.filter((r) => r.action === 'created' && r.ok).length;
+    const updated = results.filter((r) => r.action === 'updated' && r.ok).length;
     const failed = results.filter((r) => !r.ok).length;
 
-    return res.status(created ? 201 : 207).json({
-      message: `Bulk upload finished: ${created} created, ${failed} failed.`,
+    return res.status(created + updated ? 201 : 207).json({
+      message: `Bulk upload finished: ${created} created, ${updated} updated, ${failed} failed.`,
       source_collection: source,
       total: results.length,
       created,
+      updated,
       failed,
       results,
     });

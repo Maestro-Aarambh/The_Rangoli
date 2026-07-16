@@ -45,7 +45,9 @@ FINISH SYNONYMS (map customer words → finish_canonical filter):
 BRANDS: Parryware, CERA, Azaro — set brand filter when the customer names one explicitly.
 
 INDIAN PLUMBING TERMS TO KNOW:
-- commode / pot / EWC / WC = toilet / water closet
+- commode / pot / EWC / WC / seat = toilet / water closet
+- wall hung seat / wall mount seat / wall mounted toilet = Wall Hung WC
+  (customers say "mount" and "hung" interchangeably for toilets; catalogue uses Wall Hung)
 - CP fittings = chrome plated faucets
 - health faucet / jet spray = bidet sprayer (not in catalogue)
 - concealed cistern = wall hung WC setup
@@ -409,12 +411,19 @@ def _infer_filters_from_history(combined: str, clean_filters: dict) -> None:
     elif re.search(r"\bsmart\s+(?:wc|wcs|toilet|commode)s?\b|\bintellectra\b", hl):
         clean_filters["category_canonical"] = {"$eq": "Smart Toilet"}
         clean_filters["source_collection"] = {"$eq": "sanitarywares"}
-    elif re.search(r"\bwall\s+hung\s+wc\b|\bwall\s+hung\b.*\b(wc|toilet|closet)\b", hl):
+    elif re.search(
+        r"\bwall[\s-]?(?:hung|mount(?:ed)?)\s+(?:wc|toilet|commode|closet|seat|sanitary)"
+        r"|\bwall\s+hung\b",
+        hl,
+        re.I,
+    ):
         clean_filters["category_canonical"] = {"$eq": "Wall Hung WC"}
         clean_filters["source_collection"] = {"$eq": "sanitarywares"}
+        clean_filters.pop("mounting_type", None)
     elif re.search(r"\bwall\s+hung\s+basin\b", hl):
         clean_filters["category_canonical"] = {"$eq": "Wall Hung Basin"}
         clean_filters["source_collection"] = {"$eq": "basins"}
+        clean_filters.pop("mounting_type", None)
 
 
 def _apply_wc_category_rules(query: str, clean_filters: dict, result: dict) -> None:
@@ -571,6 +580,10 @@ def rewrite(
 
     # Basins use category_canonical, not mounting_type — that filter zeroes out results
     if clean_filters.get("source_collection") == {"$eq": "basins"}:
+        clean_filters.pop("mounting_type", None)
+    # Sanitaryware catalogue uses "Wall Hung" / "Floor Mounted" — LLM often emits
+    # "Wall Mounted" which matches zero WC docs.
+    if clean_filters.get("source_collection") == {"$eq": "sanitarywares"}:
         clean_filters.pop("mounting_type", None)
 
     _apply_finish_synonyms(query, conversation_history, result, clean_filters)
