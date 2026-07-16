@@ -1,6 +1,7 @@
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
+import ChatGeneratedImage from "./ChatGeneratedImage";
 import SelectedProductChip from "./SelectedProductChip";
 import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown } from "@/lib/chatScroll";
@@ -226,6 +227,10 @@ export default function ChatConversation({
             </div>
           );
 
+          const imageBlock = msg.role === "assistant" && msg.generatedImage && (
+            <ChatGeneratedImage image={msg.generatedImage} />
+          );
+
           const textBlock = showText && (assistantText || msg.streaming) && (
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               {msg.role === "user" ? (
@@ -258,9 +263,10 @@ export default function ChatConversation({
           );
 
           return (
-          <div key={`${msg.role}-${i}`}>
+          <div key={`${msg.role}-${i}`} className="space-y-2">
             {cardsFirst && cardsBlock}
             {textBlock}
+            {imageBlock}
             {!cardsFirst && cardsBlock}
           </div>
           );
@@ -270,7 +276,16 @@ export default function ChatConversation({
           <div className="flex justify-start">
             <div className="inline-flex items-center gap-2 px-3 py-2 text-sm text-muted bg-surface border border-line theme-panel">
               <Loader2 className="w-4 h-4 animate-spin" />
-              Thinking…
+              {history.some(
+                (m) =>
+                  m.role === "user" &&
+                  /look\s+like\s+in|visualize|bathroom\s+preview|generate\s+(an?\s+)?image/i.test(
+                    m.content || "",
+                  ),
+              ) &&
+              history[history.length - 1]?.role === "user"
+                ? "Generating bathroom preview…"
+                : "Thinking…"}
             </div>
           </div>
         )}

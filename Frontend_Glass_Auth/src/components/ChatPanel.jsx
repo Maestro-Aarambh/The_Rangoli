@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
+import ChatGeneratedImage from "./ChatGeneratedImage";
 import SelectedProductChip from "./SelectedProductChip";
 import MobileSheet from "@/components/mobile/MobileSheet";
 import useChatSession from "@/hooks/useChatSession";
@@ -12,6 +13,7 @@ function formatMeta(meta) {
   if (!meta || Object.keys(meta).length === 0) return null;
   const parts = [];
   if (meta.query_type) parts.push(meta.query_type);
+  if (meta.visualize) parts.push("visualize");
   if (meta.blocked) parts.push("blocked");
   if (meta.needs_clarification) parts.push("clarification");
   if (meta.retrieved_count) parts.push(`retrieved ${meta.retrieved_count}`);
@@ -111,6 +113,10 @@ function PanelContent({
             </div>
           );
 
+          const imageBlock = msg.role === "assistant" && msg.generatedImage && (
+            <ChatGeneratedImage image={msg.generatedImage} />
+          );
+
           const textBlock = showText && (assistantText || msg.streaming) && (
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               {msg.role === "user" ? (
@@ -140,9 +146,10 @@ function PanelContent({
           );
 
           return (
-          <div key={`${msg.role}-${i}`}>
+          <div key={`${msg.role}-${i}`} className="space-y-2">
             {cardsFirst && cardsBlock}
             {textBlock}
+            {imageBlock}
             {!cardsFirst && cardsBlock}
           </div>
           );
@@ -152,7 +159,12 @@ function PanelContent({
           <div className="flex justify-start">
             <div className="inline-flex items-center gap-2 px-3 py-2 text-sm text-muted bg-surface border border-line theme-panel">
               <Loader2 className="w-4 h-4 animate-spin" />
-              Thinking…
+              {history[history.length - 1]?.role === "user" &&
+              /look\s+like\s+in|visualize|bathroom\s+preview|generate\s+(an?\s+)?image/i.test(
+                history[history.length - 1]?.content || "",
+              )
+                ? "Generating bathroom preview…"
+                : "Thinking…"}
             </div>
           </div>
         )}

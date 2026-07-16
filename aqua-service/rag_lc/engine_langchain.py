@@ -35,6 +35,7 @@ from cart_helpers import (
 )
 from engine import _history_from_products
 from products import products_for_ui
+from rag_lc.visualize import is_bathroom_visualize_query, handle_visualize_turn
 
 # SKU fast-path — same as router.py
 _SKU_TOKEN_RE = re.compile(r'\b[A-Za-z][A-Za-z0-9]{3,12}\b')
@@ -160,6 +161,10 @@ def handle_turn(
 
     # ── 1. Guardrails ────────────────────────────────────────────────────────
     guard = check_input(user_input, conversation_history=history)
+    standalone = bool(guard.get("standalone"))
+    catalog_browse = bool(guard.get("catalog_browse"))
+    # Unrelated / new-topic turns must not inherit prior category context.
+    advise_history: list[dict] = [] if standalone else history
 
     if guard["blocked"] or guard.get("greeting_only") or guard.get("instant_response"):
         response = guard["response"]
@@ -196,6 +201,12 @@ def handle_turn(
             "session_profile": _session_profile,
             "meta":     {"cart_action": True, "engine": "langchain"},
         }
+
+    # ── 2a. Bathroom visualization (Gemini image gen for selected product) ───
+    if is_bathroom_visualize_query(user_input):
+        result = handle_visualize_turn(user_input, history, _session_profile)
+        result["history"] = _trim_history(result.get("history") or history)
+        return result
 
     # ── 2b. Offer-aware short affirm (yes / haan / जी …) ─────────────────────
     affirm = resolve_affirm_offer(user_input, history)
@@ -406,7 +417,8 @@ def handle_turn(
         }
 
     # ── 3c. Follow-up — reload product card(s) already discussed ─────────────
-    follow_up = resolve_follow_up_products(user_input, history)
+    # Standalone / catalogue-overview turns are never product-card follow-ups.
+    follow_up = None if standalone else resolve_follow_up_products(user_input, history)
     if follow_up:
         follow_up_products, follow_meta = follow_up
         lc_history = _history_to_lc(history)
@@ -452,9 +464,52 @@ def handle_turn(
             },
         }
 
+    # ── 3d. Catalogue showcase — one sample per family (new topic) ───────────
+    if catalog_browse:
+        from rag.router import _fetch_showcase
+
+        showcase = _fetch_showcase(include_concealed=False)
+        lc_history = _history_to_lc(advise_history)
+        context_docs = enrich_context_docs(products_to_context_docs(showcase))
+        cards_only = wants_product_cards_only(
+            user_input,
+            catalog_browse=True,
+            query_type="product",
+        ) and len(showcase) > 0
+        if cards_only:
+            response = ""
+        else:
+            result = _qa_chain.invoke(qa_chain_inputs(
+                user_input, lc_history, context_docs, advise_history,
+            ))
+            response = result if isinstance(result, str) else result.get("answer", "")
+        ui_products = products_for_ui(showcase, reply=response)
+        history_content = _assistant_history_content(
+            response, ui_products, cards_only=cards_only and bool(ui_products),
+        )
+        history.append({"role": "user", "content": user_input})
+        history.append({"role": "assistant", "content": history_content})
+        return {
+            "reply": response,
+            "history": _trim_history(history),
+            "products": ui_products,
+            "action": None,
+            "session_profile": _session_profile,
+            "meta": {
+                "engine": "langchain",
+                "query_type": "product",
+                "catalog_browse": True,
+                "standalone": True,
+                "product_count": len(ui_products),
+                "retrieved_count": len(showcase),
+            },
+        }
+
     # ── 4. Filter extraction — pass history so prior preferences carry forward ──
-    lc_history = _history_to_lc(history)
+    # Standalone turns get empty history so prior topics (e.g. pipes) do not leak.
+    lc_history = _history_to_lc(advise_history)
     filters = extract_filters(user_input, chat_history=lc_history)
+    filter_source = getattr(filters, "_filter_source", "llm")
 
     if filters.needs_clarification or filters.query_type == "out_of_scope":
         bare_wall_mount = bool(
@@ -533,18 +588,22 @@ def handle_turn(
     )
     knowledge_only = (
         (_is_knowledge_only(user_input) or filters.query_type == "knowledge")
-        and not is_product_context_follow_up(user_input, history)
+        and not is_product_context_follow_up(user_input, advise_history)
     )
     retrieval_plan = plan_retrieval_for_filters(
         filters,
         original_query=user_input,
+        catalog_browse=catalog_browse,
     )
+    include_knowledge = knowledge_only or filters.query_type in ("knowledge", "both")
     reranking_retriever = build_reranking_retriever(
         mongo_filter=mongo_filter,
         knowledge_only=knowledge_only,
         filter_first=retrieval_plan["filter_first"],
         rerank_query=retrieval_plan["rerank_query"],
         sticky_filter_keys=sticky_filter_keys,
+        include_knowledge=include_knowledge,
+        skip_rerank=bool(retrieval_plan.get("skip_rerank")),
     )
 
     vector_query = retrieval_plan["vector_query"]
@@ -567,7 +626,7 @@ def handle_turn(
     product_browse = (
         filters.query_type in ("product", "both")
         or bool(filters.brand)
-        or guard.get("catalog_browse", False)
+        or catalog_browse
     )
     if (
         not raw_products
@@ -587,8 +646,10 @@ def handle_turn(
             "meta": {
                 "engine":          "langchain",
                 "query_type":      filters.query_type,
+                "filter_source":   filter_source,
                 "knowledge_only":  knowledge_only,
                 "filter_first":    retrieval_plan["filter_first"],
+                "skip_rerank":     bool(retrieval_plan.get("skip_rerank")),
                 "vector_query":    vector_query,
                 "no_catalog_hits": True,
                 "brand":           filters.brand,
@@ -600,7 +661,7 @@ def handle_turn(
     cards_only = (
         wants_product_cards_only(
             user_input,
-            catalog_browse=guard.get("catalog_browse", False),
+            catalog_browse=catalog_browse,
             query_type=filters.query_type,
         )
         and not filters.needs_clarification
@@ -614,7 +675,7 @@ def handle_turn(
     else:
         llm_docs = enrich_context_docs(list(context_docs))
         result = _qa_chain.invoke(qa_chain_inputs(
-            user_input, lc_history, llm_docs, history,
+            user_input, lc_history, llm_docs, advise_history,
         ))
         response = result if isinstance(result, str) else result.get("answer", "")
 
@@ -646,11 +707,15 @@ def handle_turn(
         "meta": {
             "engine":          "langchain",
             "query_type":      filters.query_type,
+            "filter_source":   filter_source,
             "knowledge_only":  knowledge_only,
             "filter_first":    retrieval_plan["filter_first"],
+            "skip_rerank":     bool(retrieval_plan.get("skip_rerank")),
             "vector_query":    vector_query,
             "cards_only":      cards_only and bool(ui_products),
             "cards_first":     cards_first,
+            "standalone":      standalone,
+            "catalog_browse":  catalog_browse,
             "retrieved_count": len(raw_products),
             "product_count":   len(ui_products),
             "docs_total":      len(context_docs),

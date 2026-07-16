@@ -197,6 +197,10 @@ class ChatResponse(BaseModel):
     session_profile: dict = Field(default_factory=dict)
     meta: dict = Field(default_factory=dict)
     action: dict | None = None
+    generated_image: dict | None = Field(
+        default=None,
+        description="Optional AI bathroom preview: {mime_type, data_base64, sku, name, caption}",
+    )
 
 
 @app.get("/")
@@ -216,11 +220,20 @@ def health():
         k for k in ("OPENAI_API_KEY", "VOYAGE_API_KEY", "MONGO_URI")
         if not os.environ.get(k)
     ]
+    gemini_key = (
+        os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("GOOGLE_API_KEY")
+        or os.environ.get("GOOGLE_AI_API_KEY")
+    )
     return {
         "ok": len(missing) == 0,
         "missing_env": missing,
         "pipeline_loaded": _handle_turn is not None,
         "pipeline_error": _pipeline_error,
+        "image_generation": {
+            "configured": bool(gemini_key),
+            "model": os.environ.get("GEMINI_IMAGE_MODEL") or "gemini-2.5-flash-image",
+        },
     }
 
 
@@ -247,6 +260,7 @@ def chat_turn(request: Request, body: ChatRequest):
         session_profile=result.get("session_profile") or {},
         meta=result.get("meta") or {},
         action=result.get("action"),
+        generated_image=result.get("generated_image"),
     )
 
 

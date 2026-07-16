@@ -131,6 +131,7 @@ def fetch_product_by_sku(sku: str) -> dict | None:
             "brand": 1,
             "is_visible": 1,
             "advisor_context": 1,
+            "images": 1,
         },
     )
     if not doc:

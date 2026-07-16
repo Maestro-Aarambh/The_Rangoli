@@ -55,6 +55,8 @@ export function assistantMessageFromApi(result) {
     cardsFirst,
     listComparison,
     queryType,
+    generatedImage: result.generated_image || null,
+    visualize: Boolean(result.meta?.visualize),
   };
 }
 
