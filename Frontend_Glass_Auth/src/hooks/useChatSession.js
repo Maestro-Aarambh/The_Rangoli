@@ -121,10 +121,27 @@ export default function useChatSession({ active = true } = {}) {
 
     const prior = history;
     // Show what the user typed; keep apiContent for Aqua SKU grounding.
+    // Snapshot selected product so the chat shows a clear "about this" chip.
+    const aboutProduct =
+      selectedProduct?.sku && text !== typed
+        ? {
+            sku: selectedProduct.sku,
+            name: selectedProduct.name || "",
+            brand: selectedProduct.brand || "",
+            finish: selectedProduct.finish || "",
+            image: selectedProduct.image || "",
+            price: selectedProduct.price ?? selectedProduct.effectivePrice ?? null,
+            listPrice: selectedProduct.listPrice ?? null,
+            effectivePrice:
+              selectedProduct.effectivePrice ?? selectedProduct.price ?? null,
+            hasDiscount: Boolean(selectedProduct.hasDiscount),
+          }
+        : null;
     const userMsg = {
       role: "user",
       content: typed,
       ...(text !== typed ? { apiContent: text } : {}),
+      ...(aboutProduct ? { aboutProduct } : {}),
     };
     setHistory([...prior, userMsg]);
 

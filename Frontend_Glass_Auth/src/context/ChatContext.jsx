@@ -48,6 +48,10 @@ export function ChatProvider({ children }) {
         id: product.id || product._id || null,
         category: product.category || product.source_collection || "",
         image: product.image || product.images?.[0] || "",
+        price: product.effectivePrice ?? product.price ?? null,
+        listPrice: product.listPrice ?? product.price ?? null,
+        effectivePrice: product.effectivePrice ?? product.price ?? null,
+        hasDiscount: Boolean(product.hasDiscount),
       };
     });
   }, []);

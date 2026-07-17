@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
+import ChatAboutProductWidget from "./ChatAboutProductWidget";
 import SelectedProductChip from "./SelectedProductChip";
 import MobileSheet from "@/components/mobile/MobileSheet";
 import useChatSession from "@/hooks/useChatSession";
@@ -141,10 +142,15 @@ function PanelContent({
             </div>
           );
 
+          const aboutBlock = msg.role === "user" && msg.aboutProduct && (
+            <ChatAboutProductWidget product={msg.aboutProduct} />
+          );
+
           return (
-          <div key={`${msg.role}-${i}`}>
+          <div key={`${msg.role}-${i}`} className="space-y-1.5">
             {cardsFirst && cardsBlock}
             {textBlock}
+            {aboutBlock}
             {!cardsFirst && cardsBlock}
           </div>
           );
