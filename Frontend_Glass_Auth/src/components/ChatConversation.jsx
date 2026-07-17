@@ -115,6 +115,12 @@ export default function ChatConversation({
       </header>
       )}
 
+      {!isPage && (
+        <div className="shrink-0 px-4 sm:px-6 pt-2 bg-canvas border-b border-line/40 empty:hidden">
+          <SelectedProductChip />
+        </div>
+      )}
+
       <div
         ref={messagesRef}
         className={[
@@ -141,6 +147,11 @@ export default function ChatConversation({
               <span className="sr-only">{pageTitle || "Rangoli AI"}</span>
             )}
             {chatControls}
+          </div>
+        )}
+        {isPage && (
+          <div className="shrink-0 empty:hidden">
+            <SelectedProductChip />
           </div>
         )}
         <div className={isPage ? "flex-1 space-y-3" : "contents"}>
@@ -267,8 +278,8 @@ export default function ChatConversation({
           return (
           <div key={`${msg.role}-${i}`} className="space-y-1.5">
             {cardsFirst && cardsBlock}
-            {textBlock}
             {aboutBlock}
+            {textBlock}
             {!cardsFirst && cardsBlock}
           </div>
           );
@@ -308,7 +319,6 @@ export default function ChatConversation({
         ].join(" ")}
       >
         <div className={isPage ? "max-w-3xl mx-auto w-full px-4 sm:px-6 lg:px-12 pt-1" : ""}>
-        <SelectedProductChip />
         <div className={[
           "flex items-end gap-1 aqua-composer",
           isPage

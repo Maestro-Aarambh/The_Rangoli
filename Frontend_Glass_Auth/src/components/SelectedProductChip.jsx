@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useChat } from "@/context/ChatContext";
 
-/** Chip above the composer when a product card is selected. */
+/** Chip at the top of chat when a product card is selected. */
 export default function SelectedProductChip() {
   const { selectedProduct, clearSelectedProduct } = useChat();
   if (!selectedProduct?.sku) return null;

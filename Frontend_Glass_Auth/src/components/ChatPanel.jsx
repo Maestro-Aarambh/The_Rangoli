@@ -84,6 +84,10 @@ function PanelContent({
         </div>
       </header>
 
+      <div className="shrink-0 px-4 pt-2 bg-canvas border-b border-line/40 empty:hidden">
+        <SelectedProductChip />
+      </div>
+
       <div
         ref={messagesRef}
         className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-3 space-y-3 bg-canvas min-h-0"
@@ -149,8 +153,8 @@ function PanelContent({
           return (
           <div key={`${msg.role}-${i}`} className="space-y-1.5">
             {cardsFirst && cardsBlock}
-            {textBlock}
             {aboutBlock}
+            {textBlock}
             {!cardsFirst && cardsBlock}
           </div>
           );
@@ -184,7 +188,6 @@ function PanelContent({
         onSubmit={handleSubmit}
         className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-canvas shrink-0"
       >
-        <SelectedProductChip />
         <div className="flex items-end gap-1 border border-line bg-surface focus-within:ring-2 focus-within:ring-brand/35 transition-shadow">
           <textarea
             ref={inputRef}
