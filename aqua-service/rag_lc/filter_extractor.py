@@ -122,6 +122,10 @@ CLASSIFICATION RULES:
 - Plumbing/material education (CPVC, UPVC, PVC pipes, traps, rough-in, concealed body,
   crutch, diverter body, limescale, mounting types) with no product browse intent →
   query_type="knowledge", needs_clarification=false — NEVER ask which basin/faucet/toilet
+- Troubleshooting / maintenance / how-to fix (leak, drip, not working, clogged, what to do,
+  how do I fix/repair, white stains on chrome) even if a product noun like tap/faucet/toilet
+  is mentioned → query_type="knowledge", needs_clarification=false — use knowledge base then
+  web guidance; NEVER recommend or show product cards unless they explicitly ask to browse/buy
 - "what is/are X" / "explain X" / "how does X work" / "what qualifies as X" about
   plumbing or product types → query_type="knowledge", needs_clarification=false — explain
   using knowledge + web; do NOT re-show a product card unless they asked to browse
@@ -261,6 +265,30 @@ def _normalize_filters(
 
     f = _sanitize_query_filters(f)
 
+    from rag.guardrails import (
+        is_educational_knowledge_query,
+        is_finish_choice_query,
+        is_in_scope,
+        is_product_focused_query,
+        is_troubleshooting_howto_query,
+    )
+    from rag_lc.retriever import _is_knowledge_only
+
+    # Troubleshooting / how-to: KB + Tavily only — never force catalogue from "tap" etc.
+    if is_troubleshooting_howto_query(query) or (
+        is_educational_knowledge_query(query) and not is_product_focused_query(query)
+    ):
+        f.query_type = "knowledge"
+        f.needs_clarification = False
+        f.category_canonical = None
+        f.source_collection = None
+        f.finish_canonical = None
+        f.price_max = None
+        f.price_min = None
+        f.brand = None
+        f.product_type = None
+        return _sanitize_query_filters(f)
+
     from rag.finish_inference import (
         combined_user_text,
         enrich_rewritten_query_for_finish,
@@ -318,8 +346,6 @@ def _normalize_filters(
             f.needs_clarification = False
 
     from rag.category_inference import apply_sanitaryware_category, infer_sanitaryware_category
-    from rag.guardrails import is_educational_knowledge_query, is_finish_choice_query, is_in_scope, is_product_focused_query
-    from rag_lc.retriever import _is_knowledge_only
 
     # Bare "wall mount(ed)" with no product noun — ask which family (toilet vs basin vs faucet)
     _BARE_WALL_MOUNT_RE = re.compile(
@@ -370,6 +396,7 @@ def _normalize_filters(
     if (
         _is_knowledge_only(query)
         or is_educational_knowledge_query(query)
+        or is_troubleshooting_howto_query(query)
         or (
             is_in_scope(query)
             and _EDUCATIONAL_RE.search(query)
@@ -379,7 +406,9 @@ def _normalize_filters(
         f.query_type = "knowledge"
         f.needs_clarification = False
 
-    if f.query_type == "knowledge" and is_educational_knowledge_query(query):
+    if f.query_type == "knowledge" and (
+        is_educational_knowledge_query(query) or is_troubleshooting_howto_query(query)
+    ):
         f.category_canonical = None
         f.source_collection = None
         f.finish_canonical = None

@@ -290,6 +290,33 @@ _EDUCATIONAL_BROWSE_INTENT_RE = re.compile(
     re.I,
 )
 
+# Leak / drip / fix / "what to do" — knowledge + Tavily, never product cards.
+_TROUBLESHOOTING_HOWTO_RE = re.compile(
+    r"\b("
+    r"leak(?:ing|s)?|leaky|drip(?:ping|s)?|drippy|"
+    r"not\s+working|doesn'?t\s+work|won'?t\s+(?:stop|shut|turn)|"
+    r"broken|clogged|blocked|overflow(?:ing)?|"
+    r"what\s+to\s+do|how\s+(?:do\s+i|to)\s+(?:fix|repair|stop|seal|replace)|"
+    r"fix|repair|troubleshoot|solve|resolve|"
+    r"problem\s+with|issue\s+with|wrong\s+with|"
+    r"water\s+(?:coming|seeping)(?:\s+out)?|"
+    r"limescale|hard\s+water\s+stain|white\s+stains?"
+    r")\b",
+    re.I,
+)
+
+
+def is_troubleshooting_howto_query(query: str) -> bool:
+    """Maintenance / leak / fix questions — KB then web, no catalogue recommendations."""
+    q = query.strip()
+    if not q:
+        return False
+    if _EDUCATIONAL_BROWSE_INTENT_RE.search(q):
+        return False
+    if re.search(r"\boptions?\s+in\b", q, re.I):
+        return False
+    return bool(_TROUBLESHOOTING_HOWTO_RE.search(q))
+
 
 def is_educational_knowledge_query(query: str) -> bool:
     """General explainers (what qualifies as X, what is Y) — use knowledge + web, not product cards."""
@@ -300,6 +327,8 @@ def is_educational_knowledge_query(query: str) -> bool:
         return False
     if _EDUCATIONAL_BROWSE_INTENT_RE.search(q):
         return False
+    if is_troubleshooting_howto_query(q):
+        return True
     return bool(_EDUCATIONAL_KNOWLEDGE_RE.search(q))
 
 

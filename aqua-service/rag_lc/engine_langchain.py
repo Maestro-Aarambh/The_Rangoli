@@ -367,7 +367,7 @@ def handle_turn(
                 },
             }
 
-    # ── 3b. Educational knowledge — before product follow-up / filter LLM ─────
+    # ── 3b. Educational / troubleshooting knowledge — KB + Tavily, no cards ──
     if is_educational_knowledge_query(user_input):
         lc_history = _history_to_lc(history)
         reranking_retriever = build_reranking_retriever(

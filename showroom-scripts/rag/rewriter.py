@@ -615,6 +615,21 @@ def rewrite(
                 f"{rq} bathroom interior design warm white lighting minimal sleek coordination"
             )
 
+    from rag.guardrails import (
+        is_educational_knowledge_query,
+        is_troubleshooting_howto_query,
+    )
+
+    if is_troubleshooting_howto_query(query) or is_educational_knowledge_query(query):
+        clean_filters.clear()
+        result["filters"] = clean_filters
+        result["query_type"] = "knowledge"
+        result["needs_clarification"] = False
+        result["clarification_question"] = None
+        result["multi_category"] = False
+        result["catalog_browse"] = False
+        result["broad_category_browse"] = False
+
     from rag.guardrails import is_finish_choice_query, is_product_focused_query
 
     if is_finish_choice_query(query) and is_product_focused_query(query):

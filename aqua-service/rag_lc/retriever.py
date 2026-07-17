@@ -55,20 +55,29 @@ _KNOWLEDGE_ONLY_RE = re.compile(
     r"when\s+(should|do|does|is)|which\s+is\s+better|"
     r"pros?\s+and\s+cons?|requisites?|factors?\s+to\s+(check|consider)|"
     r"what\s+(?:qualifies|counts|makes|defines)(?:\s+as)?|"
-    r"how\s+(to\s+)?(clean|maintain|fix|remove|prevent|identify|choose))"
+    r"how\s+(to\s+)?(clean|maintain|fix|remove|prevent|identify|choose)|"
+    r"what\s+to\s+do)"
     r"|\b(stain|limescale|hard\s+water|s.trap|p.trap|concealed\s+body|cpvc|upvc|pvc|"
+    r"leak(?:ing|s)?|leaky|drip(?:ping|s)?|not\s+working|broken|clogged|"
+    r"troubleshoot|fix|repair|"
     r"wall\s+mount\s+vs|deck\s+mount\s+vs|one.piece\s+vs|rimless\s+vs)\b",
     re.I,
 )
+# Browse / buy intent only — product nouns alone must not cancel troubleshooting.
 _PRODUCT_SIGNAL_RE = re.compile(
     r"\b(show|suggest|recommend|give|list|options?|under\s+[₹\d]|budget|buy|"
-    r"matte\s+black|chrome|white|gold|wall\s+hung|floor\s+mount|"
-    r"basin\s+mixer|tap|faucet|shower|wc|toilet)\b",
+    r"catalogue|catalog|dikhao|batao)\b",
     re.I,
 )
 
 
 def _is_knowledge_only(query: str) -> bool:
+    try:
+        from rag.guardrails import is_troubleshooting_howto_query
+        if is_troubleshooting_howto_query(query):
+            return True
+    except Exception:
+        pass
     if _KNOWLEDGE_ONLY_RE.search(query):
         return not bool(_PRODUCT_SIGNAL_RE.search(query))
     return False
