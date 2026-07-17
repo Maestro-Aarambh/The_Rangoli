@@ -24,14 +24,16 @@ const FORBIDDEN_PRIVATE_RE = new RegExp(
 /** Own-order support: status, list, invoice, last order, etc. */
 const OWN_ORDER_RE = new RegExp(
   [
-    String.raw`\bmy\s+orders?\b`,
-    String.raw`\b(?:where|status|track|update)\s+(?:is\s+|of\s+)?(?:my\s+)?orders?\b`,
-    String.raw`\b(?:where'?s|wheres)\s+my\s+order\b`,
+    // "my orders", "my previous orders", "my previos orders" (typos ok)
+    String.raw`\bmy\s+(?:\w+\s+){0,3}orders?\b`,
+    String.raw`\b(?:where|status|track|update)\s+(?:is\s+|of\s+)?(?:my\s+)?(?:\w+\s+){0,2}orders?\b`,
+    String.raw`\b(?:where'?s|wheres)\s+my\s+(?:\w+\s+){0,2}orders?\b`,
     String.raw`\border\s+status\b`,
-    String.raw`\b(?:check|see|view|show|list)\s+(?:my\s+)?orders?\b`,
-    String.raw`\b(?:last|latest|recent)\s+(?:order|quote)\b`,
+    String.raw`\b(?:check|see|view|show|list|get)\s+(?:my\s+)?(?:\w+\s+){0,2}orders?\b`,
+    String.raw`\b(?:last|latest|recent|previous|past|old)\s+(?:order|quote|orders?)\b`,
+    String.raw`\b(?:what|which)\s+(?:are\s+)?(?:my\s+)?(?:\w+\s+){0,2}orders?\b`,
     String.raw`\b(?:what|which)\s+(?:did\s+i\s+order|have\s+i\s+ordered|orders?\s+do\s+i\s+have)\b`,
-    String.raw`\b(?:invoice|quote)\s+(?:for\s+)?(?:my\s+)?orders?\b`,
+    String.raw`\b(?:invoice|quote)\s+(?:for\s+)?(?:my\s+)?(?:\w+\s+){0,2}orders?\b`,
     String.raw`\bmy\s+(?:quote|enquiry|order\s+request)\b`,
     String.raw`\b(?:has|have)\s+my\s+order\s+(?:shipped|been\s+shipped|dispatched)\b`,
   ].join("|"),

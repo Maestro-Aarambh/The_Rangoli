@@ -96,22 +96,6 @@ _PRIVATE_DATA_RESPONSE = (
     "sign in on the website and ask about your order in chat, or open My orders."
 )
 
-_OWN_ORDER_CHAT_RE = re.compile(
-    r"\b("
-    r"my\s+orders?|where'?s?\s+my\s+order|order\s+status|"
-    r"(?:check|see|view|show|list)\s+(?:my\s+)?orders?|"
-    r"(?:last|latest|recent)\s+(?:order|quote)|"
-    r"what\s+did\s+i\s+order"
-    r")\b",
-    re.I,
-)
-
-_OWN_ORDER_CHAT_RESPONSE = (
-    "I can help with your own order status when you're signed in on The Rangoli "
-    "website — ask again in chat after login, or open My orders. "
-    "I never share other customers' orders."
-)
-
 # ── Off-topic: not bathroom plumbing / interior ───────────────────────────────
 _OFF_TOPIC_PATTERNS = [
     re.compile(p, re.I)
@@ -888,13 +872,6 @@ def check_input(query: str, conversation_history: list | None = None) -> dict:
                 "catalog_browse": False, "standalone": True,
                 "block_reason": "private_data", "greeting_only": False,
             }
-
-    if _OWN_ORDER_CHAT_RE.search(q):
-        return {
-            "blocked": True, "response": _OWN_ORDER_CHAT_RESPONSE,
-            "catalog_browse": False, "standalone": True,
-            "block_reason": "order_support", "greeting_only": False,
-        }
 
     if is_meta_catalog_query(q):
         return {
