@@ -120,7 +120,13 @@ export default function useChatSession({ active = true } = {}) {
     inputRef.current?.focus({ preventScroll: true });
 
     const prior = history;
-    setHistory([...prior, { role: "user", content: text }]);
+    // Show what the user typed; keep apiContent for Aqua SKU grounding.
+    const userMsg = {
+      role: "user",
+      content: typed,
+      ...(text !== typed ? { apiContent: text } : {}),
+    };
+    setHistory([...prior, userMsg]);
 
     try {
       const result = await sendChatMessage(text, apiHistory(prior), sessionProfile);
@@ -132,7 +138,7 @@ export default function useChatSession({ active = true } = {}) {
 
       setHistory([
         ...prior,
-        { role: "user", content: text },
+        userMsg,
         {
           role: "assistant",
           ...assistantMessageFromApi(result),

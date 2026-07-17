@@ -5,7 +5,7 @@ import ChatProductCards from "./ChatProductCards";
 import SelectedProductChip from "./SelectedProductChip";
 import MobileSheet from "@/components/mobile/MobileSheet";
 import useChatSession from "@/hooks/useChatSession";
-import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
+import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, visibleUserContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown } from "@/lib/chatScroll";
 
 function formatMeta(meta) {
@@ -103,7 +103,9 @@ function PanelContent({
           const showCards = shouldShowProductCards(msg);
           const cardsFirst = shouldRenderCardsFirst(msg);
           const assistantText =
-            msg.role === "assistant" ? visibleAssistantContent(msg.content) : msg.content;
+            msg.role === "assistant"
+              ? visibleAssistantContent(msg.content)
+              : visibleUserContent(msg.content);
 
           const cardsBlock = showCards && (
             <div className="flex justify-start">
@@ -115,7 +117,7 @@ function PanelContent({
             <div className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               {msg.role === "user" ? (
                 <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap bg-ink text-white">
-                  {msg.content}
+                  {assistantText}
                 </div>
               ) : (
                 <div className="max-w-[88%] px-3 py-2 text-sm leading-relaxed bg-surface border border-line text-ink theme-panel">

@@ -2,7 +2,7 @@ import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
 import SelectedProductChip from "./SelectedProductChip";
-import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
+import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, visibleUserContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown } from "@/lib/chatScroll";
 
 export default function ChatConversation({
@@ -218,7 +218,9 @@ export default function ChatConversation({
           const showCards = shouldShowProductCards(msg);
           const cardsFirst = shouldRenderCardsFirst(msg);
           const assistantText =
-            msg.role === "assistant" ? visibleAssistantContent(msg.content) : msg.content;
+            msg.role === "assistant"
+              ? visibleAssistantContent(msg.content)
+              : visibleUserContent(msg.content);
 
           const cardsBlock = showCards && (
             <div className="flex justify-start w-full">

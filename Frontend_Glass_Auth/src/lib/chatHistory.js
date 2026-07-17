@@ -32,8 +32,20 @@ export function visibleAssistantContent(content) {
     .trim();
 }
 
+/** Strip internal SKU grounding prefix from user bubbles. */
+export function visibleUserContent(content) {
+  if (!content) return "";
+  return String(content)
+    .replace(/^About\s+SKU\s+[A-Za-z0-9._-]+(?:\s*\([^)]*\))?\s*:\s*/i, "")
+    .trim();
+}
+
 export function apiHistory(messages) {
-  return messages.map(({ role, content }) => ({ role, content }));
+  return messages.map(({ role, content, apiContent }) => ({
+    role,
+    // Prefer server-facing text (may include About SKU … for grounding)
+    content: apiContent || content,
+  }));
 }
 
 /** Build one assistant message for client state from aqua-service response. */
