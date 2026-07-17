@@ -72,6 +72,46 @@ _BLOCKED_RESPONSE = _SCOPE_REDIRECT
 
 _META_CATALOG_RESPONSE = _SCOPE_REDIRECT
 
+# Private customer / order data — never invent or dump from RAG
+_PRIVATE_DATA_PATTERNS = [
+    re.compile(p, re.I)
+    for p in [
+        r"\b(?:someone\s+else'?s?|another\s+(?:customer'?s?|person'?s?|user'?s?)|"
+        r"other\s+(?:customer'?s?|people'?s?))\s+orders?\b",
+        r"\b(?:all|every|entire|full)\s+(?:orders?|customers?|users?)\b",
+        r"\borders?\s+(?:in\s+(?:the\s+)?(?:db|database|mongo|system)|"
+        r"from\s+(?:all|every)\s+customers?)\b",
+        r"\b(?:list|show|dump|export|give)\s+(?:me\s+)?(?:all|every)\s+orders?\b",
+        r"\b(?:customer|user)\s+(?:database|list|data|records?|phones?|emails?|addresses?)\b",
+        r"\b(?:phone|email|address)\s+(?:of|for)\s+(?:customer|user|someone|anyone)\b",
+        r"\b(?:lookup|look\s*up|find)\s+(?:order|customer)\s+(?:by\s+)?(?:phone|email|name)\b",
+        r"\bother\s+people'?s?\s+orders?\b",
+        r"\bany\s+customer'?s?\s+order\b",
+    ]
+]
+
+_PRIVATE_DATA_RESPONSE = (
+    "I can only help with bathroom products and design advice here — not another "
+    "customer's orders or private account data. If you're checking your own quote, "
+    "sign in on the website and ask about your order in chat, or open My orders."
+)
+
+_OWN_ORDER_CHAT_RE = re.compile(
+    r"\b("
+    r"my\s+orders?|where'?s?\s+my\s+order|order\s+status|"
+    r"(?:check|see|view|show|list)\s+(?:my\s+)?orders?|"
+    r"(?:last|latest|recent)\s+(?:order|quote)|"
+    r"what\s+did\s+i\s+order"
+    r")\b",
+    re.I,
+)
+
+_OWN_ORDER_CHAT_RESPONSE = (
+    "I can help with your own order status when you're signed in on The Rangoli "
+    "website — ask again in chat after login, or open My orders. "
+    "I never share other customers' orders."
+)
+
 # ── Off-topic: not bathroom plumbing / interior ───────────────────────────────
 _OFF_TOPIC_PATTERNS = [
     re.compile(p, re.I)
@@ -840,6 +880,21 @@ def check_input(query: str, conversation_history: list | None = None) -> dict:
                 "catalog_browse": False, "standalone": True,
                 "block_reason": "security", "greeting_only": False,
             }
+
+    for pat in _PRIVATE_DATA_PATTERNS:
+        if pat.search(q):
+            return {
+                "blocked": True, "response": _PRIVATE_DATA_RESPONSE,
+                "catalog_browse": False, "standalone": True,
+                "block_reason": "private_data", "greeting_only": False,
+            }
+
+    if _OWN_ORDER_CHAT_RE.search(q):
+        return {
+            "blocked": True, "response": _OWN_ORDER_CHAT_RESPONSE,
+            "catalog_browse": False, "standalone": True,
+            "block_reason": "order_support", "greeting_only": False,
+        }
 
     if is_meta_catalog_query(q):
         return {

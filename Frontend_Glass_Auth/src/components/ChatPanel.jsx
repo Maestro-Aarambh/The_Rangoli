@@ -2,12 +2,14 @@ import { useEffect } from "react";
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
+import ChatOrderCards from "./ChatOrderCards";
 import ChatAboutProductWidget from "./ChatAboutProductWidget";
 import SelectedProductChip from "./SelectedProductChip";
 import MobileSheet from "@/components/mobile/MobileSheet";
 import useChatSession from "@/hooks/useChatSession";
-import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, visibleUserContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
+import { shouldShowAssistantText, shouldShowProductCards, shouldShowOrderCards, visibleAssistantContent, visibleUserContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown } from "@/lib/chatScroll";
+import { Link } from "react-router-dom";
 
 function formatMeta(meta) {
   if (!meta || Object.keys(meta).length === 0) return null;
@@ -106,6 +108,7 @@ function PanelContent({
         {history.map((msg, i) => {
           const showText = shouldShowAssistantText(msg);
           const showCards = shouldShowProductCards(msg);
+          const showOrders = shouldShowOrderCards(msg);
           const cardsFirst = shouldRenderCardsFirst(msg);
           const assistantText =
             msg.role === "assistant"
@@ -115,6 +118,12 @@ function PanelContent({
           const cardsBlock = showCards && (
             <div className="flex justify-start">
               <ChatProductCards products={msg.products} />
+            </div>
+          );
+
+          const ordersBlock = showOrders && (
+            <div className="flex justify-start">
+              <ChatOrderCards orders={msg.orders} />
             </div>
           );
 
@@ -137,6 +146,25 @@ function PanelContent({
                       h3:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
                       h4:     ({ children }) => <p className="font-semibold mb-1">{children}</p>,
                       code:   ({ children }) => <span className="font-mono text-xs">{children}</span>,
+                      a: ({ href, children }) => {
+                        if (href?.startsWith("/")) {
+                          return (
+                            <Link to={href} className="text-brand underline underline-offset-2 hover:text-ink">
+                              {children}
+                            </Link>
+                          );
+                        }
+                        return (
+                          <a
+                            href={href}
+                            className="text-brand underline underline-offset-2 hover:text-ink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {children}
+                          </a>
+                        );
+                      },
                     }}
                   >
                     {assistantText}
@@ -155,6 +183,7 @@ function PanelContent({
             {cardsFirst && cardsBlock}
             {aboutBlock}
             {textBlock}
+            {ordersBlock}
             {!cardsFirst && cardsBlock}
           </div>
           );

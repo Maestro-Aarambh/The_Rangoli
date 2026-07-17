@@ -95,3 +95,7 @@ export function shouldShowProductCards(msg) {
     !msg.listComparison
   );
 }
+
+export function shouldShowOrderCards(msg) {
+  return msg.role === "assistant" && Boolean(msg.orders?.length);
+}

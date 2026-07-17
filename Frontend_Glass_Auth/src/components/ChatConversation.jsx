@@ -1,10 +1,12 @@
 import { Loader2, Send, X, EllipsisVertical, RotateCcw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import ChatProductCards from "./ChatProductCards";
+import ChatOrderCards from "./ChatOrderCards";
 import ChatAboutProductWidget from "./ChatAboutProductWidget";
 import SelectedProductChip from "./SelectedProductChip";
-import { shouldShowAssistantText, shouldShowProductCards, visibleAssistantContent, visibleUserContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
+import { shouldShowAssistantText, shouldShowProductCards, shouldShowOrderCards, visibleAssistantContent, visibleUserContent, shouldRenderCardsFirst } from "@/lib/chatHistory";
 import { handleChatInputKeyDown } from "@/lib/chatScroll";
+import { Link } from "react-router-dom";
 
 export default function ChatConversation({
   history,
@@ -228,6 +230,7 @@ export default function ChatConversation({
         {history.map((msg, i) => {
           const showText = shouldShowAssistantText(msg);
           const showCards = shouldShowProductCards(msg);
+          const showOrders = shouldShowOrderCards(msg);
           const cardsFirst = shouldRenderCardsFirst(msg);
           const assistantText =
             msg.role === "assistant"
@@ -237,6 +240,12 @@ export default function ChatConversation({
           const cardsBlock = showCards && (
             <div className="flex justify-start w-full">
               <ChatProductCards products={msg.products} />
+            </div>
+          );
+
+          const ordersBlock = showOrders && (
+            <div className="flex justify-start w-full">
+              <ChatOrderCards orders={msg.orders} />
             </div>
           );
 
@@ -262,6 +271,25 @@ export default function ChatConversation({
                         <strong className="font-semibold text-ink">{children}</strong>
                       ),
                       em: ({ children }) => <em className="italic">{children}</em>,
+                      a: ({ href, children }) => {
+                        if (href?.startsWith("/")) {
+                          return (
+                            <Link to={href} className="text-brand underline underline-offset-2 hover:text-ink">
+                              {children}
+                            </Link>
+                          );
+                        }
+                        return (
+                          <a
+                            href={href}
+                            className="text-brand underline underline-offset-2 hover:text-ink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {children}
+                          </a>
+                        );
+                      },
                     }}
                   >
                     {assistantText}
@@ -280,6 +308,7 @@ export default function ChatConversation({
             {cardsFirst && cardsBlock}
             {aboutBlock}
             {textBlock}
+            {ordersBlock}
             {!cardsFirst && cardsBlock}
           </div>
           );

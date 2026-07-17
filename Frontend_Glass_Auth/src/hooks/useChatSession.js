@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { sendChatMessage } from "@/api/chat";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useChat } from "@/context/ChatContext";
 import { apiHistory, assistantMessageFromApi } from "@/lib/chatHistory";
+import { handleOrderSupportTurn } from "@/lib/chatOrderSupport";
 import { prefixMessageWithSelectedProduct } from "@/lib/chatProductSelection";
 import { autosizeChatTextarea, scrollMessagesToBottom } from "@/lib/chatScroll";
 
@@ -17,6 +19,7 @@ export default function useChatSession({ active = true } = {}) {
     clearSelectedProduct,
   } = useChat();
   const { addItem, getQty } = useCart();
+  const { isAuthenticated, isAdmin } = useAuth();
 
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -153,6 +156,31 @@ export default function useChatSession({ active = true } = {}) {
     if (selectedProduct?.sku) clearSelectedProduct();
 
     try {
+      // Order support: only the signed-in customer's own orders (account APIs).
+      // Forbidden / private lookups are refused here and never hit Aqua or the DB list.
+      const orderTurn = await handleOrderSupportTurn({
+        query: typed,
+        isAuthenticated,
+        isAdmin,
+      });
+      if (orderTurn.handled) {
+        setHistory([
+          ...prior,
+          userMsg,
+          {
+            role: "assistant",
+            content: orderTurn.reply || "",
+            products: [],
+            orders: orderTurn.orders || [],
+            orderSupport: true,
+            needLogin: Boolean(orderTurn.needLogin),
+            queryType: "knowledge",
+          },
+        ]);
+        setLastMeta(orderTurn.meta ?? { order_support: true });
+        return;
+      }
+
       const result = await sendChatMessage(text, apiHistory(prior), sessionProfile);
       if (result.action?.type === "ADD_TO_CART" && result.action?.product) {
         const sku = result.action.product.sku || result.action.product.productCode;
