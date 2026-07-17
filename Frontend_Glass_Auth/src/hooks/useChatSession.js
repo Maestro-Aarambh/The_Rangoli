@@ -4,7 +4,7 @@ import { useCart } from "@/context/CartContext";
 import { useChat } from "@/context/ChatContext";
 import { apiHistory, assistantMessageFromApi } from "@/lib/chatHistory";
 import { prefixMessageWithSelectedProduct } from "@/lib/chatProductSelection";
-import { scrollMessagesToBottom } from "@/lib/chatScroll";
+import { autosizeChatTextarea, scrollMessagesToBottom } from "@/lib/chatScroll";
 
 export default function useChatSession({ active = true } = {}) {
   const {
@@ -50,6 +50,11 @@ export default function useChatSession({ active = true } = {}) {
     if (!container || !active) return;
     scrollMessagesToBottom(container, "smooth");
   }, [history, loading, active]);
+
+  useEffect(() => {
+    if (!active) return;
+    autosizeChatTextarea(inputRef.current, { minRows: 2, maxRows: 8 });
+  }, [input, active]);
 
   // Trap Page Up/Down while focus is inside the Rangoli AI chat panel
   useEffect(() => {

@@ -205,7 +205,7 @@ function PanelContent({
                   : "Ask about products…"
             }
             disabled={loading}
-            className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px]"
+            className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px] overflow-y-hidden"
           />
           <button
             type="submit"

@@ -332,7 +332,7 @@ export default function ChatConversation({
             onKeyDown={(e) =>
               handleChatInputKeyDown(e, { messagesRef, onSubmit: handleSubmit })
             }
-            rows={isPage || isEmbedded ? 2 : 2}
+            rows={2}
             placeholder={
               selectedProduct?.name
                 ? `Ask about ${selectedProduct.name}…`
@@ -341,7 +341,7 @@ export default function ChatConversation({
                   : "Ask about products…"
             }
             disabled={loading}
-            className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2.5 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px]"
+            className="flex-1 resize-none border-0 bg-transparent text-sm px-3 py-2.5 text-ink placeholder:text-muted-light focus:outline-none focus:ring-0 disabled:opacity-60 min-h-[44px] overflow-y-hidden"
           />
           <button
             type="submit"
