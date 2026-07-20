@@ -20,16 +20,25 @@ from rag.retrieval_strategy import filter_fallback_chain
 KNOWLEDGE_READY = True
 
 # ── Deterministic SKU detection (Spec 1: SKU dead-end fix) ────────────────────
-# Token must contain at least one digit — that's what distinguishes a SKU like
-# "G58277C" from an ordinary word like "price". Case-insensitive so a customer
-# typing "g58277c" still resolves (fetch_product_by_sku()'s DB lookup was
-# already case-insensitive; matching that here was its own small bug riding
-# along with the bigger ordering one).
-_SKU_TOKEN_RE = re.compile(r'\b[A-Za-z][A-Za-z0-9]{3,12}\b')
+# Alphanumeric (G58277C) and hyphenated pipe/accessory codes (SUP-PVC-90-4KG).
+_SKU_TOKEN_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9]{3,12}\b")
+_ABOUT_SKU_RE = re.compile(
+    r"\b(?:About\s+)?SKU\s+([A-Za-z0-9][A-Za-z0-9._-]{2,40})",
+    re.I,
+)
+_SKU_HYPHEN_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)\b")
 
 
 def _find_sku_token(query: str) -> Optional[str]:
-    for m in _SKU_TOKEN_RE.finditer(query):
+    q = query or ""
+    m = _ABOUT_SKU_RE.search(q)
+    if m:
+        return m.group(1)
+    for m in _SKU_HYPHEN_RE.finditer(q):
+        token = m.group(1)
+        if any(c.isdigit() for c in token):
+            return token
+    for m in _SKU_TOKEN_RE.finditer(q):
         token = m.group(0)
         if any(c.isdigit() for c in token):
             return token

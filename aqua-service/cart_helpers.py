@@ -10,6 +10,11 @@ _CART_INTENT_RE = re.compile(
     re.I,
 )
 _SKU_TOKEN_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9]{3,12}\b")
+_ABOUT_SKU_RE = re.compile(
+    r"\b(?:About\s+)?SKU\s+([A-Za-z0-9][A-Za-z0-9._-]{2,40})",
+    re.I,
+)
+_SKU_HYPHEN_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)\b")
 
 
 def _detect_cart_intent(text: str) -> bool:
@@ -17,7 +22,15 @@ def _detect_cart_intent(text: str) -> bool:
 
 
 def _find_sku_in_text(text: str) -> str | None:
-    for match in _SKU_TOKEN_RE.finditer(text or ""):
+    q = text or ""
+    m = _ABOUT_SKU_RE.search(q)
+    if m:
+        return m.group(1).upper()
+    for match in _SKU_HYPHEN_RE.finditer(q):
+        token = match.group(1)
+        if any(ch.isdigit() for ch in token):
+            return token.upper()
+    for match in _SKU_TOKEN_RE.finditer(q):
         token = match.group(0)
         if any(ch.isdigit() for ch in token):
             return token.upper()

@@ -36,11 +36,25 @@ from cart_helpers import (
 from engine import _history_from_products
 from products import products_for_ui
 
-# SKU fast-path — same as router.py
-_SKU_TOKEN_RE = re.compile(r'\b[A-Za-z][A-Za-z0-9]{3,12}\b')
+# SKU fast-path — alphanumeric (G58277C) and hyphenated (SUP-PVC-90-4KG)
+_SKU_TOKEN_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9]{3,12}\b")
+_ABOUT_SKU_RE = re.compile(
+    r"\b(?:About\s+)?SKU\s+([A-Za-z0-9][A-Za-z0-9._-]{2,40})",
+    re.I,
+)
+_SKU_HYPHEN_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)\b")
+
 
 def _find_sku_token(query: str):
-    for m in _SKU_TOKEN_RE.finditer(query):
+    q = query or ""
+    m = _ABOUT_SKU_RE.search(q)
+    if m:
+        return m.group(1)
+    for m in _SKU_HYPHEN_RE.finditer(q):
+        token = m.group(1)
+        if any(c.isdigit() for c in token):
+            return token
+    for m in _SKU_TOKEN_RE.finditer(q):
         token = m.group(0)
         if any(c.isdigit() for c in token):
             return token
@@ -291,7 +305,11 @@ def handle_turn(
             }
 
     # ── 2c. "Not clear / simpler explanation" — advice rewrite, no product cards ─
-    if is_simplify_explanation_follow_up(user_input, history):
+    # Skip when the turn is about a specific SKU/product (use SKU / follow-up paths).
+    if (
+        is_simplify_explanation_follow_up(user_input, history)
+        and not _find_sku_token(user_input)
+    ):
         from rag.affirm_offers import _SIMPLIFY_PROMPT, last_assistant_text
 
         lc_history = _history_to_lc(history)
@@ -368,7 +386,13 @@ def handle_turn(
             }
 
     # ── 3b. Educational / troubleshooting knowledge — KB + Tavily, no cards ──
-    if is_educational_knowledge_query(user_input):
+    # Skip when grounded on a SKU / specific product ("explain more about this…").
+    from rag.affirm_offers import _PRODUCT_DETAIL_EXPLAIN_RE
+    if (
+        is_educational_knowledge_query(user_input)
+        and not _find_sku_token(user_input)
+        and not _PRODUCT_DETAIL_EXPLAIN_RE.search(user_input)
+    ):
         lc_history = _history_to_lc(history)
         reranking_retriever = build_reranking_retriever(
             mongo_filter={},

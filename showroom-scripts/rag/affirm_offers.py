@@ -192,7 +192,8 @@ _STRONG_CLARIFY_RE = re.compile(
     r"("
     r"\bnot\s+clear\b|\bunclear\b|\bconfus(?:ed|ing)\b|"
     r"\bin\s+simple\s+words?\b|\bsimple\s+explanation\b|"
-    r"\bexplain\s+(?:again|simply|in\s+simple|more)\b|"
+    r"\bexplain\s+(?:again|simply|in\s+simple)\b|"
+    r"\bmake\s+it\s+(?:simple|simpler|clearer)\b|"
     r"\bmore\s+(?:simple|simply|clearly)\b|"
     r"\bdidn'?t\s+understand\b|\bdon'?t\s+understand\b|"
     r"\btoo\s+(?:complex|complicated|technical)\b|"
@@ -201,6 +202,18 @@ _STRONG_CLARIFY_RE = re.compile(
     r"\bsimple\s+mein\b|\bsaadha\b|\bsaaf\s+nahi\b|"
     r"समझाओ|समझा\s*दो|सरल|साफ़\s*नहीं|स्पष्ट\s*नहीं|आसान\s*भाषा"
     r")",
+    re.I,
+)
+
+# "explain more about this product / SKU" is product detail — not simplify-prior-advice
+_PRODUCT_DETAIL_EXPLAIN_RE = re.compile(
+    r"\b("
+    r"explain\s+more\s+about|"
+    r"tell\s+me\s+more\s+about|"
+    r"more\s+(?:info|details?|information)\s+(?:on|about)|"
+    r"about\s+(?:this|that|the)\s+product|"
+    r"about\s+sku\b"
+    r")\b",
     re.I,
 )
 
@@ -218,7 +231,10 @@ _SIMPLIFY_PROMPT = (
     "Rewrite only the advice/explanation from your last message. "
     "Use very short numbered steps or bullets a non-technical person can follow. "
     "Do NOT recommend or list catalogue products again. "
-    "Do NOT invent new SKUs. Match the customer's language (English / Hinglish / Hindi)."
+    "Do NOT invent new SKUs. "
+    "Reply in the same language as the customer's current message — if they wrote in "
+    "English, use clear English only (no Hinglish). Only use Hinglish/Hindi if their "
+    "current message is clearly Hinglish or Hindi."
 )
 
 
@@ -228,6 +244,11 @@ def is_simplify_explanation_follow_up(query: str, history: list | None = None) -
     if not q or len(q) > 160:
         return False
     if not last_assistant_text(history or []):
+        return False
+    # Asking about a specific product/SKU is a product turn, not a simplify rewrite.
+    if _PRODUCT_DETAIL_EXPLAIN_RE.search(q):
+        return False
+    if re.search(r"\bSKU\s+[A-Za-z0-9]", q, re.I):
         return False
     if _STRONG_CLARIFY_RE.search(q):
         return True

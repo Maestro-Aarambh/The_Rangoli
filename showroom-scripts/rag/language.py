@@ -25,8 +25,17 @@ _HINGLISH_MARKERS_RE = re.compile(
     r"wala|wali|wale|"
     r"kr\s+do|kar\s+do|de\s+do|"
     r"bani|banaya|"
-    r"under\s+\d|budget\s+me|budget\s+mein"
+    r"under\s+\d|budget\s+me|budget\s+mein|"
+    r"pooch|sawaal|samajh|"
+    r"toh|agar"
     r")\b",
+    re.I,
+)
+
+# Short follow-ups may inherit prior language; longer English turns stay English.
+_SHORT_FOLLOW_UP_RE = re.compile(
+    r"^(yes|yeah|yep|ok|okay|haan|haa|ji|jee|no|nahi|please|sure|hmm+|uh+huh|"
+    r"the\s+first|the\s+second|this\s+one|that\s+one|aur|or)\.?$",
     re.I,
 )
 
@@ -49,27 +58,44 @@ def _text_style(text: str) -> str | None:
     return None
 
 
+def _is_clear_english(text: str) -> bool:
+    """Latin message with no Hindi/Hinglish markers — do not inherit prior Hinglish."""
+    t = (text or "").strip()
+    if not t or _DEVANAGARI_RE.search(t):
+        return False
+    if not re.search(r"[A-Za-z]", t):
+        return False
+    if _HINGLISH_MARKERS_RE.search(t):
+        return False
+    return True
+
+
 def detect_reply_language(query: str, history: list | None = None) -> str:
     """
     Choose reply language: english | hinglish | hindi.
-    Uses the current message first, then recent user turns for short follow-ups.
+    Current message wins. History is only used for short follow-ups.
     """
     style = _text_style(query)
     if style:
         return style
 
-    for msg in reversed(history or []):
-        if msg.get("role") != "user":
-            continue
-        style = _text_style(msg.get("content", ""))
-        if style:
-            return style
+    if _is_clear_english(query):
+        return "english"
+
+    q = (query or "").strip()
+    if q and (len(q.split()) <= 4 or _SHORT_FOLLOW_UP_RE.match(q)):
+        for msg in reversed(history or []):
+            if msg.get("role") != "user":
+                continue
+            style = _text_style(msg.get("content", ""))
+            if style:
+                return style
 
     return "english"
 
 
 def language_instruction_for_turn(query: str, history: list | None = None) -> str:
-    """Prompt snippet injected per turn when the customer uses Hindi/Hinglish."""
+    """Prompt snippet injected per turn for language control."""
     style = detect_reply_language(query, history)
     if style == "hinglish":
         return (
@@ -87,7 +113,13 @@ def language_instruction_for_turn(query: str, history: list | None = None) -> st
             "The customer wrote in Hindi (Devanagari). Reply fully in Hindi using Devanagari. "
             "Keep product names, SKU codes, and ₹ prices exactly as in the catalogue.\n"
         )
-    return ""
+    return (
+        "\nLANGUAGE FOR THIS TURN:\n"
+        "The customer wrote in English. Reply in clear English only. "
+        "Do NOT add Hinglish, Hindi roman, or Devanagari closings "
+        "(no \"agar … toh …\", \"pooch sakte ho\", etc.). "
+        "Keep product names, SKU codes, and ₹ prices exactly as in the catalogue.\n"
+    )
 
 
 def is_hinglish_query(query: str, history: list | None = None) -> bool:
