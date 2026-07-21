@@ -7,6 +7,9 @@ export default function ScrollToTop() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    // Clear stuck mobile “page recede” overlay after navigation
+    const root = document.getElementById("app-shell-content");
+    root?.classList.remove("mobile-overlay-active");
   }, [pathname]);
 
   return null;

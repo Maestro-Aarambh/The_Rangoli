@@ -2,11 +2,12 @@
  * src/App.jsx  — Application root
  */
 
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import Navbar      from "./components/Navbar";
 import ChatBubble  from "./components/ChatBubble";
 import ChatPanel   from "./components/ChatPanel";
 import ScrollToTop from "./components/ScrollToTop";
+import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import { Toaster } from "./components/ui/toaster";
 import { ThemeProvider } from "@/theme";
 import { ChatProvider, useChat } from "@/context/ChatContext";
@@ -19,14 +20,22 @@ import CartDrawer from "@/components/CartDrawer";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminRoute from "@/components/AdminRoute";
 import { useCatalogRouteElements } from "@/components/catalog/DynamicCatalogRoutes";
-import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useParams,
+  useLocation,
+} from "react-router-dom";
 
-const Home          = lazy(() => import("./pages/Home"));
-const About         = lazy(() => import("./pages/About"));
-const Aqua          = lazy(() => import("./pages/Aqua"));
-const AdminShell = lazy(() => import("./admin/pages/AdminShell"));
-const Login = lazy(() => import("./pages/Login"));
-const MyOrdersPage = lazy(() => import("./account/pages/MyOrdersPage"));
+const Home          = lazyWithRetry(() => import("./pages/Home"));
+const About         = lazyWithRetry(() => import("./pages/About"));
+const Aqua          = lazyWithRetry(() => import("./pages/Aqua"));
+const AdminShell = lazyWithRetry(() => import("./admin/pages/AdminShell"));
+const Login = lazyWithRetry(() => import("./pages/Login"));
+const MyOrdersPage = lazyWithRetry(() => import("./account/pages/MyOrdersPage"));
 
 function PageFallback() {
   return (
@@ -83,6 +92,17 @@ function AppRoutes() {
   );
 }
 
+function RoutedPages() {
+  const { pathname } = useLocation();
+  return (
+    <RouteErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<PageFallback />}>
+        <AppRoutes />
+      </Suspense>
+    </RouteErrorBoundary>
+  );
+}
+
 function AppShell() {
   return (
     <MobileOverlayProvider>
@@ -91,9 +111,7 @@ function AppShell() {
         <Navbar />
 
         <div id="app-shell-content" className="min-h-screen">
-          <Suspense fallback={<PageFallback />}>
-            <AppRoutes />
-          </Suspense>
+          <RoutedPages />
         </div>
 
         <ChatLayer />

@@ -6,11 +6,12 @@ import ProductDetailPage from "@/pages/ProductDetailPage";
 /**
  * Returns <Route> elements for each catalogue aisle.
  * Must be spread inside <Routes> — not wrapped in a custom component.
+ *
+ * Always register from current `categories` (fallback or API). Never return null
+ * while loading — dropping routes mid-session causes blank / unmatched navigations.
  */
 export function useCatalogRouteElements() {
-  const { categories, loading } = useCatalog();
-
-  if (loading) return null;
+  const { categories } = useCatalog();
 
   return categories.flatMap((category) => [
     <Route
