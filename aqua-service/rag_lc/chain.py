@@ -83,6 +83,7 @@ LANGUAGE:
 - "commode"/"pot"/"EWC" = toilet. "CP fittings" = chrome faucets.
 - S-trap = drain through floor. P-trap = drain through wall.
 {language_instruction}
+{profile_instruction}
 
 PRODUCT DETAIL:
 - When CONTEXT has a specific product card / SKU, answer about THAT product
@@ -129,9 +130,11 @@ def qa_chain_inputs(
     chat_history: list,
     context_docs: list,
     conversation_history: list | None = None,
+    session_profile: dict | None = None,
 ) -> dict:
-    """Build invoke kwargs including per-turn language instructions."""
+    """Build invoke kwargs including per-turn language + sticky profile instructions."""
     from rag.language import language_instruction_for_turn
+    from rag_lc.session_profile import profile_instruction_for_turn
 
     return {
         "input": user_input,
@@ -140,4 +143,5 @@ def qa_chain_inputs(
         "language_instruction": language_instruction_for_turn(
             user_input, conversation_history
         ),
+        "profile_instruction": profile_instruction_for_turn(session_profile),
     }

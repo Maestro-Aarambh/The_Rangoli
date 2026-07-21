@@ -19,6 +19,7 @@ from rag_lc.follow_up import resolve_follow_up_products, products_to_context_doc
 from rag_lc.knowledge_context import append_web_knowledge_docs
 from rag_lc.retriever import build_reranking_retriever, _is_knowledge_only
 from rag_lc.chain import build_qa_chain, qa_chain_inputs
+from rag_lc.session_profile import merge_prefs, prefs_from_filters
 
 # Guardrails and cart — framework-agnostic, reuse as-is
 from rag.guardrails import (
@@ -284,6 +285,7 @@ def handle_turn(
             )
             result = _qa_chain.invoke(qa_chain_inputs(
                 qa_message, lc_history, context_docs, history,
+                session_profile=_session_profile,
             ))
             response = result if isinstance(result, str) else result.get("answer", "")
             history_content = _assistant_history_content(response, [], cards_only=False)
@@ -322,6 +324,7 @@ def handle_turn(
         )
         result = _qa_chain.invoke(qa_chain_inputs(
             qa_message, lc_history, [], history,
+            session_profile=_session_profile,
         ))
         response = result if isinstance(result, str) else result.get("answer", "")
         history_content = _assistant_history_content(response, [], cards_only=False)
@@ -365,6 +368,7 @@ def handle_turn(
                 user_input, lc_history,
                 [sku_doc],
                 history,
+                session_profile=_session_profile,
             ))
             response    = result if isinstance(result, str) else result.get("answer", "")
             ui_products = products_for_ui([doc], reply=response)
@@ -409,6 +413,7 @@ def handle_turn(
         )
         result = _qa_chain.invoke(qa_chain_inputs(
             user_input, lc_history, context_docs, history,
+            session_profile=_session_profile,
         ))
         response = result if isinstance(result, str) else result.get("answer", "")
         history.append({"role": "user",      "content": user_input})
@@ -437,6 +442,7 @@ def handle_turn(
         context_docs = enrich_context_docs(products_to_context_docs(follow_up_products))
         result = _qa_chain.invoke(qa_chain_inputs(
             user_input, lc_history, context_docs, history,
+            session_profile=_session_profile,
         ))
         response = result if isinstance(result, str) else result.get("answer", "")
 
@@ -478,7 +484,12 @@ def handle_turn(
 
     # ── 4. Filter extraction — pass history so prior preferences carry forward ──
     lc_history = _history_to_lc(history)
-    filters = extract_filters(user_input, chat_history=lc_history)
+    filters = extract_filters(
+        user_input,
+        chat_history=lc_history,
+        session_profile=_session_profile,
+    )
+    _session_profile = merge_prefs(_session_profile, prefs_from_filters(filters))
 
     if filters.needs_clarification or filters.query_type == "out_of_scope":
         bare_wall_mount = bool(
@@ -639,6 +650,7 @@ def handle_turn(
         llm_docs = enrich_context_docs(list(context_docs))
         result = _qa_chain.invoke(qa_chain_inputs(
             user_input, lc_history, llm_docs, history,
+            session_profile=_session_profile,
         ))
         response = result if isinstance(result, str) else result.get("answer", "")
 
@@ -679,5 +691,6 @@ def handle_turn(
             "product_count":   len(ui_products),
             "docs_total":      len(context_docs),
             "web_knowledge_used": web_knowledge_used,
+            "session_profile_keys": sorted(_session_profile.keys()),
         },
     }

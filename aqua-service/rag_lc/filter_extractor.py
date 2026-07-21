@@ -147,7 +147,7 @@ When category_canonical or strong filters are set, filters drive retrieval accur
 rewritten_query still helps rank the final top picks."""
 
 _PROMPT = ChatPromptTemplate.from_messages([
-    ("system", _SYSTEM),
+    ("system", _SYSTEM + "\n\n{session_profile_block}"),
     MessagesPlaceholder("chat_history"),
     ("human", "{query}"),
 ])
@@ -242,16 +242,30 @@ _llm = ChatOpenAI(
 _extractor = _PROMPT | _llm.with_structured_output(QueryFilters)
 
 
-def extract_filters(query: str, chat_history: list | None = None) -> QueryFilters:
+def extract_filters(
+    query: str,
+    chat_history: list | None = None,
+    session_profile: dict | None = None,
+) -> QueryFilters:
+    from rag_lc.session_profile import (
+        apply_sticky_prefs_to_filters,
+        format_profile_for_extractor,
+    )
+
+    profile_block = format_profile_for_extractor(session_profile)
     try:
         f = _extractor.invoke({
             "query": query,
             "chat_history": chat_history or [],
+            "session_profile_block": profile_block or (
+                "No sticky customer preferences yet."
+            ),
         })
     except Exception:
         f = QueryFilters(rewritten_query=query, query_type="product")
 
-    return _normalize_filters(query, f, chat_history=chat_history)
+    f = _normalize_filters(query, f, chat_history=chat_history)
+    return apply_sticky_prefs_to_filters(f, session_profile)
 
 
 def _normalize_filters(
