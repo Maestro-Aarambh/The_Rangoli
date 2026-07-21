@@ -33,8 +33,14 @@ function sanitizeSessionProfile(profile) {
   if (!profile || typeof profile !== "object" || Array.isArray(profile)) return {};
   const out = {};
   for (const [key, value] of Object.entries(profile)) {
-    if (value != null && String(value).trim() !== "") {
-      out[key] = String(value);
+    if (value == null) continue;
+    // Nested offer payload from Aqua (finish-relax ask) — keep as object
+    if (key === "pending_relax_offer" && typeof value === "object" && !Array.isArray(value)) {
+      out[key] = value;
+      continue;
+    }
+    if (String(value).trim() !== "") {
+      out[key] = typeof value === "number" ? value : String(value);
     }
   }
   return out;

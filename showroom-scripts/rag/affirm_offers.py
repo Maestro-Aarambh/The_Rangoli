@@ -55,21 +55,25 @@ _CART_OFFER_RE = re.compile(
 
 _ADVICE_OFFER_RE = re.compile(
     r"\b("
-    r"install(?:ation|ing)?|fittings?|how\s+to\s+(?:install|fit|connect)|"
+    r"install(?:ation|ing)?\b|"
+    r"how\s+to\s+(?:install|fit|connect)|"
     r"install\s+tips?|fitting\s+tips?|plumber|"
-    r"laga(?:na|ne|o)|kaise\s+laga|fitting(?:s)?\s+chahiye|"
+    r"laga(?:na|ne|o)|kaise\s+laga|"
     r"install\s+(?:kar|kr)|fit\s+kar|"
     r"स्थापना|फिटिंग|लगाना|कैसे\s+लगा"
-    r")\b",
+    r")",
     re.I,
 )
 
 _BROWSE_OFFER_RE = re.compile(
     r"\b("
     r"other\s+options?|more\s+options?|alternatives?|other\s+brands?|"
-    r"something\s+else|different\s+options?|"
-    r"aur\s+options?|aur\s+dikha|kuch\s+aur|aur\s+choice|"
-    r"और\s+विकल्प|और\s+दिखा|कुछ\s+और"
+    r"something\s+else|different\s+options?|different\s+types?|"
+    r"explore\s+other|other\s+(?:basin|faucet|tap|mixer|toilet|wc|shower|product)s?|"
+    r"look\s+at\s+(?:different|other)|show\s+(?:those|them|other)|"
+    r"would\s+you\s+like\s+(?:me\s+)?to\s+show|"
+    r"aur\s+options?|aur\s+dikha|kuch\s+aur|aur\s+choice|dikhau\s+kya|"
+    r"और\s+विकल्प|और\s+दिखा|कुछ\s+और|दिखाऊँ"
     r")\b",
     re.I,
 )
@@ -120,11 +124,12 @@ def classify_assistant_offer(assistant_text: str) -> OfferType:
 
     if _CART_OFFER_RE.search(tail) or _CART_OFFER_RE.search(text):
         return "cart"
-    # "more details on installation" → advice, not product detail
-    if _ADVICE_OFFER_RE.search(tail) or _ADVICE_OFFER_RE.search(text):
-        return "advice"
+    # Browse / show other products BEFORE advice — "other fittings/options"
+    # must not be misread as installation advice (bare "fittings" used to trip advice).
     if _BROWSE_OFFER_RE.search(tail) or _BROWSE_OFFER_RE.search(text):
         return "browse"
+    if _ADVICE_OFFER_RE.search(tail) or _ADVICE_OFFER_RE.search(text):
+        return "advice"
     if _DETAIL_OFFER_RE.search(tail) or _DETAIL_OFFER_RE.search(text):
         return "detail"
     return "unknown"

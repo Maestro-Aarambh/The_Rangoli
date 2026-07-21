@@ -18,7 +18,7 @@ export default function useChatSession({ active = true } = {}) {
     selectedProduct,
     clearSelectedProduct,
   } = useChat();
-  const { addItem, getQty } = useCart();
+  const { addItem, getQty, openCart } = useCart();
   const { isAuthenticated, isAdmin } = useAuth();
 
   const [input, setInput] = useState("");
@@ -182,6 +182,9 @@ export default function useChatSession({ active = true } = {}) {
       }
 
       const result = await sendChatMessage(text, apiHistory(prior), sessionProfile);
+      if (result.action?.type === "OPEN_CART") {
+        openCart();
+      }
       if (result.action?.type === "ADD_TO_CART" && result.action?.product) {
         const sku = result.action.product.sku || result.action.product.productCode;
         const alreadyInCart = getQty(sku) > 0;

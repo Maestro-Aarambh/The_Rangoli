@@ -311,7 +311,10 @@ def _normalize_filters(
     )
 
     combined = combined_user_text(query, chat_history)
-    inferred_finish = infer_finish_from_text(combined)
+    # Finish from THIS message only — sticky finish comes from session_profile.
+    # Inferring finish from full history made "show wall hung basins" inherit
+    # matte black from a prior product and hard-miss white stock.
+    inferred_finish = infer_finish_from_text(query)
     if inferred_finish:
         f.finish_canonical = inferred_finish
         f.rewritten_query = enrich_rewritten_query_for_finish(

@@ -5,6 +5,19 @@ import re
 
 from products import products_for_ui
 
+# View / open / list cart — never treat as add-to-cart
+_VIEW_CART_RE = re.compile(
+    r"\b("
+    r"(?:show|see|view|open|check|display)\s+(?:me\s+)?(?:my\s+)?(?:the\s+)?cart(?:\s+contents?)?"
+    r"|what(?:'?s|\s+is)\s+in\s+(?:my\s+)?(?:the\s+)?cart"
+    r"|my\s+cart\s+contents?"
+    r"|cart\s+contents?"
+    r"|(?:show|list)\s+(?:my\s+)?(?:cart\s+)?items?"
+    r"|open\s+(?:my\s+)?cart"
+    r")\b",
+    re.I,
+)
+
 _CART_INTENT_RE = re.compile(
     r"\b(add|put|place)\b.+\b(cart|basket)\b|\badd\s+to\s+cart\b|\badd\s+it\b",
     re.I,
@@ -17,9 +30,23 @@ _ABOUT_SKU_RE = re.compile(
 _SKU_HYPHEN_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)\b")
 
 
-def _detect_cart_intent(text: str) -> bool:
-    return bool(_CART_INTENT_RE.search(text or ""))
+def _detect_view_cart_intent(text: str) -> bool:
+    return bool(_VIEW_CART_RE.search(text or ""))
 
+
+def _detect_cart_intent(text: str) -> bool:
+    """True only for add-to-cart — never for 'show my cart'."""
+    q = text or ""
+    if _detect_view_cart_intent(q):
+        return False
+    return bool(_CART_INTENT_RE.search(q))
+
+
+def _view_cart_reply() -> str:
+    return (
+        "I’ve opened your cart so you can review what’s in it. "
+        "When you’re ready, you can request a quote from there."
+    )
 
 def _find_sku_in_text(text: str) -> str | None:
     q = text or ""
