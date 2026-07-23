@@ -114,7 +114,7 @@ export default function Home() {
             Established 2017 · Lucknow
           </p>
           <h1 className="font-display text-display text-4xl sm:text-5xl md:text-6xl lg:text-[72px] font-normal text-white flow-lead-wide">
-            Spaces you&apos;re proud to show — not just use
+            Spaces you&apos;re proud to show, not just use
           </h1>
           <p className="text-body text-white/80 mt-4 flow-lead max-w-md">
             From first sketch to final install, we help you pick fixtures that look stunning and perform for years.
