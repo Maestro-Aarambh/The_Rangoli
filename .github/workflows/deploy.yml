@@ -5,7 +5,33 @@ on:
     branches: [development]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            Frontend_Glass_Auth/package-lock.json
+            Backend_RAG-with-phone-otp-auth_3/package-lock.json
+
+      - name: Install backend deps
+        working-directory: Backend_RAG-with-phone-otp-auth_3
+        run: npm ci
+
+      - name: Install frontend deps and lint
+        working-directory: Frontend_Glass_Auth
+        run: |
+          npm ci
+          npm run lint
+
   deploy:
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH
@@ -22,11 +48,11 @@ jobs:
 
             echo "Installing backend deps..."
             cd ~/rangoli-aqua/Backend_RAG-with-phone-otp-auth_3
-            npm install
+            npm ci
 
             echo "Installing & building frontend..."
             cd ~/rangoli-aqua/Frontend_Glass_Auth
-            npm install
+            npm ci
             npm run build
 
             echo "Installing aqua-service deps..."
@@ -36,6 +62,8 @@ jobs:
             deactivate
 
             echo "Restarting services..."
+            # Ensure aqua-service unit uses:
+            #   --proxy-headers --forwarded-allow-ips 127.0.0.1
             sudo systemctl restart aqua-service
             sudo systemctl restart rangoli-backend
             sudo systemctl reload nginx

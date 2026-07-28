@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pymongo import MongoClient
 from langchain_voyageai import VoyageAIEmbeddings, VoyageAIRerank
 from langchain_mongodb import MongoDBAtlasVectorSearch
@@ -31,6 +32,17 @@ _product_embeddings = VoyageAIEmbeddings(
     model="voyage-4",
     batch_size=1,
 )
+
+
+@lru_cache(maxsize=512)
+def _embed_query_cached(q: str) -> tuple[float, ...]:
+    """Cache Voyage query embeddings for identical normalized queries."""
+    return tuple(_product_embeddings.embed_query(q))
+
+
+def _embed_query(query: str) -> list[float]:
+    return list(_embed_query_cached(query.strip().lower()))
+
 
 _product_vs = MongoDBAtlasVectorSearch(
     collection=_db["products"],
@@ -293,7 +305,7 @@ class AquaRetriever(BaseRetriever):
             search_k = min(k * 4, max(limits["top_k"] * 4, k + 5))
 
             product_docs = []
-            query_vector = _product_embeddings.embed_query(query)
+            query_vector = _embed_query(query)
             for attempt_filter in filter_fallback_chain(f, sticky_keys=self.sticky_filter_keys):
                 product_docs = _product_similarity_search_by_vector(
                     query_vector,

@@ -19,8 +19,8 @@ import jwt from 'jsonwebtoken';
 const JWT_SECRET = process.env.JWT_SECRET;
 const ACCESS_TOKEN_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '30d';
 
-if (!JWT_SECRET) {
-  throw new Error('JWT_SECRET is not defined in Backend_RAG/.env');
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET must be set and at least 32 characters long.');
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -48,7 +48,11 @@ export const ACCESS_TOKEN_COOKIE_OPTIONS = {
  */
 export function generateAccessToken(user) {
   return jwt.sign(
-    { id: String(user._id), phone: user.phone },
+    {
+      id: String(user._id),
+      phone: user.phone,
+      tv: user.tokenVersion ?? 0,
+    },
     JWT_SECRET,
     { expiresIn: ACCESS_TOKEN_EXPIRES_IN },
   );

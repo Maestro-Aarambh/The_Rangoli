@@ -5,14 +5,12 @@ alternatives and ASK before showing them — never auto-dump other finishes.
 
 from __future__ import annotations
 
-import os
 import re
 from collections import Counter
 from typing import Any
 
-from pymongo import MongoClient
-
 from rag.language import detect_reply_language
+from rag_lc.retriever import _db
 
 _FINISH_LABELS = {
     "matte_black": "matte black",
@@ -130,7 +128,7 @@ def probe_finish_alternatives(filters: Any, session_profile: dict | None = None)
                 "$options": "i",
             }
 
-        col = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]["products"]
+        col = _db["products"]
         rows = list(
             col.find(
                 query,

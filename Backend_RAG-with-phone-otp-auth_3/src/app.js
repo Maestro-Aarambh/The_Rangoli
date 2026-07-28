@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import compression from 'compression';
 import helmet from 'helmet';
 import mongoSanitize from 'express-mongo-sanitize';
 import faucetRouter       from './routes/faucet.route.js';
@@ -22,10 +23,21 @@ import { handleUploadErrors } from './util/upload.util.js';
 
 const app = express();
 
+// Trust one reverse-proxy hop (nginx) so express-rate-limit keys on the real client IP.
+app.set('trust proxy', 1);
+
 const defaultOrigins = ['http://localhost:5175'];
 const corsOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim())
   : defaultOrigins;
+
+/** Short CDN/browser cache for public catalog GETs only — never auth/order routes. */
+function publicCatalogCache(req, res, next) {
+  if (req.method === 'GET') {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  }
+  next();
+}
 
 // credentials: true is required for the browser to send/receive the httpOnly
 // accessToken cookie cross-origin (Frontend_Glass on :5175, this API on :3001).
@@ -35,6 +47,7 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   }),
 );
+app.use(compression());
 app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
@@ -48,27 +61,29 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/api', faucetRouter);
-app.use('/api', showerRouter);
-app.use('/api', basinRouter);
-app.use('/api', sanitarywaredRouter);
-app.use('/api', accessoryRouter);
-app.use('/api', pipeRouter);
-app.use('/api', searchRouter);
+app.use('/api', publicCatalogCache, faucetRouter);
+app.use('/api', publicCatalogCache, showerRouter);
+app.use('/api', publicCatalogCache, basinRouter);
+app.use('/api', publicCatalogCache, sanitarywaredRouter);
+app.use('/api', publicCatalogCache, accessoryRouter);
+app.use('/api', publicCatalogCache, pipeRouter);
+app.use('/api', publicCatalogCache, searchRouter);
+app.use('/api', publicCatalogCache, catalogRouter);
+app.use('/api', publicCatalogCache, siteRouter);
 app.use('/api', enquiryRouter);
 app.use('/api', orderRouter);
 app.use('/api', authRouter);
 app.use('/api', accountRouter);
 app.use('/api', adminRouter);
-app.use('/api', siteRouter);
 app.use('/api', assistedRouter);
-app.use('/api', catalogRouter);
 
 app.use(handleUploadErrors);
 
 app.use((err, req, res, next) => {  // eslint-disable-line no-unused-vars
   console.error(err.stack);
-  res.status(err.status || 500).json({ message: err.message || 'Internal Server Error' });
+  const status = err.status || 500;
+  const message = status < 500 ? (err.message || 'Request failed') : 'Internal Server Error';
+  res.status(status).json({ message });
 });
 
 export default app;

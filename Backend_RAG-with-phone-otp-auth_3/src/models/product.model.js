@@ -12,5 +12,11 @@ const productSchema = new mongoose.Schema(
   }
 );
 
+productSchema.index({ sku: 1 });
+productSchema.index({ finish_canonical: 1 });
+productSchema.index({ category_canonical: 1 });
+productSchema.index({ price: 1 });
+productSchema.index({ category_canonical: 1, finish_canonical: 1, price: 1 });
+
 const Product = mongoose.model('Product', productSchema);
 export default Product;

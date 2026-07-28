@@ -79,6 +79,8 @@ function ProductCard({
           alt={name}
           preset="card"
           priority={priority}
+          width={800}
+          height={800}
           className="w-full h-full object-contain p-2 sm:p-3 lg:p-5 transition-transform duration-500 group-hover:scale-105"
         />
 

@@ -12,3 +12,12 @@ export const otpRateLimit = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many OTP requests. Please try again later.' },
 });
+
+/** Cap OTP verify attempts per IP so a single send cannot be brute-forced. */
+export const otpVerifyRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many verification attempts. Please try again later.' },
+});

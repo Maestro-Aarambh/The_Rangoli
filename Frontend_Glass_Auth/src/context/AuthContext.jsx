@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { getMe, logout as apiLogout } from "@/api/authApi";
+import { clearChatState } from "@/lib/chatStorage";
 import { isAdminRole, isEmployeeRole, canAssistCustomers as roleCanAssist } from "@/lib/roles";
 
 const AuthContext = createContext(null);
@@ -40,6 +41,7 @@ export function AuthProvider({ children }) {
     } catch {
       /* cookie cleared client-side intent even if network fails */
     }
+    clearChatState();
     setUser(null);
   }, []);
 

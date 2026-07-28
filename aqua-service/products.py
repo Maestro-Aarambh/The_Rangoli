@@ -35,10 +35,15 @@ _rag_products = None
 
 
 def _products_col():
+    """Reuse the pooled Mongo client from the RAG retriever when available."""
     global _client, _rag_products
     if _rag_products is None:
-        _client = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)
-        _rag_products = _client["RangoliRAG"]["products"]
+        try:
+            from rag_lc.retriever import _db
+            _rag_products = _db["products"]
+        except Exception:
+            _client = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)
+            _rag_products = _client["RangoliRAG"]["products"]
     return _rag_products
 
 

@@ -211,6 +211,7 @@ export async function changePhone(req, res, next) {
     }
 
     req.user.phone = phone;
+    req.user.tokenVersion = (req.user.tokenVersion ?? 0) + 1;
     await req.user.save();
 
     res.clearCookie(ACCESS_TOKEN_COOKIE, ACCESS_TOKEN_COOKIE_OPTIONS);

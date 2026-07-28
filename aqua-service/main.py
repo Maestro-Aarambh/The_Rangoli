@@ -5,7 +5,7 @@ Run locally:
   python main.py
 
 Production (recommended — behind nginx on the same host):
-  uvicorn main:app --host 127.0.0.1 --port ${PORT:-8000}
+  uvicorn main:app --host 127.0.0.1 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips 127.0.0.1
 
 Override bind address: HOST or AQUA_HOST (default 127.0.0.1).
 """
@@ -14,9 +14,11 @@ from __future__ import annotations
 import os
 import sys
 import threading
+import traceback
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any, Literal
 
 # ── Import showroom-scripts/rag without editing that package ─────────────────
 _AQUA_ROOT = Path(__file__).resolve().parent
@@ -40,7 +42,7 @@ if _env_local.is_file():
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -48,6 +50,26 @@ from slowapi.util import get_remote_address
 _handle_turn = None
 _pipeline_error: str | None = None
 _load_lock = threading.Lock()
+
+_SESSION_PROFILE_KEYS = frozenset({
+    "finish",
+    "basin_type",
+    "space",
+    "category",
+    "budget",
+    "budget_max",
+    "mounting",
+    "style",
+    "trap_type",
+    "pending_relax_offer",
+    "last_shown_skus",
+    "last_category",
+    "mount",
+    "shape",
+    "brand",
+})
+
+_is_prod = os.environ.get("AQUA_ENV", "dev") == "prod"
 
 
 def _env_missing() -> list[str]:
@@ -146,11 +168,18 @@ app = FastAPI(
     description="HTTP wrapper for The Rangoli bathroom advisor (showroom-scripts RAG)",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None,
+    openapi_url=None if _is_prod else "/openapi.json",
 )
 
 _chat_rate_limit = os.environ.get("AQUA_CHAT_RATE_LIMIT", "30/minute")
 _chat_clear_rate_limit = os.environ.get("AQUA_CHAT_CLEAR_RATE_LIMIT", "20/minute")
-limiter = Limiter(key_func=get_remote_address, default_limits=[])
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=[],
+    storage_uri=os.environ.get("AQUA_RATELIMIT_REDIS", "memory://"),
+)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -159,9 +188,10 @@ _cors_origins = os.environ.get(
     "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:3000,"
     "http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175",
 ).split(",")
+# Production must pin origins via AQUA_CORS_ORIGINS and leave regex empty.
 _cors_origin_regex = os.environ.get(
     "AQUA_CORS_ORIGIN_REGEX",
-    r"http://(localhost|127\.0\.0\.1):\d+",
+    "" if _is_prod else r"http://(localhost|127\.0\.0\.1):\d+",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -174,20 +204,33 @@ app.add_middleware(
 
 
 class ChatMessage(BaseModel):
-    role: str
-    content: str
+    role: Literal["user", "assistant"]
+    content: str = Field(..., max_length=4000)
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., description="Customer message for this turn")
+    message: str = Field(..., max_length=2000, description="Customer message for this turn")
     history: list[ChatMessage] = Field(
         default_factory=list,
+        max_length=30,
         description="Prior turns [{role, content}, ...] in OpenAI format",
     )
-    session_profile: dict = Field(
+    session_profile: dict[str, Any] = Field(
         default_factory=dict,
         description="Accumulated preferences (finish, basin_type, space, …) from prior turns",
     )
+
+    @field_validator("session_profile")
+    @classmethod
+    def _trim_session_profile(cls, value: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(value, dict):
+            return {}
+        out: dict[str, Any] = {}
+        for key, raw in value.items():
+            if key not in _SESSION_PROFILE_KEYS:
+                continue
+            out[key] = raw
+        return out
 
 
 class ChatResponse(BaseModel):
@@ -206,7 +249,7 @@ def root():
         "status": "running",
         "health": "/health",
         "chat": "POST /v1/chat",
-        "docs": "/docs",
+        **({} if _is_prod else {"docs": "/docs"}),
     }
 
 
@@ -216,12 +259,14 @@ def health():
         k for k in ("OPENAI_API_KEY", "VOYAGE_API_KEY", "MONGO_URI")
         if not os.environ.get(k)
     ]
-    return {
-        "ok": len(missing) == 0,
-        "missing_env": missing,
+    payload = {
+        "ok": len(missing) == 0 and _pipeline_error is None,
         "pipeline_loaded": _handle_turn is not None,
-        "pipeline_error": _pipeline_error,
     }
+    if not _is_prod:
+        payload["missing_env"] = missing
+        payload["pipeline_error"] = _pipeline_error
+    return payload
 
 
 @app.post("/v1/chat", response_model=ChatResponse)
@@ -233,8 +278,12 @@ def chat_turn(request: Request, body: ChatRequest):
     history = [{"role": m.role, "content": m.content} for m in body.history]
     try:
         result = get_handle_turn()(body.message, history, body.session_profile)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    except Exception:
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail="Chat service error. Please try again.",
+        )
 
     out_history = [
         ChatMessage(role=m["role"], content=m["content"])
@@ -269,4 +318,11 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", os.environ.get("AQUA_PORT", "8000")))
 
     print(f"Aqua: starting http://{host}:{port}", flush=True)
-    uvicorn.run("main:app", host=host, port=port, log_level="info")
+    uvicorn.run(
+        "main:app",
+        host=host,
+        port=port,
+        log_level="info",
+        proxy_headers=True,
+        forwarded_allow_ips="127.0.0.1",
+    )

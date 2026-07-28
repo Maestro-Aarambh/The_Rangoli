@@ -18,6 +18,8 @@ function ProductThumb({ src, alt }) {
     <img
       src={src || FALLBACK_IMG}
       alt={alt}
+      width={160}
+      height={160}
       loading="lazy"
       decoding="async"
       className="w-full h-full object-contain p-1.5"

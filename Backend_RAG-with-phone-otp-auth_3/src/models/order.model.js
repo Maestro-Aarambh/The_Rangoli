@@ -63,4 +63,9 @@ const orderSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
+orderSchema.index({ customerUuid: 1, createdAt: -1 });
+orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ createdAt: -1 });
+orderSchema.index({ 'customer.phone': 1 });
+
 export default mongoose.model('Order', orderSchema, 'orders');

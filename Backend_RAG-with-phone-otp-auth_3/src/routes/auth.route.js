@@ -20,15 +20,15 @@ import {
 } from '../controllers/auth.controller.js';
 import { authenticate, optionalAuthenticate } from '../middleware/auth.middleware.js';
 import { requireCustomer } from '../middleware/customer.middleware.js';
-import { otpRateLimit } from '../middleware/otpRateLimit.js';
+import { otpRateLimit, otpVerifyRateLimit } from '../middleware/otpRateLimit.js';
 
 const router = Router();
 
 router.post('/auth/send-otp', otpRateLimit, sendOtp);
-router.post('/auth/verify-otp', verifyOtp);
+router.post('/auth/verify-otp', otpVerifyRateLimit, verifyOtp);
 router.post('/auth/logout', logout);
 router.get('/auth/get-me', optionalAuthenticate, getMe);
 router.patch('/auth/profile', authenticate, updateProfile);
-router.post('/auth/change-phone', authenticate, requireCustomer, changePhone);
+router.post('/auth/change-phone', authenticate, requireCustomer, otpVerifyRateLimit, changePhone);
 
 export default router;

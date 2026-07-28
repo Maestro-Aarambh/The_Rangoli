@@ -67,6 +67,11 @@ const verifiedUserSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    /** Bumped to revoke all outstanding JWTs (phone change, support action). */
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true },
 );

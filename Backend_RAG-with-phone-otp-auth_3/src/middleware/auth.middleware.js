@@ -30,7 +30,11 @@ export async function optionalAuthenticate(req, res, next) {
     try {
       const decoded = verifyAccessToken(token);
       const user = await VerifiedUser.findById(decoded.id);
-      req.user = user || null;
+      if (!user || (decoded.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+        req.user = null;
+      } else {
+        req.user = user;
+      }
     } catch {
       req.user = null;
     }
@@ -64,6 +68,10 @@ export async function authenticate(req, res, next) {
     const user = await VerifiedUser.findById(decoded.id);
     if (!user) {
       return res.status(401).json({ message: 'Account not found.' });
+    }
+
+    if ((decoded.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({ message: 'Session expired. Please log in again.' });
     }
 
     req.user = user;
