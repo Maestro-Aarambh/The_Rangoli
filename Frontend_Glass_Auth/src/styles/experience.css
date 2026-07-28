@@ -409,3 +409,9 @@ nav .contextual-reveal {
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+/* Skip layout/paint for below-fold landing sections until near viewport */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}

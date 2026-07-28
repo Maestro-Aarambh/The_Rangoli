@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCatalog } from "@/context/CatalogContext";
+import { prefetchRoute } from "@/lib/prefetchRoute";
 
 const ITEMS_PER_COLUMN = 4;
 
@@ -93,6 +94,8 @@ function MegaMenu({ open, onMouseEnter, onMouseLeave, onNavigate }) {
                         className="mega-menu-link"
                         role="menuitem"
                         onClick={onNavigate}
+                        onMouseEnter={() => prefetchRoute(item.to)}
+                        onFocus={() => prefetchRoute(item.to)}
                       >
                         <span className="block text-[11px] uppercase tracking-[0.15em] text-ink font-medium whitespace-nowrap">
                           {item.label}

@@ -5,9 +5,8 @@
  * Renders a hero strip, sidebar filters, sort bar, product grid, and pagination.
  */
 
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, startTransition } from "react";
 import { useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import { SlidersHorizontal } from "lucide-react";
 
 import {
@@ -196,41 +195,45 @@ function ProductGrid({
   }, [loading, totalPages, currentPage, activeFilters, sort, updateListingSearch]);
 
   const handleFilterChange = (partial, meta) => {
-    if (Object.keys(partial).length === 0) {
-      updateListingSearch({}, sort, 1, { replace: false, filterOrder: [] });
-      return;
-    }
+    startTransition(() => {
+      if (Object.keys(partial).length === 0) {
+        updateListingSearch({}, sort, 1, { replace: false, filterOrder: [] });
+        return;
+      }
 
-    const { filters: current, filterOrder: currentOrder } = parseListingSearch(
-      searchParams,
-      filterConfig,
-      filterOptions.price
-    );
-    const next = { ...current, ...partial };
+      const { filters: current, filterOrder: currentOrder } = parseListingSearch(
+        searchParams,
+        filterConfig,
+        filterOptions.price
+      );
+      const next = { ...current, ...partial };
 
-    for (const [key, value] of Object.entries(next)) {
-      if (Array.isArray(value) && value.length === 0) delete next[key];
-    }
+      for (const [key, value] of Object.entries(next)) {
+        if (Array.isArray(value) && value.length === 0) delete next[key];
+      }
 
-    let nextOrder = currentOrder.map((entry) =>
-      typeof entry === "string" ? entry : `${entry.id}:${entry.value}`
-    );
+      let nextOrder = currentOrder.map((entry) =>
+        typeof entry === "string" ? entry : `${entry.id}:${entry.value}`
+      );
 
-    if (meta?.filterId != null && meta?.value != null) {
-      nextOrder = applyFilterToggle(nextOrder, meta);
-    } else {
-      nextOrder = syncFilterOrder(nextOrder, next, filterConfig);
-    }
+      if (meta?.filterId != null && meta?.value != null) {
+        nextOrder = applyFilterToggle(nextOrder, meta);
+      } else {
+        nextOrder = syncFilterOrder(nextOrder, next, filterConfig);
+      }
 
-    updateListingSearch(next, sort, 1, { replace: false, filterOrder: nextOrder });
+      updateListingSearch(next, sort, 1, { replace: false, filterOrder: nextOrder });
+    });
   };
 
   const handleSortChange = (value) => {
-    if (value === "random") {
-      refreshListingSeed(apiCategory);
-      if (sort === "random") setShuffleKey((k) => k + 1);
-    }
-    updateListingSearch(activeFilters, value, 1);
+    startTransition(() => {
+      if (value === "random") {
+        refreshListingSeed(apiCategory);
+        if (sort === "random") setShuffleKey((k) => k + 1);
+      }
+      updateListingSearch(activeFilters, value, 1);
+    });
   };
 
   const handlePageChange = (page) => {
@@ -251,11 +254,7 @@ function ProductGrid({
   return (
     <div className="min-h-screen bg-surface">
       <section className="pt-20 sm:pt-24 pb-6 sm:pb-8 lg:pb-10 px-3 sm:px-6 lg:px-12 border-b border-line">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-        >
+        <div>
           <p className="text-caption text-brand mb-3">
             The Rangoli · Shortlist
           </p>
@@ -268,7 +267,7 @@ function ProductGrid({
             </p>
           )}
           <span className="flow-eyeline" aria-hidden="true" />
-        </motion.div>
+        </div>
       </section>
 
       <div className="flex flex-col lg:flex-row px-3 sm:px-6 lg:px-12 py-4 sm:py-6 lg:py-10 gap-4 lg:gap-0">

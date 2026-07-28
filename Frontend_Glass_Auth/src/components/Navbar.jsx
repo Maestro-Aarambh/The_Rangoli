@@ -8,6 +8,7 @@ import MegaMenu from "./MegaMenu";
 import MobileDrawer from "./MobileDrawer";
 import SearchBar from "./SearchBar";
 import { useCatalog } from "@/context/CatalogContext";
+import { prefetchCartDrawer, prefetchRoute } from "@/lib/prefetchRoute";
 
 function navLinkClass(active) {
   return ["nav-ghost-link", active ? "nav-ghost-link--active" : ""].filter(Boolean).join(" ");
@@ -82,7 +83,12 @@ function Navbar() {
 
         <ul className="hidden lg:flex items-center gap-6 xl:gap-8 list-none m-0 p-0 h-full absolute left-1/2 top-0 -translate-x-1/2 z-20 max-w-[calc(100vw-17rem)] xl:max-w-[calc(100vw-19rem)] justify-center">
           <li className="h-full flex items-center">
-            <Link to="/" className={navLinkClass(isHomeActive)}>
+            <Link
+              to="/"
+              className={navLinkClass(isHomeActive)}
+              onMouseEnter={() => prefetchRoute("/")}
+              onFocus={() => prefetchRoute("/")}
+            >
               Home
             </Link>
           </li>
@@ -100,7 +106,12 @@ function Navbar() {
             </span>
           </li>
           <li className="h-full flex items-center">
-            <Link to="/about" className={navLinkClass(pathname === "/about")}>
+            <Link
+              to="/about"
+              className={navLinkClass(pathname === "/about")}
+              onMouseEnter={() => prefetchRoute("/about")}
+              onFocus={() => prefetchRoute("/about")}
+            >
               About Us
             </Link>
           </li>
@@ -109,6 +120,8 @@ function Navbar() {
               to="/aqua"
               className={navLinkClass(pathname === "/aqua")}
               title="Chat with Rangoli AI, our bathroom advisor"
+              onMouseEnter={() => prefetchRoute("/aqua")}
+              onFocus={() => prefetchRoute("/aqua")}
             >
               Rangoli AI
             </Link>
@@ -139,6 +152,8 @@ function Navbar() {
               aria-label="Shopping cart"
               title={itemCount > 0 ? `Cart (${itemCount} items)` : "Open cart"}
               onClick={openCart}
+              onMouseEnter={prefetchCartDrawer}
+              onFocus={prefetchCartDrawer}
             >
               <ShoppingCart className="w-5 h-5" strokeWidth={1.8} />
               {itemCount > 0 && (
@@ -169,6 +184,8 @@ function Navbar() {
                 aria-label="Shopping cart"
                 title={itemCount > 0 ? `Cart (${itemCount} items)` : "Open cart"}
                 onClick={openCart}
+                onMouseEnter={prefetchCartDrawer}
+                onFocus={prefetchCartDrawer}
               >
                 <ShoppingCart className="w-5 h-5" strokeWidth={1.8} />
                 {itemCount > 0 && (

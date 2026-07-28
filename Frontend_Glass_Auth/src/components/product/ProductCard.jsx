@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import ResponsiveImage from "../ResponsiveImage";
@@ -65,10 +64,7 @@ function ProductCard({
   const showCartBar = hovered || inCartQty > 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+    <div
       className="group cursor-pointer flex flex-col focus-within:outline-none"
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === "Enter") handleClick(); }}
@@ -101,11 +97,12 @@ function ProductCard({
         )}
 
         {showCart && cartSku && (
-          <motion.div
-            initial={false}
-            animate={{ y: showCartBar ? "0%" : "100%" }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="hidden lg:flex absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/75 to-transparent items-center justify-center gap-3 py-2.5"
+          <div
+            className={[
+              "hidden lg:flex absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/75 to-transparent items-center justify-center gap-3 py-2.5",
+              "transition-transform duration-200 ease-out will-change-transform",
+              showCartBar ? "translate-y-0" : "translate-y-full",
+            ].join(" ")}
             onClick={(e) => e.stopPropagation()}
           >
             {inCartQty > 0 ? (
@@ -139,7 +136,7 @@ function ProductCard({
                 Add to cart
               </button>
             )}
-          </motion.div>
+          </div>
         )}
 
         <div className="hidden lg:flex absolute bottom-0 left-0 right-0 px-3 pb-9 pt-4 pointer-events-none flex-col">
@@ -224,7 +221,7 @@ function ProductCard({
           {subtitle ? ` · ${subtitle}` : ""}
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }
 

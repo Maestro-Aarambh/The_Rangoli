@@ -2,21 +2,18 @@
  * src/App.jsx  — Application root
  */
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Navbar      from "./components/Navbar";
 import ChatBubble  from "./components/ChatBubble";
-import ChatPanel   from "./components/ChatPanel";
 import ScrollToTop from "./components/ScrollToTop";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import { Toaster } from "./components/ui/toaster";
 import { ThemeProvider } from "@/theme";
 import { ChatProvider, useChat } from "@/context/ChatContext";
-import { CartProvider } from "@/context/CartContext";
-import { AuthProvider } from "@/context/AuthContext";
+import { CartProvider, useCart } from "@/context/CartContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { CatalogProvider } from "@/context/CatalogContext";
-import AdminOrderNotificationsGate from "@/admin/components/notifications/AdminOrderNotificationsGate";
 import { MobileOverlayProvider } from "@/context/MobileOverlayContext";
-import CartDrawer from "@/components/CartDrawer";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminRoute from "@/components/AdminRoute";
 import { useCatalogRouteElements } from "@/components/catalog/DynamicCatalogRoutes";
@@ -36,6 +33,8 @@ const Aqua          = lazyWithRetry(() => import("./pages/Aqua"));
 const AdminShell = lazyWithRetry(() => import("./admin/pages/AdminShell"));
 const Login = lazyWithRetry(() => import("./pages/Login"));
 const MyOrdersPage = lazyWithRetry(() => import("./account/pages/MyOrdersPage"));
+const ChatPanel = lazyWithRetry(() => import("./components/ChatPanel"));
+const CartDrawer = lazyWithRetry(() => import("./components/CartDrawer"));
 
 function PageFallback() {
   return (
@@ -55,9 +54,67 @@ function RedirectShowroomDetail() {
   return <Navigate to={`/sanitaryware/${id}`} replace />;
 }
 
+/** Mount chat chunk only after first open — keeps storefront JS lighter. */
 function ChatLayer() {
   const { chatOpen, closeChat } = useChat();
-  return <ChatPanel open={chatOpen} onClose={closeChat} />;
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (chatOpen) setReady(true);
+  }, [chatOpen]);
+
+  if (!ready) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <ChatPanel open={chatOpen} onClose={closeChat} />
+    </Suspense>
+  );
+}
+
+/** Mount cart drawer after first open. */
+function CartLayer() {
+  const { drawerOpen } = useCart();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (drawerOpen) setReady(true);
+  }, [drawerOpen]);
+
+  if (!ready) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <CartDrawer />
+    </Suspense>
+  );
+}
+
+/** Admin SSE/toasts only load for admins — not in guest storefront bundle path. */
+function OptionalAdminNotifications({ children }) {
+  const { isAdmin } = useAuth();
+  const [Gate, setGate] = useState(null);
+
+  useEffect(() => {
+    if (!isAdmin) {
+      setGate(null);
+      return undefined;
+    }
+    let cancelled = false;
+    import("@/admin/components/notifications/AdminOrderNotificationsGate")
+      .then((mod) => {
+        if (!cancelled) setGate(() => mod.default);
+      })
+      .catch(() => {
+        /* non-fatal */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin]);
+
+  if (!isAdmin || !Gate) return children;
+  return <Gate>{children}</Gate>;
 }
 
 function AppRoutes() {
@@ -115,7 +172,7 @@ function AppShell() {
         </div>
 
         <ChatLayer />
-        <CartDrawer />
+        <CartLayer />
         <ChatBubble />
         <Toaster />
       </div>
@@ -130,11 +187,11 @@ export default function App() {
         <CatalogProvider>
           <ChatProvider>
             <AuthProvider>
-              <AdminOrderNotificationsGate>
+              <OptionalAdminNotifications>
                 <CartProvider>
                   <AppShell />
                 </CartProvider>
-              </AdminOrderNotificationsGate>
+              </OptionalAdminNotifications>
             </AuthProvider>
           </ChatProvider>
         </CatalogProvider>

@@ -144,9 +144,21 @@ export default function Home() {
       </section>
 
       {/* ── Scroll sections — each wrapped in fade-up animation ──────────── */}
-      <Section animateOnce><CuratedAisles /></Section>
-      <Section><VisitGallery /></Section>
-      <Section><Footer /></Section>
+      <Section animateOnce>
+        <div className="cv-auto">
+          <CuratedAisles />
+        </div>
+      </Section>
+      <Section>
+        <div className="cv-auto">
+          <VisitGallery />
+        </div>
+      </Section>
+      <Section>
+        <div className="cv-auto">
+          <Footer />
+        </div>
+      </Section>
     </div>
   );
 }
