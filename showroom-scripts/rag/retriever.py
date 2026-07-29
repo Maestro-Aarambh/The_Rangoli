@@ -1,15 +1,16 @@
 import os
 import re
 from pathlib import Path
-from pymongo import MongoClient
 from dotenv import load_dotenv
+
+from rag.mongo_util import make_mongo_client, prefer_stdlib_ssl
 
 _showroom_root = Path(__file__).resolve().parent.parent
 _env_file = _showroom_root / ".env"
 if _env_file.is_file():
     load_dotenv(_env_file)
 
-_MONGO_OPTS = {"serverSelectionTimeoutMS": 8000, "connectTimeoutMS": 8000}
+prefer_stdlib_ssl()
 
 _vo = None
 _col = None
@@ -26,7 +27,12 @@ def _voyage_client():
 def _products_col():
     global _col
     if _col is None:
-        _col = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)["RangoliRAG"]["products"]
+        # Prefer the Aqua pooled client (same TLS settings) when available.
+        try:
+            from rag_lc.retriever import _db
+            _col = _db["products"]
+        except Exception:
+            _col = make_mongo_client()["RangoliRAG"]["products"]
     return _col
 
 
@@ -113,32 +119,44 @@ def retrieve_for_reranking(
 
 
 def fetch_product_by_sku(sku: str) -> dict | None:
-    """Load one product by SKU for ordinal follow-ups."""
+    """Load one product by SKU for ordinal follow-ups.
+
+    Returns None on miss *or* transient Mongo/TLS failures so chat can fall
+    back to history-parsed product cards instead of 500ing.
+    """
     if not sku:
         return None
-    doc = _products_col().find_one(
-        {"sku": {"$regex": f"^{re.escape(sku)}$", "$options": "i"}},
-        {
-            "_id": 0,
-            "sku": 1,
-            "name": 1,
-            "price": 1,
-            "source_collection": 1,
-            "category_canonical": 1,
-            "finish_canonical": 1,
-            "finish_display": 1,
-            "mounting_type": 1,
-            "brand": 1,
-            "is_visible": 1,
-            "advisor_context": 1,
-        },
-    )
+    try:
+        doc = _products_col().find_one(
+            {"sku": {"$regex": f"^{re.escape(sku)}$", "$options": "i"}},
+            {
+                "_id": 0,
+                "sku": 1,
+                "name": 1,
+                "price": 1,
+                "source_collection": 1,
+                "category_canonical": 1,
+                "finish_canonical": 1,
+                "finish_display": 1,
+                "mounting_type": 1,
+                "brand": 1,
+                "is_visible": 1,
+                "advisor_context": 1,
+            },
+        )
+    except Exception as exc:
+        print(f"[retriever] fetch_product_by_sku({sku!r}) failed: {exc}", flush=True)
+        return None
     if not doc:
         return None
     if doc.get("is_visible") is False:
         return None
-    from rag.pricing import enrich_product_with_pricing
-    enriched = enrich_product_with_pricing(doc)
+    try:
+        from rag.pricing import enrich_product_with_pricing
+        enriched = enrich_product_with_pricing(doc)
+    except Exception as exc:
+        print(f"[retriever] pricing enrich failed for {sku!r}: {exc}", flush=True)
+        return doc
     if not enriched.get("isVisible", True):
         return None
     return enriched

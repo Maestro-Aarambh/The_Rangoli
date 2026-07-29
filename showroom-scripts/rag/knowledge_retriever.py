@@ -8,15 +8,16 @@ model used to embed the article chunks.
 import os
 from pathlib import Path
 
-from pymongo import MongoClient
 from dotenv import load_dotenv
+
+from rag.mongo_util import make_mongo_client, prefer_stdlib_ssl
 
 _showroom_root = Path(__file__).resolve().parent.parent
 _env_file = _showroom_root / ".env"
 if _env_file.is_file():
     load_dotenv(_env_file)
 
-_MONGO_OPTS = {"serverSelectionTimeoutMS": 8000, "connectTimeoutMS": 8000}
+prefer_stdlib_ssl()
 
 _vo = None
 _col = None
@@ -35,7 +36,7 @@ def _voyage_client():
 def _knowledge_col():
     global _col
     if _col is None:
-        _col = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)["RangoliRAG"]["knowledge"]
+        _col = make_mongo_client()["RangoliRAG"]["knowledge"]
     return _col
 
 

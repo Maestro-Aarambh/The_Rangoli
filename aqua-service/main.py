@@ -30,6 +30,14 @@ if str(_SHOWROOM_SCRIPTS) not in sys.path:
 if str(_AQUA_ROOT) not in sys.path:
     sys.path.insert(0, str(_AQUA_ROOT))
 
+# Anaconda's pyOpenSSL breaks MongoDB Atlas TLS on Windows — force stdlib ssl first.
+try:
+    import pymongo.ssl_support as _ssl_support
+    if getattr(_ssl_support, "HAVE_PYSSL", False):
+        _ssl_support.HAVE_PYSSL = False
+except Exception:
+    pass
+
 from dotenv import load_dotenv
 
 # Prefer showroom-scripts/.env (same keys as chat.py: OPENAI, VOYAGE, MONGO)
@@ -85,13 +93,27 @@ def _warm_external_connections() -> None:
     import time
 
     # 1. MongoDB Atlas — opens the actual TCP/TLS connection + does topology discovery.
-    try:
-        t0 = time.monotonic()
-        from rag_lc.retriever import _db
-        _db.command("ping")
-        print(f"Aqua: Mongo warm ({time.monotonic() - t0:.2f}s)", flush=True)
-    except Exception as exc:
-        print(f"Aqua: Mongo warmup failed (non-fatal) — {exc}", flush=True)
+    #    Retry a few times: Windows/Anaconda often fails the first handshake to one shard.
+    last_mongo_err = None
+    for attempt in range(1, 4):
+        try:
+            t0 = time.monotonic()
+            from rag_lc.retriever import _db
+            _db.command("ping")
+            print(
+                f"Aqua: Mongo warm ({time.monotonic() - t0:.2f}s"
+                + (f", attempt {attempt}" if attempt > 1 else "")
+                + ")",
+                flush=True,
+            )
+            last_mongo_err = None
+            break
+        except Exception as exc:
+            last_mongo_err = exc
+            print(f"Aqua: Mongo warmup attempt {attempt}/3 failed — {exc}", flush=True)
+            time.sleep(1.5 * attempt)
+    if last_mongo_err is not None:
+        print(f"Aqua: Mongo warmup failed (non-fatal) — {last_mongo_err}", flush=True)
 
     # 2. Voyage embeddings client — TLS handshake to Voyage's API.
     try:

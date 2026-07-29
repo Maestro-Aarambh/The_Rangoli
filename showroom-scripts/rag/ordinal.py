@@ -77,6 +77,21 @@ def find_last_mentioned_sku(history: list | None) -> Optional[str]:
     return None
 
 
+def _card_from_list_item(chosen: dict, index: int) -> dict:
+    """Build a minimal grounded card from history text when Mongo is unavailable."""
+    return {
+        "name":               chosen.get("name") or f"Option {index}",
+        "sku":                chosen.get("sku", ""),
+        "price":              _price_int(chosen.get("price", "")),
+        "finish_display":     chosen.get("finish", ""),
+        "category_canonical": "",
+        "brand":              chosen.get("brand") or "",
+        "source_collection":  chosen.get("source_collection") or "",
+        "ordinal_index":      index,
+        "advisor_context":    _fallback_context(chosen, index),
+    }
+
+
 def resolve_referenced_product(history: list | None) -> Optional[dict]:
     """Re-fetch the actual product card for whatever SKU was last mentioned
     in conversation, so a pronoun follow-up ('its price', 'how to maintain
@@ -88,12 +103,19 @@ def resolve_referenced_product(history: list | None) -> Optional[dict]:
         doc = fetch_product_by_sku(sku)
         if doc:
             return doc
+        # Mongo blip — use the last shown card matching this SKU.
+        for item in _most_recent_products_shown(history):
+            if (item.get("sku") or "").upper() == sku.upper():
+                return _card_from_list_item(item, item.get("position") or 1)
 
     # Single product from the most recent card-only list — "its dimensions", etc.
     items = _most_recent_products_shown(history)
     if len(items) == 1 and items[0].get("sku"):
         from rag.retriever import fetch_product_by_sku
-        return fetch_product_by_sku(items[0]["sku"])
+        doc = fetch_product_by_sku(items[0]["sku"])
+        if doc:
+            return doc
+        return _card_from_list_item(items[0], items[0].get("position") or 1)
 
     return None
 
@@ -168,18 +190,8 @@ def resolve_ordinal_product(query: str, history: list | None) -> Optional[dict]:
             doc["ordinal_index"] = index
             return doc
 
-    # Fallback: minimal card from parsed list text (no DB)
-    return {
-        "name":               chosen.get("name") or f"Option {index}",
-        "sku":                chosen.get("sku", ""),
-        "price":              _price_int(chosen.get("price", "")),
-        "finish_display":     chosen.get("finish", ""),
-        "category_canonical": "",
-        "brand":              "Parryware",
-        "source_collection":  "faucets",
-        "ordinal_index":      index,
-        "advisor_context":    _fallback_context(chosen, index),
-    }
+    # Fallback: minimal card from parsed list text (no DB / Mongo blip)
+    return _card_from_list_item(chosen, index)
 
 
 def resolve_ordinal_products(query: str, history: list | None) -> list[dict]:
@@ -214,17 +226,7 @@ def resolve_ordinal_products(query: str, history: list | None) -> list[dict]:
                 results.append(doc)
                 continue
 
-        results.append({
-            "name":               chosen.get("name") or f"Option {index}",
-            "sku":                chosen.get("sku", ""),
-            "price":              _price_int(chosen.get("price", "")),
-            "finish_display":     chosen.get("finish", ""),
-            "category_canonical": "",
-            "brand":              "Parryware",
-            "source_collection":  "faucets",
-            "ordinal_index":      index,
-            "advisor_context":    _fallback_context(chosen, index),
-        })
+        results.append(_card_from_list_item(chosen, index))
 
     return results
 
@@ -336,15 +338,5 @@ def resolve_shown_products(history: list | None) -> list[dict]:
                 doc["ordinal_index"] = index
                 results.append(doc)
                 continue
-        results.append({
-            "name":               item.get("name") or f"Option {index}",
-            "sku":                sku or "",
-            "price":              _price_int(item.get("price", "")),
-            "finish_display":     item.get("finish", ""),
-            "category_canonical": "",
-            "brand":              "Parryware",
-            "source_collection":  "faucets",
-            "ordinal_index":      index,
-            "advisor_context":    _fallback_context(item, index),
-        })
+        results.append(_card_from_list_item(item, index))
     return results

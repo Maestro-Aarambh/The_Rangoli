@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pymongo import MongoClient
+from rag.mongo_util import make_mongo_client
 
 _showroom_root = Path(__file__).resolve().parent.parent
 _env_file = _showroom_root / ".env"
@@ -19,6 +19,7 @@ if _env_file.is_file():
     load_dotenv(_env_file)
 
 CACHE_TTL_SEC = 30
+_EMPTY_CTX = {"active_rules": [], "override_by_sku": {}}
 
 _cache: dict | None = None
 _cache_at: float = 0
@@ -28,7 +29,11 @@ _db = None
 def _get_db():
     global _db
     if _db is None:
-        _db = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]
+        try:
+            from rag_lc.retriever import _db as aqua_db
+            _db = aqua_db
+        except Exception:
+            _db = make_mongo_client()["RangoliRAG"]
     return _db
 
 
@@ -86,16 +91,25 @@ def get_pricing_context() -> dict:
     if _cache and now_ts - _cache_at < CACHE_TTL_SEC:
         return _cache
 
-    db = _get_db()
-    rules = list(db["pricing_rules"].find({"active": True}))
-    overrides = list(db["product_overrides"].find({}))
-    now = datetime.now(timezone.utc)
-    active_rules = [r for r in rules if _rule_active(r, now)]
-    override_by_sku = {_normalize_sku(o.get("sku")): o for o in overrides if o.get("sku")}
-
-    _cache = {"active_rules": active_rules, "override_by_sku": override_by_sku}
-    _cache_at = now_ts
-    return _cache
+    try:
+        db = _get_db()
+        rules = list(db["pricing_rules"].find({"active": True}))
+        overrides = list(db["product_overrides"].find({}))
+        now = datetime.now(timezone.utc)
+        active_rules = [r for r in rules if _rule_active(r, now)]
+        override_by_sku = {
+            _normalize_sku(o.get("sku")): o for o in overrides if o.get("sku")
+        }
+        _cache = {"active_rules": active_rules, "override_by_sku": override_by_sku}
+        _cache_at = now_ts
+        return _cache
+    except Exception as exc:
+        # Atlas/pyOpenSSL TLS blips must not 500 the chat — fall back to list prices.
+        print(f"[pricing] context load failed (using list prices): {exc}", flush=True)
+        _cache = dict(_EMPTY_CTX)
+        # Retry sooner than a full TTL so a transient SSL error recovers quickly.
+        _cache_at = now_ts - CACHE_TTL_SEC + 5
+        return _cache
 
 
 def _product_brand(product: dict) -> str:
@@ -295,9 +309,9 @@ def format_catalogue_brand_list(brands: list[str]) -> str:
     return ", ".join(brands[:-1]) + f", or {brands[-1]}"
 
 
-def format_price_display(product: dict) -> str:
+def format_price_display(product: dict, ctx: dict | None = None) -> str:
     """Allowlist / advisor price string."""
-    pricing = resolve_product_pricing(product)
+    pricing = resolve_product_pricing(product, ctx)
     eff = pricing["effectivePrice"]
     lst = pricing["listPrice"]
     if not eff:
@@ -307,7 +321,11 @@ def format_price_display(product: dict) -> str:
     return f"₹{eff:,}"
 
 
-def patch_advisor_context_price_text(text: str, product: dict) -> str:
+def patch_advisor_context_price_text(
+    text: str,
+    product: dict,
+    ctx: dict | None = None,
+) -> str:
     """
     Replace baked-in MRP inside advisor_context so LLM replies quote sale price.
 
@@ -315,17 +333,42 @@ def patch_advisor_context_price_text(text: str, product: dict) -> str:
     """
     if not text:
         return text
-    pricing = resolve_product_pricing(product)
+    try:
+        # Prefer already-enriched fields to avoid a second Mongo round-trip.
+        if (
+            product.get("effectivePrice") is not None
+            and product.get("listPrice") is not None
+            and product.get("pricingSource") is not None
+        ):
+            pricing = {
+                "listPrice": product["listPrice"],
+                "effectivePrice": product["effectivePrice"],
+                "discountPercent": product.get("discountPercent", 0),
+                "hasDiscount": product.get("hasDiscount", False),
+                "pricingSource": product.get("pricingSource"),
+            }
+        else:
+            pricing = resolve_product_pricing(product, ctx)
+    except Exception as exc:
+        print(f"[pricing] patch advisor context failed: {exc}", flush=True)
+        return text
+
     eff = pricing["effectivePrice"]
     if not eff:
         return text
-    new_line = f"Price: {format_price_display(product)}"
+    try:
+        new_line = f"Price: {format_price_display(product, ctx)}"
+    except Exception:
+        new_line = f"Price: ₹{int(eff):,}"
     if _PRICE_LINE_RE.search(text):
         text = _PRICE_LINE_RE.sub(new_line, text, count=1)
     else:
         text = f"{text.rstrip()}\n{new_line}"
 
-    offer = pricing_offer_note(product)
+    try:
+        offer = pricing_offer_note(product) if pricing.get("hasDiscount") else None
+    except Exception:
+        offer = None
     if offer and "Offer:" not in text:
         text = f"{text.rstrip()}\n{offer}"
     return text

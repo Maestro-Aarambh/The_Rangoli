@@ -13,7 +13,6 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
-from pymongo import MongoClient
 from langchain_voyageai import VoyageAIEmbeddings, VoyageAIRerank
 from langchain_mongodb import MongoDBAtlasVectorSearch
 from langchain_core.retrievers import BaseRetriever
@@ -24,8 +23,11 @@ from langchain.retrievers.document_compressors.base import BaseDocumentCompresso
 from pydantic import Field
 
 from rag.retrieval_strategy import filter_fallback_chain, retrieval_limits
+from rag.mongo_util import make_mongo_client, prefer_stdlib_ssl
 
-_db = MongoClient(os.environ["MONGO_URI"])["RangoliRAG"]
+prefer_stdlib_ssl()
+
+_db = make_mongo_client()["RangoliRAG"]
 
 _product_embeddings = VoyageAIEmbeddings(
     voyage_api_key=os.environ["VOYAGE_API_KEY"],
@@ -238,13 +240,18 @@ def _finalize_visible_product_docs(product_docs: list[Document]) -> list[Documen
         if not priced.get("isVisible", True):
             continue
 
-        doc.page_content = patch_advisor_context_price_text(
-            doc.page_content or "", priced,
-        )
+        try:
+            doc.page_content = patch_advisor_context_price_text(
+                doc.page_content or "", priced,
+            )
+        except Exception as exc:
+            print(f"[pricing] LangChain context patch failed: {exc}", flush=True)
+            doc.page_content = doc.page_content or ""
+
         doc.metadata.update({
-            "price":             priced.get("effectivePrice"),
-            "listPrice":         priced.get("listPrice"),
-            "effectivePrice":    priced.get("effectivePrice"),
+            "price":             priced.get("effectivePrice", payload.get("price")),
+            "listPrice":         priced.get("listPrice", payload.get("listPrice", payload.get("price"))),
+            "effectivePrice":    priced.get("effectivePrice", payload.get("price")),
             "discountPercent":   priced.get("discountPercent", 0),
             "hasDiscount":       priced.get("hasDiscount", False),
             "brand":             priced.get("brand") or payload.get("brand"),

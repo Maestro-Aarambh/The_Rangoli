@@ -5,8 +5,9 @@ import os
 import re
 from pathlib import Path
 
-from pymongo import MongoClient
 from dotenv import load_dotenv
+
+from rag.mongo_util import prefer_stdlib_ssl
 
 _aqua_root = Path(__file__).resolve().parent
 _showroom_env = _aqua_root.parent / "showroom-scripts" / ".env"
@@ -16,7 +17,7 @@ if _showroom_env.is_file():
 if _local_env.is_file():
     load_dotenv(_local_env, override=False)
 
-_MONGO_OPTS = {"serverSelectionTimeoutMS": 8000, "connectTimeoutMS": 8000}
+prefer_stdlib_ssl()
 
 _CATEGORY_ROUTE = {
     "basins": "basins",
@@ -42,7 +43,8 @@ def _products_col():
             from rag_lc.retriever import _db
             _rag_products = _db["products"]
         except Exception:
-            _client = MongoClient(os.environ["MONGO_URI"], **_MONGO_OPTS)
+            from rag.mongo_util import make_mongo_client
+            _client = make_mongo_client()
             _rag_products = _client["RangoliRAG"]["products"]
     return _rag_products
 

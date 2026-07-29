@@ -10,6 +10,17 @@ def resolve_follow_up_products(query: str, history: list[dict]) -> tuple[list[di
     if not history:
         return None
 
+    try:
+        return _resolve_follow_up_products_inner(query, history)
+    except Exception as exc:
+        # Never let a Mongo/TLS blip on SKU re-fetch 500 the whole chat turn.
+        print(f"[follow_up] resolve failed (continuing without follow-up): {exc}", flush=True)
+        return None
+
+
+def _resolve_follow_up_products_inner(
+    query: str, history: list[dict]
+) -> tuple[list[dict], dict] | None:
     from rag.guardrails import (
         is_educational_knowledge_query,
         is_general_mounting_knowledge,
