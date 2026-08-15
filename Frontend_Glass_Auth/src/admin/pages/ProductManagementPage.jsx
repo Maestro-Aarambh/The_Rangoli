@@ -161,7 +161,8 @@ export default function ProductManagementPage() {
 
       let res;
       if (editSku) {
-        const { sku, ...patch } = body;
+        const patch = { ...body };
+        delete patch.sku;
         res = await updateProduct(editSku, patch, imageFiles);
       } else {
         res = await createProduct(body, imageFiles);

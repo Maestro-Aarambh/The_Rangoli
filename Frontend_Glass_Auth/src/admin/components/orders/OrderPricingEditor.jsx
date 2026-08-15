@@ -65,20 +65,15 @@ export default function OrderPricingEditor({ order, onUpdated, onError }) {
       return next;
     });
 
-    let adminOrderDiscountPercent = order.adminOrderDiscountPercent || 0;
-    let adminOrderDiscountAmount = order.adminOrderDiscountAmount || 0;
+    let adminOrderDiscountPercent = 0;
+    let adminOrderDiscountAmount = 0;
     if (orderDiscValue !== "" && orderDiscValue != null) {
       const v = Number(orderDiscValue) || 0;
       if (orderDiscType === "percent") {
         adminOrderDiscountPercent = v;
-        adminOrderDiscountAmount = 0;
       } else {
         adminOrderDiscountAmount = v;
-        adminOrderDiscountPercent = 0;
       }
-    } else {
-      adminOrderDiscountPercent = 0;
-      adminOrderDiscountAmount = 0;
     }
 
     return recalculateOrderPricing({
