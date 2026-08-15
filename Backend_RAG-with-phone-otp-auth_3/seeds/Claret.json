@@ -1,0 +1,1075 @@
+[
+  {
+    "sku": "T4665A1",
+    "name": "Single Lever Basin Mixer",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 4700,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      }
+    ]
+  },
+  {
+    "sku": "G5265A1",
+    "name": "Single Lever Cold Start",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 4700,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "cold-start"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      },
+      {
+        "k": "feature",
+        "v": "Cold Start"
+      }
+    ]
+  },
+  {
+    "sku": "G5265A1GE",
+    "name": "Single Lever \u2014 GE",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 4850,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "ge"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      },
+      {
+        "k": "suffix",
+        "v": "GE"
+      }
+    ]
+  },
+  {
+    "sku": "G5265A1GJ",
+    "name": "Single Lever \u2014 GJ",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 4950,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "gj"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      },
+      {
+        "k": "suffix",
+        "v": "GJ"
+      }
+    ]
+  },
+  {
+    "sku": "G5265A1",
+    "name": "Tall Body Basin Mixer",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 6100,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "G5277A1",
+    "name": "Wall Mount Basin Mixer UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 3200,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "wall-mount"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G5276A1",
+    "name": "Centre Hole Basin Mixer",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 2700,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "centre-hole"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Centre Hole"
+      }
+    ]
+  },
+  {
+    "sku": "T4601A1, G5201A1",
+    "name": "Pillar Cock",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1500,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      }
+    ]
+  },
+  {
+    "sku": "G5201A1GE",
+    "name": "Pillar Cock \u2014 GE",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1650,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "ge"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "suffix",
+        "v": "GE"
+      }
+    ]
+  },
+  {
+    "sku": "G5201A1GJ",
+    "name": "Pillar Cock \u2014 GJ",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "gj"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "suffix",
+        "v": "GJ"
+      }
+    ]
+  },
+  {
+    "sku": "T4602A1",
+    "name": "Tall Body Pillar Cock",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 3050,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "G5296A1",
+    "name": "Wall Mounted Basin Tap UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Tap"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "T4668A1",
+    "name": "Swan Neck Pillar Cock",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "swan-neck"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "neck_type",
+        "v": "Swan Neck"
+      }
+    ]
+  },
+  {
+    "sku": "T4607A1, G5207A1",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1300,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "angle-valve"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      }
+    ]
+  },
+  {
+    "sku": "G5250A1",
+    "name": "Concealed Diverter UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1650,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  },
+  {
+    "sku": "G522KA1",
+    "name": "Ultra High Flow Diverter UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1800,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "high-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "flow_type",
+        "v": "Ultra High Flow"
+      }
+    ]
+  },
+  {
+    "sku": "G5284A1",
+    "name": "3-Inlet Diverter UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1800,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "3-inlet"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "inlet_type",
+        "v": "3-Inlet"
+      }
+    ]
+  },
+  {
+    "sku": "G521HA1",
+    "name": "Deusch Mixer UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1550,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "mixer"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Deusch Mixer"
+      }
+    ]
+  },
+  {
+    "sku": "T4641A1",
+    "name": "Non-Telephonic Wall Mixer",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 4700,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "non-telephonic"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "Non-Telephonic"
+      }
+    ]
+  },
+  {
+    "sku": "T4616A1, G5216A1",
+    "name": "Wall Mixer 2-in-1",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 7000,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "2-in-1"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "2-in-1"
+      }
+    ]
+  },
+  {
+    "sku": "T4617A1",
+    "name": "Wall Mixer 3-in-1",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 8200,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "3-in-1"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "3-in-1"
+      }
+    ]
+  },
+  {
+    "sku": "G5219A1",
+    "name": "Wall Mixer with Crutch",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 7650,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "crutch"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "feature",
+        "v": "Crutch"
+      }
+    ]
+  },
+  {
+    "sku": "T4628A1",
+    "name": "Wall Spout",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout"
+      }
+    ]
+  },
+  {
+    "sku": "T4627A1",
+    "name": "Wall Spout with Diverter",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 2500,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout",
+      "diverter"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout with Diverter"
+      }
+    ]
+  },
+  {
+    "sku": "T4635A1",
+    "name": "Sink Mixer WM",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 4950,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-mixer",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G291XA1",
+    "name": "WM Sink Mixer Top Outlet",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 5650,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-mixer",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      },
+      {
+        "k": "outlet_type",
+        "v": "Top Outlet"
+      }
+    ]
+  },
+  {
+    "sku": "G521GA1",
+    "name": "Single Lever Sink Mixer",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 6600,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-mixer",
+      "single-lever"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      }
+    ]
+  },
+  {
+    "sku": "T4621A1, G5221A1",
+    "name": "Sink Cock WM",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-cock",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Cock"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G5223A1",
+    "name": "Sink Cock Long Spout WM",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 2650,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-cock",
+      "wall-mounted",
+      "long-spout"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Cock"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      },
+      {
+        "k": "spout_type",
+        "v": "Long Spout"
+      }
+    ]
+  },
+  {
+    "sku": "G5237A1",
+    "name": "Single Lever Deck Mounted",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 5200,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "deck-mounted",
+      "single-lever"
+    ],
+    "attributes": [
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Deck Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G5249A1",
+    "name": "Single Lever Sink Mixer Deck",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 7300,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-mixer",
+      "deck-mounted",
+      "single-lever"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Deck Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "T4604A1, G5204A1",
+    "name": "Bib Cock",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1450,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      }
+    ]
+  },
+  {
+    "sku": "G5234A1",
+    "name": "Two Way Bib Cock",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1600,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "T4643A1, G5243A1",
+    "name": "Two Way Angle Valve",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 2200,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "angle-valve",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "G5279A1",
+    "name": "Bib Cock with Nozzle",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1500,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "nozzle"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "feature",
+        "v": "Nozzle"
+      }
+    ]
+  },
+  {
+    "sku": "G5206A1, T4606A1",
+    "name": "Long Body Bib Cock",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1700,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "long-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Long Body"
+      }
+    ]
+  },
+  {
+    "sku": "G5206A1GE",
+    "name": "Long Body \u2014 GE",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1850,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "long-body",
+      "ge"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Long Body"
+      },
+      {
+        "k": "suffix",
+        "v": "GE"
+      }
+    ]
+  },
+  {
+    "sku": "G5206A1GJ",
+    "name": "Long Body \u2014 GJ",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1950,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "long-body",
+      "gj"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Long Body"
+      },
+      {
+        "k": "suffix",
+        "v": "GJ"
+      }
+    ]
+  },
+  {
+    "sku": "G5271A1",
+    "name": "Long Neck Bib Cock",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1850,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "long-neck"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "neck_type",
+        "v": "Long Neck"
+      }
+    ]
+  },
+  {
+    "sku": "T4611A1",
+    "name": "Concealed SC Complete 1/2\"",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1600,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "size",
+        "v": "1/2\""
+      }
+    ]
+  },
+  {
+    "sku": "T4612A1",
+    "name": "Concealed SC Complete 3/4\"",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1700,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "size",
+        "v": "3/4\""
+      }
+    ]
+  },
+  {
+    "sku": "G5283A1",
+    "name": "Concealed SC UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 420,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  },
+  {
+    "sku": "T982CA1",
+    "name": "Exposed Flush Cock UT",
+    "category": "faucets",
+    "collection": "Claret",
+    "finish": "Chrome",
+    "price": 1150,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "flush-cock",
+      "exposed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Flush Cock"
+      },
+      {
+        "k": "installation_type",
+        "v": "Exposed"
+      }
+    ]
+  }
+]

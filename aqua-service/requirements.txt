@@ -1,0 +1,2 @@
+# Aqua service deps — see repo root for the full list.
+-r ../requirements.txt

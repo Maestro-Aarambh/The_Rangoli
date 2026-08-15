@@ -1,0 +1,196 @@
+[
+  {
+    "sku": "C867B99",
+    "name": "Glide Shower Panel",
+    "category": "showers",
+    "collection": "General",
+    "finish": "SS Brushed",
+    "price": 49100,
+    "tags": [
+      "shower",
+      "shower-panel",
+      "ss-304",
+      "brushed",
+      "thermostatic",
+      "matte-black"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Shower Panel"
+      },
+      {
+        "k": "material",
+        "v": "SS-304 Stainless Steel"
+      },
+      {
+        "k": "control_type",
+        "v": "Thermostatic"
+      },
+      {
+        "k": "diverter_ways",
+        "v": "4-Way"
+      },
+      {
+        "k": "body_jets",
+        "v": "2 Body Jets"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      },
+      {
+        "k": "hand_shower",
+        "v": "Matte Black Hand Shower"
+      },
+      {
+        "k": "spout",
+        "v": "Brass Spout"
+      }
+    ]
+  },
+  {
+    "sku": "C868B99",
+    "name": "Quest Shower Panel",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Stainless Steel",
+    "price": 32750,
+    "tags": [
+      "shower",
+      "shower-panel",
+      "ss-304",
+      "thermostatic",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Shower Panel"
+      },
+      {
+        "k": "material",
+        "v": "SS-304 Stainless Steel"
+      },
+      {
+        "k": "control_type",
+        "v": "Thermostatic"
+      },
+      {
+        "k": "diverter_ways",
+        "v": "4-Way"
+      },
+      {
+        "k": "body_jets",
+        "v": "6 Body Jets"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      },
+      {
+        "k": "hand_shower",
+        "v": "Chrome Hand Shower"
+      },
+      {
+        "k": "spout",
+        "v": "Spout"
+      }
+    ]
+  },
+  {
+    "sku": "C881699",
+    "name": "Oasis Shower Panel",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Stainless Steel",
+    "price": 32750,
+    "tags": [
+      "shower",
+      "shower-panel",
+      "ss",
+      "thermostatic",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Shower Panel"
+      },
+      {
+        "k": "material",
+        "v": "Stainless Steel"
+      },
+      {
+        "k": "control_type",
+        "v": "Thermostatic"
+      },
+      {
+        "k": "diverter_ways",
+        "v": "4-Way"
+      },
+      {
+        "k": "body_jets",
+        "v": "4 Body Jets"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      },
+      {
+        "k": "hand_shower",
+        "v": "Chrome Hand Shower"
+      },
+      {
+        "k": "spout",
+        "v": "Spout"
+      }
+    ]
+  },
+  {
+    "sku": "C869B99",
+    "name": "Lyric Shower Panel",
+    "category": "showers",
+    "collection": "General",
+    "finish": "SS Brushed",
+    "price": 26200,
+    "tags": [
+      "shower",
+      "shower-panel",
+      "ss-304",
+      "brushed",
+      "thermostatic",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Shower Panel"
+      },
+      {
+        "k": "material",
+        "v": "SS-304 Stainless Steel"
+      },
+      {
+        "k": "control_type",
+        "v": "Thermostatic"
+      },
+      {
+        "k": "diverter_ways",
+        "v": "3-Way"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      },
+      {
+        "k": "hand_shower",
+        "v": "Chrome Hand Shower"
+      },
+      {
+        "k": "spout",
+        "v": "Spout"
+      }
+    ]
+  }
+]

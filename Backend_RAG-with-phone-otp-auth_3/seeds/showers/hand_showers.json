@@ -1,0 +1,749 @@
+[
+  {
+    "sku": "T9796A1",
+    "name": "Titan 3-Flow 135mm Gun Metal + 1.5m Hose",
+    "category": "showers",
+    "collection": "Titan",
+    "finish": "Gun Metal",
+    "price": 3800,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "gun-metal",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      },
+      {
+        "k": "size",
+        "v": "135mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9795A1",
+    "name": "Titan 3-Flow 135mm Chrome + 1.5m Hose",
+    "category": "showers",
+    "collection": "Titan",
+    "finish": "Chrome",
+    "price": 3300,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      },
+      {
+        "k": "size",
+        "v": "135mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9859A1",
+    "name": "3-Mode 120mm Chrome + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 3300,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Mode"
+      },
+      {
+        "k": "size",
+        "v": "120mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T98987C",
+    "name": "Galaxy 3-Flow 264×102mm Black + 1.5m Hose",
+    "category": "showers",
+    "collection": "Galaxy",
+    "finish": "Black",
+    "price": 3200,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "black",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow"
+      },
+      {
+        "k": "size",
+        "v": "264×102mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9983A1",
+    "name": "Multiflow 100mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2850,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "Multiflow"
+      },
+      {
+        "k": "size",
+        "v": "100mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9819A1",
+    "name": "Airmix 100mm Chrome + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2850,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "airmix",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "features",
+        "v": "Airmix"
+      },
+      {
+        "k": "size",
+        "v": "100mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9865A1",
+    "name": "3-Mode 105mm Chrome + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2600,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Mode"
+      },
+      {
+        "k": "size",
+        "v": "105mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9982A1",
+    "name": "Multiflow 80mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2650,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "Multiflow"
+      },
+      {
+        "k": "size",
+        "v": "80mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9863A1",
+    "name": "4-Mode 105mm Chrome + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "4-Mode"
+      },
+      {
+        "k": "size",
+        "v": "105mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9862A1",
+    "name": "3-Mode 120mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Mode"
+      },
+      {
+        "k": "size",
+        "v": "120mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9800A1",
+    "name": "Orbit 2-Flow 135mm Chrome + 1.5m Hose",
+    "category": "showers",
+    "collection": "Orbit",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "2-Flow"
+      },
+      {
+        "k": "size",
+        "v": "135mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9981A1",
+    "name": "Single Flow 80mm Chrome + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2500,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "single-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "Single Flow"
+      },
+      {
+        "k": "size",
+        "v": "80mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9025A1",
+    "name": "Easy Cleaning + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 2150,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "easy-cleaning",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "features",
+        "v": "Easy Cleaning"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9870A1",
+    "name": "Easy Cleaning 100mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 1900,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "easy-cleaning",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "features",
+        "v": "Easy Cleaning"
+      },
+      {
+        "k": "size",
+        "v": "100mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9872A1",
+    "name": "2-Mode 110mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 1900,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "2-Mode"
+      },
+      {
+        "k": "size",
+        "v": "110mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "E8376A1",
+    "name": "Single Flow + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "single-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "Single Flow"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9902A1",
+    "name": "Single Flow 80mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 1750,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "single-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "Single Flow"
+      },
+      {
+        "k": "size",
+        "v": "80mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9866A1",
+    "name": "3-Mode 120mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 1500,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "multi-flow",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Mode"
+      },
+      {
+        "k": "size",
+        "v": "120mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9701A1",
+    "name": "Opera Stick Rain Flow",
+    "category": "showers",
+    "collection": "Opera",
+    "finish": "Chrome",
+    "price": 1450,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "stick",
+      "rain-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "shape",
+        "v": "Stick"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      }
+    ]
+  },
+  {
+    "sku": "T9946A1",
+    "name": "Sinatra Stick 30mm + 1.5m Hose",
+    "category": "showers",
+    "collection": "Sinatra",
+    "finish": "Chrome",
+    "price": 1400,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "stick",
+      "shower-kit"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "shape",
+        "v": "Stick"
+      },
+      {
+        "k": "size",
+        "v": "30mm"
+      },
+      {
+        "k": "hose_length",
+        "v": "1.5m"
+      }
+    ]
+  },
+  {
+    "sku": "T9871A1",
+    "name": "Comfort 80mm Rain Flow",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 900,
+    "tags": [
+      "shower",
+      "handheld",
+      "hand-shower",
+      "chrome",
+      "rain-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "size",
+        "v": "80mm"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      }
+    ]
+  },
+  {
+    "sku": "T99317C",
+    "name": "3-Flow Hand Shower — Rain & Mist",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Matte Black",
+    "price": 6550,
+    "tags": [
+      "shower",
+      "handheld",
+      "matte-black",
+      "black",
+      "multi-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow (Rain & Mist)"
+      }
+    ]
+  },
+  {
+    "sku": "T9931A4",
+    "name": "3-Flow Hand Shower — Rain & Mist",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 5500,
+    "tags": [
+      "shower",
+      "handheld",
+      "deep-rose-gold",
+      "rose-gold",
+      "multi-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Hand Shower"
+      },
+      {
+        "k": "flow_type",
+        "v": "3-Flow (Rain & Mist)"
+      }
+    ]
+  }
+]
