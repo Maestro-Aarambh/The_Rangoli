@@ -33,7 +33,6 @@ export default function ChatConversation({
 }) {
   const isEmbedded = variant === "embedded";
   const isPage = variant === "page";
-  const isFullBleed = isPage || isEmbedded;
 
   const chatControls = (
     <div className="flex items-center gap-1 shrink-0">
