@@ -31,10 +31,29 @@ const corsOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim())
   : defaultOrigins;
 
-/** Short CDN/browser cache for public catalog GETs only — never auth/order routes. */
+/**
+ * Routes that return per-user / admin data. These must NEVER be cached by the
+ * browser, nginx or a CDN — otherwise the admin UI reads stale data right
+ * after a save (e.g. the visibility toggle snapping back).
+ */
+const PRIVATE_PREFIXES = ['/admin', '/orders', '/account', '/auth', '/assisted', '/enquiry'];
+
+function isPrivatePath(path) {
+  return PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
+/** Short CDN/browser cache for public catalog GETs only — never auth/admin/order routes. */
 function publicCatalogCache(req, res, next) {
-  if (req.method === 'GET') {
+  if (req.method === 'GET' && !isPrivatePath(req.path)) {
     res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  }
+  next();
+}
+
+/** Explicit no-store on private routes (belt and braces). */
+function noStorePrivate(req, res, next) {
+  if (isPrivatePath(req.path)) {
+    res.set('Cache-Control', 'no-store');
   }
   next();
 }
@@ -61,6 +80,7 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use('/api', noStorePrivate);
 app.use('/api', publicCatalogCache, faucetRouter);
 app.use('/api', publicCatalogCache, showerRouter);
 app.use('/api', publicCatalogCache, basinRouter);
