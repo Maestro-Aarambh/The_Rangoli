@@ -29,8 +29,8 @@ const PIPE_TYPE_LABELS = {
 };
 
 function lineLabelForRule(r) {
-  if (r.product_type && PIPE_TYPE_LABELS[r.product_type]) {
-    return PIPE_TYPE_LABELS[r.product_type];
+  if (r.product_type) {
+    return PIPE_TYPE_LABELS[r.product_type] || r.product_type;
   }
   return r.source_collection ? LINE_LABELS[r.source_collection] || r.source_collection : null;
 }
@@ -84,7 +84,16 @@ export async function createPricingRule(req, res, next) {
       return res.status(400).json({ message: 'product_type is only valid for the pipes line.' });
     }
     if (pipeType && !PIPE_TYPE_LABELS[pipeType]) {
-      return res.status(400).json({ message: 'product_type must be PVC Pipe or CPVC Pipe.' });
+      // Any product type that really exists in the pipes line is allowed
+      // (e.g. "CPVC FITTINGS", "CPVC ELBOW"), not only PVC Pipe / CPVC Pipe.
+      const typeExists = await Product.exists({
+        source_collection: 'pipes',
+        type: pipeType,
+        is_concealed_part: { $ne: true },
+      });
+      if (!typeExists) {
+        return res.status(400).json({ message: `No pipes product has the type "${pipeType}".` });
+      }
     }
     const pct = Number(discountPercent);
     if (Number.isNaN(pct) || pct < 0 || pct > 100) {
