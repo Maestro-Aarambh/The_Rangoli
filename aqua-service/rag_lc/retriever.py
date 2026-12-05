@@ -85,6 +85,17 @@ _PRODUCT_SIGNAL_RE = re.compile(
 )
 
 
+# A material word (cpvc/upvc/pvc) alone must not make a product lookup "knowledge only".
+_MATERIAL_WORD_RE = re.compile(r"\b(?:cpvc|upvc|pvc)\b", re.I)
+# Pipe-fitting nouns / sizes that signal the customer is looking up a catalogue item.
+_FITTING_LOOKUP_RE = re.compile(
+    r"\b(?:elbows?|tees?|couplers?|couplings?|unions?|reducers?|bends?|sockets?|"
+    r"end\s*caps?|caps?|adaptors?|adapters?|nipples?|saddles?|bushes?|bushings?|"
+    r"ball\s*valves?|fittings?)\b|\b\d+\s*mm\b",
+    re.I,
+)
+
+
 def _is_knowledge_only(query: str) -> bool:
     try:
         from rag.guardrails import is_troubleshooting_howto_query
@@ -93,6 +104,13 @@ def _is_knowledge_only(query: str) -> bool:
     except Exception:
         pass
     if _KNOWLEDGE_ONLY_RE.search(query):
+        # "CPVC ELBOW 20MM": the only trigger is the material word, and the rest of the
+        # query is a fitting/size lookup -> this is a product search, not an explainer.
+        if (
+            _FITTING_LOOKUP_RE.search(query)
+            and not _KNOWLEDGE_ONLY_RE.search(_MATERIAL_WORD_RE.sub(" ", query))
+        ):
+            return False
         return not bool(_PRODUCT_SIGNAL_RE.search(query))
     return False
 
