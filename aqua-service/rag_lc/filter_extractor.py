@@ -112,6 +112,7 @@ CLASSIFICATION RULES:
 - "PVC pipe"/"PVC pipes" → source_collection=pipes, product_type="PVC Pipe"
 - "CPVC pipe"/"CPVC pipes" → source_collection=pipes, product_type="CPVC Pipe"
 - "show me pipes"/"plumbing pipes" → source_collection=pipes
+- "CPVC elbow 20mm"/"PVC tee"/"coupler"/"reducer" (a pipe fitting, with or without a size) → source_collection=pipes, query_type=product (do NOT leave product_type set unless the customer said PVC Pipe / CPVC Pipe)
 - "bathroom accessories"/"accessories" → source_collection=accessories
 - "show me Azaro products" / "Azaro faucets" → brand=Azaro, query_type=product
 - "Parryware basin mixer" → brand=Parryware when brand is explicit
@@ -172,6 +173,34 @@ _PIPE_RULES = [
     (re.compile(r"\bplumbing\s+pipes?\b", re.I), "pipes", None),
     (re.compile(r"\bpipes?\b", re.I), "pipes", None),
 ]
+
+# Plumbing fittings (elbow, tee, coupler...) live in the "pipes" line. Matched on the
+# line only (no product_type) so products with different type labels are all found.
+_FITTING_WORDS = (
+    r"elbows?|tees?|couplers?|couplings?|unions?|reducers?|bends?|sockets?|"
+    r"end\s*caps?|caps?|adaptors?|adapters?|nipples?|saddles?|bushes?|bushings?|"
+    r"ball\s*valves?|fittings?"
+)
+_FITTING_RULES = [
+    # material-qualified: "cpvc elbow", "pvc tee 25mm", "upvc coupler"
+    re.compile(rf"\b(?:cpvc|upvc|pvc)\s+(?:{_FITTING_WORDS})\b", re.I),
+    # unambiguous bare words (no bathroom-style meaning): "elbow 20mm", "reducer"
+    re.compile(r"\b(?:elbows?|reducers?|couplers?|couplings?)\b", re.I),
+]
+# Explanatory questions stay knowledge-only ("what is a cpvc elbow", "cpvc vs upvc")
+_FITTING_EDU_RE = re.compile(
+    r"\b(what\s+is|what\s+are|explain|difference|differences|why|how\s+does|how\s+do|"
+    r"which\s+is\s+better|vs\.?|versus|meaning)\b",
+    re.I,
+)
+
+
+def _infer_pipe_fitting_from_query(query: str) -> bool:
+    q = query or ""
+    if _FITTING_EDU_RE.search(q):
+        return False
+    return any(r.search(q) for r in _FITTING_RULES)
+
 
 _ACCESSORY_RULES = [
     (re.compile(r"\btowel\s+racks?\b", re.I), "accessories", "Towel Rack"),
@@ -345,6 +374,8 @@ def _normalize_filters(
         f.needs_clarification = False
 
     inferred_accessory = _infer_pipes_from_query(query)
+    if not inferred_accessory and _infer_pipe_fitting_from_query(query):
+        inferred_accessory = ("pipes", None)
     if inferred_accessory:
         coll, product_type = inferred_accessory
         f.source_collection = coll
