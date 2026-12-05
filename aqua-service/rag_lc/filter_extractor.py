@@ -373,14 +373,18 @@ def _normalize_filters(
         f.query_type = "product" if f.query_type != "both" else f.query_type
         f.needs_clarification = False
 
-    inferred_accessory = _infer_pipes_from_query(query)
-    if not inferred_accessory and _infer_pipe_fitting_from_query(query):
-        inferred_accessory = ("pipes", None)
+    fitting_query = _infer_pipe_fitting_from_query(query)
+    inferred_accessory = ("pipes", None) if fitting_query else _infer_pipes_from_query(query)
     if inferred_accessory:
         coll, product_type = inferred_accessory
         f.source_collection = coll
         if product_type:
             f.product_type = product_type
+        elif fitting_query:
+            # The classifier often guesses "CPVC Pipe" / a category that no fitting has;
+            # those are hard Mongo filters, so clear them and search the whole pipes line.
+            f.product_type = None
+            f.category_canonical = None
         f.query_type = "product" if f.query_type != "both" else f.query_type
         f.needs_clarification = False
     else:
