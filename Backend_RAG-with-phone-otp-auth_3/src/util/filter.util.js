@@ -49,21 +49,36 @@ function normalizeFilterValue(value) {
   return String(value || '').trim().replace(/\s+/g, ' ');
 }
 
+/** "Astral" beats "ASTRAL"/"astral"; mixed case beats all-lowercase. */
+function spellingScore(text) {
+  const hasLower = /[a-z]/.test(text);
+  const hasUpper = /[A-Z]/.test(text);
+  return (hasLower ? 2 : 0) + (hasLower && hasUpper ? 1 : 0);
+}
+
+/**
+ * Merge values that differ only by letter case into ONE option.
+ * Filter matching is case-insensitive, so the single option still finds every variant.
+ */
+export function mergeCaseVariants(values) {
+  const groups = new Map();
+  for (const value of values) {
+    const text = normalizeFilterValue(value);
+    if (!text) continue;
+    const key = text.toLowerCase();
+    const best = groups.get(key);
+    if (!best || spellingScore(text) > spellingScore(best)) groups.set(key, text);
+  }
+  return [...groups.values()].sort((a, b) => String(a).localeCompare(String(b)));
+}
+
 /** Non-empty top-level field values (brand, finish, collection, …). */
 export async function fieldDistinct(model, field, baseMatch = {}) {
   const values = await model.distinct(field, {
     ...baseMatch,
     [field]: { $exists: true, $nin: [null, ''] },
   });
-  const seen = new Set();
-  const merged = [];
-  for (const value of values.filter(Boolean)) {
-    const text = normalizeFilterValue(value);
-    if (!text || seen.has(text)) continue;
-    seen.add(text);
-    merged.push(text);
-  }
-  return merged.sort((a, b) => String(a).localeCompare(String(b)));
+  return mergeCaseVariants(values.filter(Boolean));
 }
 
 /**
@@ -103,15 +118,7 @@ export async function attrDistinct(model, key, baseMatch = {}) {
   const fromAttrs = result.map((r) => r._id).filter(Boolean);
   const fromField = await fieldDistinct(model, key, baseMatch);
 
-  const seen = new Set();
-  const merged = [];
-  for (const value of [...fromField, ...fromAttrs]) {
-    const text = normalizeFilterValue(value);
-    if (!text || seen.has(text)) continue;
-    seen.add(text);
-    merged.push(text);
-  }
-  return merged.sort((a, b) => String(a).localeCompare(String(b)));
+  return mergeCaseVariants([...fromField, ...fromAttrs]);
 }
 
 function whitespaceFlexibleRegex(value) {
@@ -119,6 +126,12 @@ function whitespaceFlexibleRegex(value) {
   if (!normalized) return null;
   const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`^${escaped.replace(/\s+/g, '\\s+')}$`, 'i');
+}
+
+/** Match a top-level field (brand, finish, collection) ignoring letter case: "Astral" finds "ASTRAL". */
+function fieldValueMatch(value) {
+  const re = whitespaceFlexibleRegex(value);
+  return re ? { $regex: re } : value;
 }
 
 function attrOrFieldMatchClause(key, values) {
@@ -215,7 +228,7 @@ export function collectFilterClauses(reqQuery, fieldKeys, attrKeys) {
   for (const key of fieldKeys) {
     if (!reqQuery[key]) continue;
     for (const value of queryParamList(reqQuery[key])) {
-      clauses.push({ [key]: value });
+      clauses.push({ [key]: fieldValueMatch(value) });
     }
   }
 
@@ -255,9 +268,9 @@ export function applyCatalogFilters(query, reqQuery, fieldKeys, attrKeys) {
     const values = queryParamList(reqQuery[key]);
     if (!values.length) continue;
     if (values.length === 1) {
-      andParts.push({ [key]: values[0] });
+      andParts.push({ [key]: fieldValueMatch(values[0]) });
     } else {
-      andParts.push({ $or: values.map((v) => ({ [key]: v })) });
+      andParts.push({ $or: values.map((v) => ({ [key]: fieldValueMatch(v) })) });
     }
   }
 
@@ -367,7 +380,12 @@ function productMatchesFilterEntry(entry, attrKeys) {
       ],
     };
   }
-  return { $eq: [`$${entry.id}`, entry.value] };
+  return {
+    $eq: [
+      { $toLower: { $ifNull: [`$${entry.id}`, ''] } },
+      String(entry.value ?? '').toLowerCase(),
+    ],
+  };
 }
 
 function buildFilterPriorityExpr(filterOrder, attrKeys) {

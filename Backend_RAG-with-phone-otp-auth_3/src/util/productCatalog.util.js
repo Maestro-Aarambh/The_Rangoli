@@ -3,6 +3,7 @@
  */
 
 import { getSourceLines, getSpecFieldsMap } from '../services/catalogCategory.service.js';
+import { smartCase } from './textCase.util.js';
 
 export const SOURCE_COLLECTIONS = [
   { value: 'faucets', label: 'Faucets' },
@@ -124,6 +125,7 @@ function normalizeSpecText(value) {
 }
 
 function buildAttributes(body, source) {
+  const tidy = smartCase;
   const keys = ['type', ...getSpecFieldsForSource(source)];
   const attrs = [];
   const seen = new Set();
@@ -131,7 +133,7 @@ function buildAttributes(body, source) {
     if (seen.has(key)) continue;
     seen.add(key);
     const val = body[key];
-    const normalized = normalizeSpecText(val);
+    const normalized = tidy(val);
     if (normalized) {
       attrs.push({ k: key, v: normalized });
     }
@@ -211,11 +213,14 @@ export function buildProductDocument(body, existing = null) {
   const sku = normalizeSku(body.sku ?? existing?.sku);
   const defaultFinish = source === 'pipes' ? 'N/A' : 'Chrome';
   const finishParts = mapFinish(body.finish ?? existing?.finish ?? defaultFinish);
-  const type = normalizeSpecText(body.type ?? existing?.type ?? '');
+  // All categories: one spelling per word ("CPVC Elbow 15mm"), see textCase.util.js
+  const tidy = smartCase;
+  const type = tidy(body.type ?? existing?.type ?? '');
+  const explicitCategory = body.category_canonical ?? existing?.category_canonical;
   const category = inferCategory(
     source,
     type,
-    body.category_canonical ?? existing?.category_canonical
+    explicitCategory ? smartCase(explicitCategory) : explicitCategory
   );
 
   const price = body.price != null ? parsePrice(body.price) : parsePrice(existing?.price);
@@ -223,9 +228,9 @@ export function buildProductDocument(body, existing = null) {
   const doc = {
     ...(existing ? snapshotProduct(existing) : {}),
     sku,
-    name: String(body.name ?? existing?.name ?? '').trim(),
+    name: smartCase(body.name ?? existing?.name ?? ''),
     brand: String(body.brand ?? existing?.brand ?? '').trim(),
-    collection: String(body.collection ?? existing?.collection ?? '').trim(),
+    collection: smartCase(body.collection ?? existing?.collection ?? ''),
     description: String(body.description ?? existing?.description ?? '').trim(),
     source_collection: source,
     type,
@@ -238,7 +243,7 @@ export function buildProductDocument(body, existing = null) {
   };
 
   for (const key of getSpecFieldsForSource(source)) {
-    const normalized = normalizeSpecText(body[key]);
+    const normalized = tidy(body[key]);
     if (normalized) {
       doc[key] = normalized;
     }

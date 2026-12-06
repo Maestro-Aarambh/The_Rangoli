@@ -102,8 +102,10 @@ function pickBrandRule(product, ctx) {
       && r.source_collection === coll,
   );
 
+  // Compare product types ignoring letter case: "CPVC Fittings" == "CPVC FITTINGS"
+  const typeKey = productType.toLowerCase();
   const typeSpecific = lineRules.filter(
-    (r) => r.product_type && r.product_type === productType,
+    (r) => r.product_type && String(r.product_type).trim().toLowerCase() === typeKey,
   );
   if (typeSpecific.length) return typeSpecific[0];
 

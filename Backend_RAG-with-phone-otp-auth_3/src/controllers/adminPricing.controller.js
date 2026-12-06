@@ -1,4 +1,5 @@
 import Product from '../models/product.model.js';
+import { mergeCaseVariants } from '../util/filter.util.js';
 import PricingRule from '../models/pricingRule.model.js';
 import ProductOverride from '../models/productOverride.model.js';
 import {
@@ -329,8 +330,8 @@ export async function searchPricingBrands(req, res, next) {
       brand: brandFilter,
     });
 
-    const sorted = [...new Set(brands.map((b) => String(b).trim()).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b));
+    // "Astral" and "ASTRAL" are one brand -> one entry in the picker
+    const sorted = mergeCaseVariants(brands);
 
     return res.json({ brands: sorted });
   } catch (err) {

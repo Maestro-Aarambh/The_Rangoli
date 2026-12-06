@@ -2,6 +2,7 @@ import Product from '../models/product.model.js';
 import ProductChangeLog from '../models/productChangeLog.model.js';
 import { syncProductRag } from '../services/productRag.service.js';
 import { uploadImage } from '../services/cloudinary.service.js';
+import { canonicalizeBrand } from '../util/brand.util.js';
 import {
   getSourceCollectionsForAdmin,
   getSpecFieldsMap,
@@ -163,10 +164,15 @@ export async function bulkUploadProductsCsv(req, res, next) {
 
     const note = req.body?.note?.trim() || `Bulk CSV upload (${source})`;
     const results = [];
+    const brandCache = new Map();
 
     for (const row of validation.rows) {
       const existing = existingBySku.get(normalizeSku(row.body.sku));
-      const payload = buildProductDocument(row.body, existing || null);
+      const rowBody = {
+        ...row.body,
+        brand: await canonicalizeBrand(row.body.brand, brandCache),
+      };
+      const payload = buildProductDocument(rowBody, existing || null);
       const sku = payload.sku;
 
       try {
@@ -337,7 +343,8 @@ export async function createProduct(req, res, next) {
     const { errors, price } = validateProductInput(req.body);
     if (errors.length) return res.status(400).json({ message: errors.join(' ') });
 
-    const payload = buildProductDocument({ ...req.body, price });
+    const brand = await canonicalizeBrand(req.body.brand);
+    const payload = buildProductDocument({ ...req.body, brand, price });
     const sku = payload.sku;
 
     const existing = await Product.findOne({ sku }).lean();
@@ -406,8 +413,11 @@ export async function updateProduct(req, res, next) {
 
     const before = snapshotProduct(existing);
     const existingPlain = existing.toObject();
+    const body = req.body.brand !== undefined
+      ? { ...req.body, brand: await canonicalizeBrand(req.body.brand) }
+      : req.body;
     const payload = buildProductDocument(
-      price != null ? { ...req.body, price } : req.body,
+      price != null ? { ...body, price } : body,
       existingPlain
     );
 
