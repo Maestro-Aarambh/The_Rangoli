@@ -1,4 +1,7 @@
-name: Deploy to Production
+name: Lint
+
+# Deployment is handled by Render (auto-deploys from this branch).
+# This workflow only runs the lint check.
 
 on:
   push:
@@ -29,43 +32,3 @@ jobs:
         run: |
           npm ci
           npm run lint
-
-  deploy:
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            set -e
-            cd ~/rangoli-aqua
-            git fetch origin development
-            git reset --hard origin/development
-
-            echo "Installing backend deps..."
-            cd ~/rangoli-aqua/Backend_RAG-with-phone-otp-auth_3
-            npm ci
-
-            echo "Installing & building frontend..."
-            cd ~/rangoli-aqua/Frontend_Glass_Auth
-            npm ci
-            npm run build
-
-            echo "Installing aqua-service deps..."
-            cd ~/rangoli-aqua/aqua-service
-            source venv/bin/activate
-            pip install -r ../requirements.txt
-            deactivate
-
-            echo "Restarting services..."
-            # Ensure aqua-service unit uses:
-            #   --proxy-headers --forwarded-allow-ips 127.0.0.1
-            sudo systemctl restart aqua-service
-            sudo systemctl restart rangoli-backend
-            sudo systemctl reload nginx
-
-            echo "Deploy complete."
