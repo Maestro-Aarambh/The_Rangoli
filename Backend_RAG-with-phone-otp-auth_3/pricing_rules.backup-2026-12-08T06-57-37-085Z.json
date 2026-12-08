@@ -1,0 +1,88 @@
+[
+  {
+    "_id": {
+      "$oid": "6a757099a20db00b738c4753"
+    },
+    "scope": "brand",
+    "brand": "Parryware",
+    "product_type": null,
+    "discountPercent": {
+      "$numberInt": "10"
+    },
+    "active": true,
+    "label": "",
+    "startsAt": null,
+    "endsAt": null,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1786081433090"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1786081433090"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b1452bfbbe2519cbf80789b"
+    },
+    "scope": "brand_line",
+    "brand": "ASTRAL",
+    "source_collection": "pipes",
+    "product_type": "CPVC ELBOW",
+    "discountPercent": {
+      "$numberInt": "40"
+    },
+    "active": true,
+    "label": "",
+    "startsAt": null,
+    "endsAt": null,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1796494015073"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1796629205426"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b165a82d6f065df542daff6"
+    },
+    "scope": "brand_line",
+    "brand": "Astral",
+    "source_collection": "pipes",
+    "product_type": "CPVC Tee",
+    "discountPercent": {
+      "$numberInt": "40"
+    },
+    "active": true,
+    "label": "",
+    "startsAt": null,
+    "endsAt": null,
+    "createdAt": {
+      "$date": {
+        "$numberLong": "1796627074491"
+      }
+    },
+    "updatedAt": {
+      "$date": {
+        "$numberLong": "1796627074491"
+      }
+    },
+    "__v": {
+      "$numberInt": "0"
+    }
+  }
+]

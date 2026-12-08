@@ -1,0 +1,167 @@
+[
+  {
+    "sku": "G4888A5",
+    "name": "Ultra High Flow Concealed Diverter Body",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Shiny Black",
+    "price": 7750,
+    "tags": ["faucet", "concealed-body", "shiny-black", "black", "diverter", "high-flow"],
+    "attributes": [{ "k": "flow_type", "v": "Ultra High Flow" }]
+  },
+  {
+    "sku": "G9969A5",
+    "name": "3-Inlet Concealed Diverter Body",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Shiny Black",
+    "price": 8300,
+    "tags": ["faucet", "concealed-body", "shiny-black", "black", "diverter", "3-inlet"],
+    "attributes": [{ "k": "inlet_type", "v": "3-Inlet" }]
+  },
+  {
+    "sku": "G9002A5",
+    "name": "Concealed Body Basin Mixer",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Shiny Black",
+    "price": 6750,
+    "tags": ["faucet", "concealed-body", "shiny-black", "black", "basin-mixer"],
+    "attributes": [{ "k": "type", "v": "Basin Mixer" }]
+  },
+  {
+    "sku": "G5052A5",
+    "name": "Concealed Stop Cock Body 1/2\"",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Shiny Black",
+    "price": 2700,
+    "tags": ["faucet", "concealed-body", "shiny-black", "black", "stop-cock"],
+    "attributes": [{ "k": "size", "v": "1/2\"" }]
+  },
+  {
+    "sku": "G5053A5",
+    "name": "Concealed Stop Cock Body 3/4\"",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Shiny Black",
+    "price": 2700,
+    "tags": ["faucet", "concealed-body", "shiny-black", "black", "stop-cock"],
+    "attributes": [{ "k": "size", "v": "3/4\"" }]
+  },
+  {
+    "sku": "G4888A4",
+    "name": "Ultra High Flow Concealed Diverter Body",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 6450,
+    "tags": ["faucet", "concealed-body", "deep-rose-gold", "rose-gold", "diverter", "high-flow"],
+    "attributes": [{ "k": "flow_type", "v": "Ultra High Flow" }]
+  },
+  {
+    "sku": "G9969A4",
+    "name": "3-Inlet Concealed Diverter Body",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 6900,
+    "tags": ["faucet", "concealed-body", "deep-rose-gold", "rose-gold", "diverter", "3-inlet"],
+    "attributes": [{ "k": "inlet_type", "v": "3-Inlet" }]
+  },
+  {
+    "sku": "G9002A4",
+    "name": "Concealed Body Basin Mixer",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 5650,
+    "tags": ["faucet", "concealed-body", "deep-rose-gold", "rose-gold", "basin-mixer"],
+    "attributes": [{ "k": "type", "v": "Basin Mixer" }]
+  },
+  {
+    "sku": "G5052A4",
+    "name": "Concealed Stop Cock Body 1/2\"",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 2250,
+    "tags": ["faucet", "concealed-body", "deep-rose-gold", "rose-gold", "stop-cock"],
+    "attributes": [{ "k": "size", "v": "1/2\"" }]
+  },
+  {
+    "sku": "G5053A4",
+    "name": "Concealed Stop Cock Body 3/4\"",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Deep Rose Gold",
+    "price": 2250,
+    "tags": ["faucet", "concealed-body", "deep-rose-gold", "rose-gold", "stop-cock"],
+    "attributes": [{ "k": "size", "v": "3/4\"" }]
+  },
+  {
+    "sku": "G48887C",
+    "name": "Ultra High Flow Concealed Diverter Body",
+    "category": "faucets",
+    "collection": "General",
+    "subcategory": "concealed bodies",
+    "finish": "Matte Black",
+    "price": 5600,
+    "tags": ["faucet", "concealed-body", "matte-black", "black", "diverter", "high-flow"],
+    "attributes": [{ "k": "flow_type", "v": "Ultra High Flow" }]
+  },
+  {
+    "sku": "G99697C",
+    "name": "3-Inlet Concealed Diverter Body",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Matte Black",
+    "price": 6000,
+    "tags": ["faucet", "concealed-body", "matte-black", "black", "diverter", "3-inlet"],
+    "attributes": [{ "k": "inlet_type", "v": "3-Inlet" }]
+  },
+  {
+    "sku": "G90027C",
+    "name": "Concealed Body Basin Mixer",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Matte Black",
+    "price": 4900,
+    "tags": ["faucet", "concealed-body", "matte-black", "black", "basin-mixer"],
+    "attributes": [{ "k": "type", "v": "Basin Mixer" }]
+  },
+  {
+    "sku": "G50527C",
+    "name": "Concealed Stop Cock Body 1/2\"",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Matte Black",
+    "price": 1950,
+    "tags": ["faucet", "concealed-body", "matte-black", "black", "stop-cock"],
+    "attributes": [{ "k": "size", "v": "1/2\"" }]
+  },
+  {
+    "sku": "G50537C",
+    "name": "Concealed Stop Cock Body 3/4\"",
+    "category": "faucets",
+    "subcategory": "concealed bodies",
+    "collection": "General",
+    "finish": "Matte Black",
+    "price": 1950,
+    "tags": ["faucet", "concealed-body", "matte-black", "black", "stop-cock"],
+    "attributes": [{ "k": "size", "v": "3/4\"" }]
+  }
+]

@@ -1,0 +1,782 @@
+[
+  {
+    "sku": "T132DA1, G5814A1",
+    "name": "Single Lever Basin Mixer",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 4500,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "single-lever"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "handle_type",
+        "v": "Single Lever"
+      }
+    ]
+  },
+  {
+    "sku": "T1346A1, G5846A1",
+    "name": "Tall Body Basin Mixer",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 6000,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "G5876A1",
+    "name": "Wall Mount Basin Mixer UT",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2650,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "wall-mount"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G5815A1",
+    "name": "Centre Hole Basin Mixer",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 4400,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "centre-hole"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Centre Hole"
+      }
+    ]
+  },
+  {
+    "sku": "T1315A1",
+    "name": "Centre Hole Basin Mixer",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 4400,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "centre-hole"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Basin Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Centre Hole"
+      }
+    ]
+  },
+  {
+    "sku": "T131SA1, G5801A1",
+    "name": "Pillar Cock Medium",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1900,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "size",
+        "v": "Medium"
+      }
+    ]
+  },
+  {
+    "sku": "T131MA1",
+    "name": "Swan Neck Pillar Cock",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2150,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "swan-neck"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "neck_type",
+        "v": "Swan Neck"
+      }
+    ]
+  },
+  {
+    "sku": "T1342A1, G5864A1",
+    "name": "Tall Body Pillar",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 3100,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "tall-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Tall Body"
+      }
+    ]
+  },
+  {
+    "sku": "T1303A1",
+    "name": "Swan Neck Pillar Cock",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "swan-neck"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "neck_type",
+        "v": "Swan Neck"
+      }
+    ]
+  },
+  {
+    "sku": "G5803A1",
+    "name": "Swan Neck Pillar Cock",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "pillar-cock",
+      "swan-neck"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Pillar Cock"
+      },
+      {
+        "k": "neck_type",
+        "v": "Swan Neck"
+      }
+    ]
+  },
+  {
+    "sku": "T1372A1, G5807A1",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1400,
+    "tags": [
+      "faucet",
+      "basin",
+      "chrome",
+      "angle-valve"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      }
+    ]
+  },
+  {
+    "sku": "G5850A1",
+    "name": "Concealed Diverter UT",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1650,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  },
+  {
+    "sku": "G5886A1",
+    "name": "Ultra High Flow Diverter UT",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1800,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "high-flow"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "flow_type",
+        "v": "Ultra High Flow"
+      }
+    ]
+  },
+  {
+    "sku": "G5884A1",
+    "name": "3-Inlet Diverter UT",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1800,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "diverter",
+      "3-inlet"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Diverter"
+      },
+      {
+        "k": "inlet_type",
+        "v": "3-Inlet"
+      }
+    ]
+  },
+  {
+    "sku": "T1354A1, G5816A1",
+    "name": "Wall Mixer 2-in-1",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 7000,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "2-in-1"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "2-in-1"
+      }
+    ]
+  },
+  {
+    "sku": "T1317A1, G5817A1",
+    "name": "Wall Mixer 3-in-1",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 7600,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "3-in-1"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "3-in-1"
+      }
+    ]
+  },
+  {
+    "sku": "G5841A1",
+    "name": "Non-Telephonic Wall Mixer",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 4450,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "wall-mixer",
+      "non-telephonic"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Mixer"
+      },
+      {
+        "k": "configuration",
+        "v": "Non-Telephonic"
+      }
+    ]
+  },
+  {
+    "sku": "T1327A1",
+    "name": "Wall Spout",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1650,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout"
+      }
+    ]
+  },
+  {
+    "sku": "T1328A1",
+    "name": "Wall Spout with Diverter",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2300,
+    "tags": [
+      "faucet",
+      "bath",
+      "chrome",
+      "spout",
+      "diverter"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wall Spout with Diverter"
+      }
+    ]
+  },
+  {
+    "sku": "T1335A1, G5835A1",
+    "name": "Sink Mixer WM",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 4950,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-mixer",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Mixer"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "T1321A1, G5821A1",
+    "name": "Sink Cock WM",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2250,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-cock",
+      "wall-mounted"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Cock"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      }
+    ]
+  },
+  {
+    "sku": "G5823A1",
+    "name": "Sink Cock Long Spout WM",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2450,
+    "tags": [
+      "faucet",
+      "kitchen",
+      "chrome",
+      "sink-cock",
+      "wall-mounted",
+      "long-spout"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Sink Cock"
+      },
+      {
+        "k": "mounting_type",
+        "v": "Wall Mounted"
+      },
+      {
+        "k": "spout_type",
+        "v": "Long Spout"
+      }
+    ]
+  },
+  {
+    "sku": "T1370A1, G5804A1",
+    "name": "Bib Cock",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1400,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      }
+    ]
+  },
+  {
+    "sku": "T1371A1, G5806A1",
+    "name": "Long Body Bib Cock",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1700,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "long-body"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "body_type",
+        "v": "Long Body"
+      }
+    ]
+  },
+  {
+    "sku": "T1381A1",
+    "name": "Two Way Bib Cock",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2400,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "G5834A1",
+    "name": "Two Way Bib Cock",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2250,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "bib-cock",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Bib Cock"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "T1343A1",
+    "name": "Two Way Angle Valve",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2250,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "angle-valve",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "G5843A1",
+    "name": "Two Way Angle Valve",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 2150,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "angle-valve",
+      "two-way"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Angle Valve"
+      },
+      {
+        "k": "configuration",
+        "v": "Two Way"
+      }
+    ]
+  },
+  {
+    "sku": "T1311A1",
+    "name": "Concealed SC Complete 1/2\"",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1700,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "size",
+        "v": "1/2\""
+      }
+    ]
+  },
+  {
+    "sku": "T1312A1",
+    "name": "Concealed SC Complete 3/4\"",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1850,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "size",
+        "v": "3/4\""
+      }
+    ]
+  },
+  {
+    "sku": "G5851A1",
+    "name": "Concealed SC UT",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 470,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "stop-cock",
+      "concealed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Stop Cock"
+      },
+      {
+        "k": "installation_type",
+        "v": "Concealed"
+      }
+    ]
+  },
+  {
+    "sku": "T982PA1",
+    "name": "Exposed Flush Cock UT",
+    "category": "faucets",
+    "collection": "Praseo",
+    "finish": "Chrome",
+    "price": 1150,
+    "tags": [
+      "faucet",
+      "utility",
+      "chrome",
+      "flush-cock",
+      "exposed"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Flush Cock"
+      },
+      {
+        "k": "installation_type",
+        "v": "Exposed"
+      }
+    ]
+  }
+]

@@ -1,0 +1,811 @@
+/**
+ * Theme tokens — white, gray, chrome, black, water blue only (no purple).
+ * Applied via html[data-theme="…"].
+ */
+
+/* ── Shared defaults (glass) ─────────────────────────────────────────────── */
+:root,
+[data-theme="glass"] {
+  --theme-brand: #5a8fa8;
+  --theme-brand-dark: #3d6d82;
+  --theme-brand-light: #8eb4c8;
+  --theme-ink: #1a1918;
+  --theme-muted: #454b50;
+  --theme-muted-light: #5c6369;
+  --theme-surface: rgba(255, 255, 255, 0.22);
+  --theme-canvas: rgba(255, 255, 255, 0.55);
+  --theme-line: rgba(255, 255, 255, 0.48);
+  --theme-line-dark: rgba(180, 190, 198, 0.45);
+  --theme-body-bg: #e4eaef;
+  --theme-body-image:
+    radial-gradient(ellipse 80% 50% at 12% 0%, rgba(90, 143, 168, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 65% 45% at 88% 12%, rgba(192, 192, 192, 0.35) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(168, 200, 216, 0.2) 0%, transparent 48%),
+    linear-gradient(165deg, #f0f4f7 0%, #e8eef2 45%, #dfe6eb 100%);
+  --theme-surface-backdrop: blur(14px) saturate(160%);
+  --theme-canvas-backdrop: blur(20px) saturate(175%);
+  --theme-card-backdrop: blur(10px) saturate(150%);
+  --theme-panel-bg: rgba(255, 255, 255, 0.58);
+  --theme-panel-backdrop: blur(22px) saturate(180%);
+  --theme-panel-border: rgba(255, 255, 255, 0.62);
+  --theme-panel-shadow: 0 8px 32px rgba(26, 25, 24, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --theme-card-bg: rgba(255, 255, 255, 0.38);
+  --theme-dropdown-bg: rgba(255, 255, 255, 0.94);
+  --theme-dropdown-backdrop: blur(28px) saturate(190%);
+  --theme-dropdown-border: rgba(61, 109, 130, 0.28);
+  --theme-dropdown-shadow:
+    0 16px 48px rgba(26, 45, 55, 0.14),
+    0 2px 8px rgba(26, 45, 55, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --theme-dropdown-link: #3d454c;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-control-border: rgba(61, 109, 130, 0.5);
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: rgba(255, 255, 255, 0.45);
+  --theme-control-track: rgba(90, 143, 168, 0.22);
+  --theme-separator: rgba(90, 143, 168, 0.28);
+  --theme-radius: 0px;
+  --theme-scrollbar-track: rgba(255, 255, 255, 0.15);
+  --theme-scrollbar-thumb: rgba(90, 143, 168, 0.75);
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-bg: var(--theme-panel-bg);
+  --theme-chat-fab-color: var(--theme-brand-dark);
+  --theme-chat-fab-border: var(--theme-panel-border);
+  --theme-chat-fab-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-backdrop: var(--theme-panel-backdrop);
+  --theme-chat-fab-radius: 9999px;
+  --theme-chat-fab-badge: var(--theme-brand);
+}
+
+/* ── Original (Frontend_V1 warm showroom) ────────────────────────────────── */
+[data-theme="original"] {
+  --theme-brand: #9a7b4f;
+  --theme-brand-dark: #7a6240;
+  --theme-brand-light: #c4a574;
+  --theme-muted: #5a5550;
+  --theme-muted-light: #6e6a65;
+  --theme-surface: #faf8f5;
+  --theme-canvas: #ffffff;
+  --theme-line: #e5e0d8;
+  --theme-line-dark: #d4cec4;
+  --theme-body-bg: #faf8f5;
+  --theme-body-image: none;
+  --theme-surface-backdrop: none;
+  --theme-canvas-backdrop: none;
+  --theme-card-backdrop: none;
+  --theme-panel-bg: rgba(255, 255, 255, 0.92);
+  --theme-panel-backdrop: blur(8px);
+  --theme-panel-border: #e5e0d8;
+  --theme-panel-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  --theme-card-bg: #f5f3f0;
+  --theme-dropdown-bg: #ffffff;
+  --theme-dropdown-backdrop: none;
+  --theme-dropdown-border: #e5e0d8;
+  --theme-dropdown-shadow: 0 10px 32px rgba(26, 25, 24, 0.1);
+  --theme-dropdown-link: #6e6a65;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-control-border: #c4b8a8;
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: #ffffff;
+  --theme-control-track: #e5e0d8;
+  --theme-separator: #d4cec4;
+  --theme-scrollbar-track: #faf8f5;
+  --theme-scrollbar-thumb: #9a7b4f;
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-backdrop: none;
+}
+
+/* ── Liquid glass — flowing wet lens, slightly bluer than glass ──────────── */
+[data-theme="liquid-glass"] {
+  --theme-brand: #4a8fad;
+  --theme-brand-dark: #357088;
+  --theme-brand-light: #7eb4cc;
+  --theme-ink: #1a1918;
+  --theme-muted: #454b50;
+  --theme-muted-light: #5c6369;
+  --theme-surface: rgba(255, 255, 255, 0.08);
+  --theme-canvas: rgba(255, 255, 255, 0.22);
+  --theme-line: rgba(255, 255, 255, 0.55);
+  --theme-line-dark: rgba(74, 143, 173, 0.48);
+  --theme-body-bg: #cce0ea;
+  --theme-body-image:
+    radial-gradient(ellipse 90% 70% at 15% 12%, rgba(255, 255, 255, 0.8) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 58% at 88% 22%, rgba(190, 220, 235, 0.55) 0%, transparent 48%),
+    radial-gradient(ellipse 70% 52% at 42% 92%, rgba(120, 180, 210, 0.38) 0%, transparent 52%),
+    radial-gradient(ellipse 58% 42% at 78% 68%, rgba(200, 230, 245, 0.45) 0%, transparent 54%),
+    radial-gradient(ellipse 50% 38% at 25% 55%, rgba(160, 210, 235, 0.3) 0%, transparent 50%),
+    linear-gradient(132deg, #e4f0f6 0%, #cce0ec 25%, #b8d4e4 50%, #c8dfea 75%, #dceaf2 100%);
+  --theme-surface-backdrop: blur(30px) saturate(220%) brightness(1.07);
+  --theme-canvas-backdrop: blur(48px) saturate(245%) brightness(1.1);
+  --theme-card-backdrop: blur(36px) saturate(235%) brightness(1.06);
+  --theme-panel-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(180, 220, 240, 0.1) 38%,
+    rgba(255, 255, 255, 0.03) 55%,
+    rgba(200, 230, 245, 0.18) 100%
+  );
+  --theme-panel-backdrop: blur(56px) saturate(270%) brightness(1.14);
+  --theme-panel-border: rgba(255, 255, 255, 0.75);
+  --theme-panel-shadow:
+    0 16px 52px rgba(40, 90, 120, 0.11),
+    inset 0 2px 1px rgba(255, 255, 255, 0.94),
+    inset 0 -3px 8px rgba(74, 143, 173, 0.1);
+  --theme-card-bg: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(190, 225, 240, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  --theme-dropdown-bg: rgba(255, 255, 255, 0.94);
+  --theme-dropdown-backdrop: blur(48px) saturate(250%) brightness(1.08);
+  --theme-dropdown-border: rgba(53, 112, 138, 0.3);
+  --theme-dropdown-shadow:
+    0 22px 60px rgba(40, 90, 120, 0.15),
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(74, 143, 173, 0.1);
+  --theme-dropdown-link: #3d454c;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-control-border: rgba(53, 112, 138, 0.52);
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: rgba(255, 255, 255, 0.38);
+  --theme-control-track: rgba(74, 143, 173, 0.26);
+  --theme-separator: rgba(74, 143, 173, 0.32);
+  --theme-radius: 16px;
+  --theme-scrollbar-track: rgba(255, 255, 255, 0.12);
+  --theme-scrollbar-thumb: rgba(74, 143, 173, 0.8);
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-radius: 16px;
+}
+
+/* ── Clay morphism ─────────────────────────────────────────────────────── */
+[data-theme="clay"] {
+  --theme-brand: #6a909e;
+  --theme-brand-dark: #4f737d;
+  --theme-brand-light: #94b4be;
+  --theme-surface: #eef2f4;
+  --theme-canvas: #f8fafb;
+  --theme-line: #c8d2d8;
+  --theme-line-dark: #a8b4bc;
+  --theme-body-bg: #e6ecef;
+  --theme-body-image:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(168, 200, 216, 0.25) 0%, transparent 60%);
+  --theme-surface-backdrop: none;
+  --theme-canvas-backdrop: none;
+  --theme-card-backdrop: none;
+  --theme-panel-bg: #f4f7f9;
+  --theme-panel-backdrop: none;
+  --theme-panel-border: #d0d8dc;
+  --theme-panel-shadow:
+    8px 8px 20px rgba(163, 177, 185, 0.35),
+    -6px -6px 16px rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --theme-card-bg: #f0f4f6;
+  --theme-dropdown-bg: #f8fafb;
+  --theme-dropdown-backdrop: none;
+  --theme-dropdown-border: #d0d8dc;
+  --theme-dropdown-shadow:
+    8px 8px 24px rgba(163, 177, 185, 0.35),
+    -4px -4px 14px rgba(255, 255, 255, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  --theme-dropdown-link: #5c6369;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-control-border: #9eb0b8;
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: #f4f7f9;
+  --theme-control-track: #d8e0e4;
+  --theme-separator: #c8d2d8;
+  --theme-control-radius: 6px;
+  --theme-dropdown-radius: 20px;
+  --theme-radius: 20px;
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-radius: 20px;
+  --theme-chat-fab-backdrop: none;
+}
+
+[data-theme="clay"] .theme-panel,
+[data-theme="clay"] .theme-panel-strong,
+[data-theme="clay"] .theme-dropdown,
+[data-theme="clay"] .mobile-drawer-panel,
+[data-theme="clay"] .filter-checkbox,
+[data-theme="clay"] .filter-pill,
+[data-theme="clay"] .rounded-2xl {
+  border-radius: var(--theme-radius);
+}
+
+/* ── Skeuomorphism — chrome & depth ────────────────────────────────────── */
+[data-theme="skeuomorphism"] {
+  --theme-brand: #708090;
+  --theme-brand-dark: #4a5560;
+  --theme-brand-light: #a8b4bc;
+  --theme-surface: #e8eaec;
+  --theme-canvas: linear-gradient(180deg, #f8f9fa 0%, #e4e6e8 100%);
+  --theme-line: #b8bcc0;
+  --theme-body-bg: #d4d8dc;
+  --theme-body-image:
+    linear-gradient(180deg, #e2e6ea 0%, #c8cdd2 100%);
+  --theme-surface-backdrop: none;
+  --theme-canvas-backdrop: none;
+  --theme-card-backdrop: none;
+  --theme-panel-bg: linear-gradient(180deg, #fafbfc 0%, #e0e4e8 50%, #d0d4d8 100%);
+  --theme-panel-backdrop: none;
+  --theme-panel-border: #a0a8b0;
+  --theme-panel-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.15);
+  --theme-card-bg: linear-gradient(145deg, #f5f6f7, #dfe2e5);
+  --theme-dropdown-bg: linear-gradient(180deg, #fcfdfe 0%, #eef1f4 100%);
+  --theme-dropdown-backdrop: none;
+  --theme-dropdown-border: #a0a8b0;
+  --theme-dropdown-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 8px 24px rgba(0, 0, 0, 0.18);
+  --theme-dropdown-link: #4a5560;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+}
+
+[data-theme="skeuomorphism"] .theme-panel {
+  background: linear-gradient(180deg, #fcfdfe 0%, #e8ebee 45%, #d8dce0 100%);
+}
+
+/* ── Neo brutalism ─────────────────────────────────────────────────────── */
+[data-theme="neo-brutalism"] {
+  --theme-brand: #1a1918;
+  --theme-brand-dark: #0d0d0d;
+  --theme-brand-light: #4a4a4a;
+  --theme-surface: #f5f5f5;
+  --theme-canvas: #ffffff;
+  --theme-line: #1a1918;
+  --theme-line-dark: #1a1918;
+  --theme-body-bg: #e8e8e8;
+  --theme-body-image: none;
+  --theme-surface-backdrop: none;
+  --theme-canvas-backdrop: none;
+  --theme-card-backdrop: none;
+  --theme-panel-bg: #ffffff;
+  --theme-panel-backdrop: none;
+  --theme-panel-border: #1a1918;
+  --theme-panel-shadow: 4px 4px 0 #1a1918;
+  --theme-card-bg: #ffffff;
+  --theme-dropdown-bg: #ffffff;
+  --theme-dropdown-backdrop: none;
+  --theme-dropdown-border: #1a1918;
+  --theme-dropdown-shadow: 4px 4px 0 #1a1918;
+  --theme-dropdown-link: #1a1918;
+  --theme-dropdown-link-hover: #5a8fa8;
+  --theme-accent-water: #5a8fa8;
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-radius: 0px;
+  --theme-chat-fab-color: #1a1918;
+  --theme-chat-fab-badge: #5a8fa8;
+}
+
+[data-theme="neo-brutalism"] .theme-panel {
+  border-width: 2px;
+  box-shadow: 4px 4px 0 #1a1918;
+}
+
+[data-theme="neo-brutalism"] .border-line {
+  border-color: #1a1918 !important;
+  border-width: 2px;
+}
+
+[data-theme="neo-brutalism"] .chat-bubble-fab {
+  border-width: 2px;
+}
+
+/* ── Neomorphism — soft extruded surfaces (distinct from clay) ──────────── */
+[data-theme="neomorphism"] {
+  --theme-brand: #6b8fa8;
+  --theme-brand-dark: #4a7088;
+  --theme-brand-light: #94b4c8;
+  --theme-surface: #e4e9f0;
+  --theme-canvas: #ecf0f5;
+  --theme-line: #d1d9e6;
+  --theme-line-dark: #b8c4d4;
+  --theme-body-bg: #e4e9f0;
+  --theme-body-image:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255, 255, 255, 0.7) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 90% 100%, rgba(180, 195, 210, 0.35) 0%, transparent 50%);
+  --theme-surface-backdrop: none;
+  --theme-canvas-backdrop: none;
+  --theme-card-backdrop: none;
+  --theme-panel-bg: #e4e9f0;
+  --theme-panel-backdrop: none;
+  --theme-panel-border: #e4e9f0;
+  --theme-panel-shadow:
+    10px 10px 24px rgba(163, 177, 198, 0.55),
+    -10px -10px 24px rgba(255, 255, 255, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --theme-card-bg: #e4e9f0;
+  --theme-dropdown-bg: #ecf0f5;
+  --theme-dropdown-backdrop: none;
+  --theme-dropdown-border: #e4e9f0;
+  --theme-dropdown-shadow:
+    12px 12px 28px rgba(163, 177, 198, 0.5),
+    -8px -8px 20px rgba(255, 255, 255, 0.9);
+  --theme-dropdown-link: #5c6369;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-control-border: #c8d2de;
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: #e4e9f0;
+  --theme-control-track: #d1d9e6;
+  --theme-separator: #c8d2de;
+  --theme-control-radius: 14px;
+  --theme-dropdown-radius: 16px;
+  --theme-radius: 16px;
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: none;
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-radius: 16px;
+  --theme-chat-fab-backdrop: none;
+}
+
+[data-theme="neomorphism"] .theme-panel,
+[data-theme="neomorphism"] .theme-dropdown,
+[data-theme="neomorphism"] .mobile-drawer-panel,
+[data-theme="neomorphism"] .elevation-card,
+[data-theme="neomorphism"] .filter-checkbox,
+[data-theme="neomorphism"] .filter-pill {
+  border-radius: var(--theme-radius);
+  box-shadow:
+    8px 8px 20px rgba(163, 177, 198, 0.45),
+    -6px -6px 18px rgba(255, 255, 255, 0.92);
+}
+
+[data-theme="neomorphism"] .theme-panel-strong {
+  box-shadow:
+    6px 6px 16px rgba(163, 177, 198, 0.4),
+    -4px -4px 14px rgba(255, 255, 255, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ── Maximalism — rich layers, pattern, bold contrast ──────────────────── */
+[data-theme="maximalism"] {
+  --theme-brand: #9a7b4f;
+  --theme-brand-dark: #7a6240;
+  --theme-brand-light: #c4a574;
+  --theme-accent-water: #5a8fa8;
+  --theme-surface: #faf8f5;
+  --theme-canvas: #ffffff;
+  --theme-line: #1a1918;
+  --theme-line-dark: #1a1918;
+  --theme-body-bg: #f5f0e8;
+  --theme-body-image:
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 18px,
+      rgba(154, 123, 79, 0.04) 18px,
+      rgba(154, 123, 79, 0.04) 19px
+    ),
+    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(90, 143, 168, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 45% at 95% 90%, rgba(154, 123, 79, 0.18) 0%, transparent 50%),
+    linear-gradient(165deg, #faf8f5 0%, #f0ebe3 45%, #e8eef2 100%);
+  --theme-surface-backdrop: none;
+  --theme-canvas-backdrop: none;
+  --theme-card-backdrop: none;
+  --theme-panel-bg: #ffffff;
+  --theme-panel-backdrop: none;
+  --theme-panel-border: #1a1918;
+  --theme-panel-shadow:
+    0 0 0 1px rgba(26, 25, 24, 0.08),
+    4px 4px 0 #9a7b4f,
+    8px 8px 0 rgba(90, 143, 168, 0.35);
+  --theme-card-bg: #ffffff;
+  --theme-dropdown-bg: #ffffff;
+  --theme-dropdown-backdrop: none;
+  --theme-dropdown-border: #1a1918;
+  --theme-dropdown-shadow: 4px 4px 0 #9a7b4f, 8px 8px 0 rgba(90, 143, 168, 0.3);
+  --theme-dropdown-link: #1a1918;
+  --theme-dropdown-link-hover: #5a8fa8;
+  --theme-control-border: #1a1918;
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: #ffffff;
+  --theme-control-track: #e5e0d8;
+  --theme-separator: #1a1918;
+  --theme-radius: 0px;
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: none;
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-radius: 0px;
+}
+
+[data-theme="maximalism"] .theme-panel {
+  border-width: 2px;
+}
+
+[data-theme="maximalism"] .elevation-card {
+  border: 2px solid #1a1918;
+  box-shadow: 3px 3px 0 #9a7b4f;
+}
+
+/* ── Bento grid — clean tiles, rounded modules ─────────────────────────── */
+[data-theme="bento-grid"] {
+  --theme-brand: #4a849c;
+  --theme-brand-dark: #356878;
+  --theme-brand-light: #7aadc4;
+  --theme-surface: #f7f9fb;
+  --theme-canvas: #ffffff;
+  --theme-line: #e2e8ee;
+  --theme-line-dark: #c5d0da;
+  --theme-body-bg: #f3f6f9;
+  --theme-body-image:
+    radial-gradient(circle at 50% 50%, rgba(90, 143, 168, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(226, 232, 238, 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(226, 232, 238, 0.55) 1px, transparent 1px),
+    linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+  --theme-body-bg-size: 20px 20px, 80px 80px, 80px 80px, auto;
+  --theme-surface-backdrop: none;
+  --theme-canvas-backdrop: none;
+  --theme-card-backdrop: none;
+  --theme-panel-bg: rgba(255, 255, 255, 0.94);
+  --theme-panel-backdrop: blur(10px) saturate(140%);
+  --theme-panel-border: #e2e8ee;
+  --theme-panel-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 8px 24px rgba(26, 45, 55, 0.05);
+  --theme-card-bg: #ffffff;
+  --theme-shadow-card:
+    0 0 0 1px rgba(226, 232, 238, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 10px 28px rgba(26, 45, 55, 0.07);
+  --theme-shadow-popover:
+    0 0 0 1px rgba(226, 232, 238, 0.9),
+    0 16px 48px rgba(26, 45, 55, 0.1);
+  --theme-dropdown-bg: #ffffff;
+  --theme-dropdown-backdrop: blur(12px) saturate(150%);
+  --theme-dropdown-border: #e2e8ee;
+  --theme-dropdown-shadow: var(--theme-shadow-popover);
+  --theme-dropdown-link: #3d454c;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-control-border: #d0dae2;
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: #ffffff;
+  --theme-control-track: #eef2f6;
+  --theme-separator: #e2e8ee;
+  --theme-control-radius: 12px;
+  --theme-dropdown-radius: 14px;
+  --theme-radius: 18px;
+  --theme-bento-gap: 0.875rem;
+  --theme-bento-accent: rgba(74, 132, 156, 0.85);
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-radius: 18px;
+}
+
+[data-theme="bento-grid"] nav.theme-panel-strong {
+  border-bottom-color: #e2e8ee;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 6px 20px rgba(26, 45, 55, 0.04);
+}
+
+[data-theme="bento-grid"] .theme-panel,
+[data-theme="bento-grid"] .theme-dropdown,
+[data-theme="bento-grid"] .mobile-drawer-panel,
+[data-theme="bento-grid"] .elevation-card,
+[data-theme="bento-grid"] .rounded-2xl {
+  border-radius: var(--theme-radius);
+}
+
+[data-theme="bento-grid"] .flow-section {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+[data-theme="bento-grid"] .flow-eyeline {
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--theme-bento-accent),
+    rgba(74, 132, 156, 0.15) 55%,
+    transparent
+  );
+}
+
+/* ── Spatial UI — layered depth, floating surfaces ─────────────────────── */
+[data-theme="spatial-ui"] {
+  --theme-brand: #3d6d82;
+  --theme-brand-dark: #2a5568;
+  --theme-brand-light: #5a8fa8;
+  --theme-surface: rgba(255, 255, 255, 0.62);
+  --theme-canvas: rgba(255, 255, 255, 0.82);
+  --theme-line: rgba(255, 255, 255, 0.55);
+  --theme-line-dark: rgba(61, 109, 130, 0.35);
+  --theme-body-bg: #b8ccd8;
+  --theme-body-image:
+    radial-gradient(ellipse 70% 55% at 18% 8%, rgba(255, 255, 255, 0.75) 0%, transparent 58%),
+    radial-gradient(ellipse 55% 45% at 88% 18%, rgba(140, 190, 215, 0.35) 0%, transparent 52%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(42, 85, 104, 0.18) 0%, transparent 55%),
+    linear-gradient(175deg, #dce8ef 0%, #c4d4de 42%, #a8bcc8 100%);
+  --theme-surface-backdrop: blur(16px) saturate(165%);
+  --theme-canvas-backdrop: blur(22px) saturate(175%);
+  --theme-card-backdrop: blur(18px) saturate(170%);
+  --theme-panel-bg: rgba(255, 255, 255, 0.72);
+  --theme-panel-backdrop: blur(32px) saturate(185%);
+  --theme-panel-border: rgba(255, 255, 255, 0.72);
+  --theme-panel-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85) inset,
+    0 2px 4px rgba(26, 45, 55, 0.05),
+    0 14px 36px rgba(26, 45, 55, 0.1),
+    0 32px 64px rgba(42, 85, 104, 0.12);
+  --theme-card-bg: rgba(255, 255, 255, 0.58);
+  --theme-shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.75) inset,
+    0 4px 12px rgba(26, 45, 55, 0.07),
+    0 18px 40px rgba(42, 85, 104, 0.11);
+  --theme-shadow-popover:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 12px 32px rgba(26, 45, 55, 0.12),
+    0 28px 56px rgba(42, 85, 104, 0.16);
+  --theme-dropdown-bg: rgba(255, 255, 255, 0.88);
+  --theme-dropdown-backdrop: blur(32px) saturate(190%);
+  --theme-dropdown-border: rgba(255, 255, 255, 0.75);
+  --theme-dropdown-shadow: var(--theme-shadow-popover);
+  --theme-dropdown-link: #3d454c;
+  --theme-dropdown-link-hover: #1a1918;
+  --theme-control-border: rgba(61, 109, 130, 0.38);
+  --theme-control-border-hover: var(--theme-brand-dark);
+  --theme-control-bg: rgba(255, 255, 255, 0.52);
+  --theme-control-track: rgba(90, 143, 168, 0.22);
+  --theme-separator: rgba(90, 143, 168, 0.22);
+  --theme-control-radius: 12px;
+  --theme-dropdown-radius: 14px;
+  --theme-radius: 16px;
+  --theme-nav-inset: 0.625rem;
+  --theme-nav-radius: 16px;
+  --theme-spatial-lift: 0 24px 48px rgba(42, 85, 104, 0.14);
+  --theme-drawer-bg: var(--theme-panel-bg);
+  --theme-drawer-backdrop: var(--theme-panel-backdrop);
+  --theme-drawer-border: var(--theme-panel-border);
+  --theme-drawer-shadow: var(--theme-panel-shadow);
+  --theme-chat-fab-radius: 16px;
+}
+
+[data-theme="spatial-ui"] body::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 28% at 22% 32%, rgba(255, 255, 255, 0.55) 0%, transparent 68%),
+    radial-gradient(ellipse 32% 24% at 78% 62%, rgba(120, 175, 205, 0.28) 0%, transparent 65%);
+  animation: spatial-ambient-a 18s ease-in-out infinite alternate;
+}
+
+[data-theme="spatial-ui"] body::after {
+  content: "";
+  position: fixed;
+  inset: -30%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 30% at 68% 22%, rgba(200, 230, 245, 0.35) 0%, transparent 66%),
+    radial-gradient(ellipse 36% 26% at 12% 78%, rgba(255, 255, 255, 0.28) 0%, transparent 62%);
+  animation: spatial-ambient-b 24s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes spatial-ambient-a {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(2%, 3%) scale(1.04); }
+}
+
+@keyframes spatial-ambient-b {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-2%, -2%) scale(1.03); }
+}
+
+[data-theme="spatial-ui"] .theme-panel,
+[data-theme="spatial-ui"] .theme-dropdown,
+[data-theme="spatial-ui"] .mobile-drawer-panel {
+  border-radius: var(--theme-radius);
+}
+
+[data-theme="spatial-ui"] nav.theme-panel-strong {
+  top: var(--theme-nav-inset);
+  left: max(0.75rem, 1.25vw);
+  right: max(0.75rem, 1.25vw);
+  width: auto;
+  border-radius: var(--theme-nav-radius);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 6px 20px rgba(26, 45, 55, 0.08),
+    0 22px 52px rgba(42, 85, 104, 0.14);
+}
+
+[data-theme="spatial-ui"] .theme-panel-strong,
+[data-theme="spatial-ui"] .theme-aisle-card,
+[data-theme="spatial-ui"] .theme-product-tile {
+  position: relative;
+}
+
+[data-theme="spatial-ui"] .theme-panel-strong::before,
+[data-theme="spatial-ui"] .theme-aisle-card::before,
+[data-theme="spatial-ui"] .theme-product-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="spatial-ui"] .flow-section {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+[data-theme="spatial-ui"] .flow-eyeline {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.85),
+    rgba(90, 143, 168, 0.45) 40%,
+    transparent
+  );
+  opacity: 0.9;
+}
+
+/* ── Liquid glass — motion, caustics, specular sweep ─────────────────────── */
+
+[data-theme="liquid-glass"] body {
+  background-size: 420% 420%;
+  animation: liquid-flow 16s ease-in-out infinite;
+}
+
+[data-theme="liquid-glass"] body::before {
+  content: "";
+  position: fixed;
+  inset: -30%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 30% at 25% 35%, rgba(255, 255, 255, 0.65) 0%, transparent 70%),
+    radial-gradient(ellipse 35% 26% at 70% 55%, rgba(160, 210, 235, 0.5) 0%, transparent 68%),
+    radial-gradient(ellipse 30% 22% at 50% 80%, rgba(120, 185, 220, 0.35) 0%, transparent 65%);
+  animation: liquid-caustic-a 9s ease-in-out infinite alternate;
+}
+
+[data-theme="liquid-glass"] body::after {
+  content: "";
+  position: fixed;
+  inset: -35%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 34% at 65% 25%, rgba(200, 235, 250, 0.5) 0%, transparent 68%),
+    radial-gradient(ellipse 38% 28% at 18% 68%, rgba(140, 195, 225, 0.4) 0%, transparent 64%),
+    radial-gradient(ellipse 32% 24% at 85% 85%, rgba(255, 255, 255, 0.35) 0%, transparent 62%);
+  animation: liquid-caustic-b 13s ease-in-out infinite alternate-reverse;
+}
+
+/* Liquid surface effects — panels & mega menu only (not portaled theme switcher) */
+[data-theme="liquid-glass"] .theme-panel,
+[data-theme="liquid-glass"] .mega-menu-shell {
+  border-radius: var(--theme-radius);
+  background-size: 280% 280%;
+  animation: liquid-panel-shift 10s ease-in-out infinite;
+}
+
+[data-theme="liquid-glass"] .theme-panel,
+[data-theme="liquid-glass"] .mega-menu-shell {
+  overflow: hidden;
+}
+
+/* Drawer: themed glass panel — no shift animation */
+[data-theme="liquid-glass"] .mobile-drawer-panel {
+  border-radius: var(--theme-radius) 0 0 var(--theme-radius);
+  animation: none;
+  background-size: 100% 100%;
+}
+
+[data-theme="liquid-glass"] .mobile-drawer-panel--left {
+  border-radius: 0 var(--theme-radius) var(--theme-radius) 0;
+}
+
+/* Full-width navbar: flat edges, no specular streak, no shifting bg */
+[data-theme="liquid-glass"] nav.theme-panel-strong {
+  border-radius: 0;
+  background-size: 100% 100%;
+  animation: none;
+  overflow: visible;
+}
+
+/* Specular sweep on panels/cards only — not navbar dropdowns */
+[data-theme="liquid-glass"] .theme-panel::before {
+  content: "";
+  position: absolute;
+  inset: -60% -100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    102deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.55) 47%,
+    rgba(180, 225, 245, 0.25) 50%,
+    rgba(255, 255, 255, 0.15) 53%,
+    transparent 62%
+  );
+  animation: liquid-specular-sweep 6s ease-in-out infinite;
+}
+
+[data-theme="liquid-glass"] nav .theme-dropdown::before,
+[data-theme="liquid-glass"] .theme-switcher-menu::before {
+  display: none;
+}
+
+[data-theme="liquid-glass"] .bg-gray-50,
+[data-theme="liquid-glass"] .bg-canvas,
+[data-theme="liquid-glass"] .bg-white {
+  border-radius: var(--theme-radius);
+  background-size: 240% 240%;
+  animation: liquid-card-shift 12s ease-in-out infinite;
+}
+
+[data-theme="liquid-glass"] .chat-bubble-fab {
+  border-radius: var(--theme-chat-fab-radius, var(--theme-radius));
+  overflow: hidden;
+  background-size: 280% 280%;
+  animation: liquid-panel-shift 10s ease-in-out infinite;
+}
+
+@keyframes liquid-flow {
+  0%, 100% { background-position: 0% 35%; }
+  25% { background-position: 100% 0%; }
+  50% { background-position: 60% 100%; }
+  75% { background-position: 0% 70%; }
+}
+
+@keyframes liquid-caustic-a {
+  0% { transform: translate(0%, 0%) scale(1) rotate(0deg); opacity: 0.6; }
+  100% { transform: translate(8%, 6%) scale(1.12) rotate(3deg); opacity: 1; }
+}
+
+@keyframes liquid-caustic-b {
+  0% { transform: translate(0%, 0%) scale(1) rotate(0deg); opacity: 0.5; }
+  100% { transform: translate(-7%, 9%) scale(1.1) rotate(-4deg); opacity: 0.95; }
+}
+
+@keyframes liquid-panel-shift {
+  0%, 100% { background-position: 0% 40%; }
+  33% { background-position: 100% 0%; }
+  66% { background-position: 50% 100%; }
+}
+
+@keyframes liquid-card-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes liquid-specular-sweep {
+  0%, 100% { transform: translateX(-35%) skewX(-8deg); opacity: 0.35; }
+  50% { transform: translateX(35%) skewX(-8deg); opacity: 0.9; }
+}

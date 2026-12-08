@@ -1,0 +1,306 @@
+/**
+ * UX design system — signifiers, hierarchy, spacing, states.
+ * Works with theme tokens in themes.css.
+ */
+
+/* ── Semantic colors (functional, not decorative) ──────────────────────── */
+:root,
+[data-theme="glass"] {
+  --theme-success: #2d6a4f;
+  --theme-success-bg: rgba(45, 106, 79, 0.1);
+  --theme-warning: #92680a;
+  --theme-warning-bg: rgba(146, 104, 10, 0.1);
+  --theme-error: #b42318;
+  --theme-error-bg: rgba(180, 35, 24, 0.08);
+  --theme-info: var(--theme-brand);
+  --theme-shadow-card: 0 2px 16px rgba(26, 25, 24, 0.06);
+  --theme-shadow-popover: 0 16px 48px rgba(26, 45, 55, 0.12);
+  --theme-focus-ring: rgba(90, 143, 168, 0.45);
+}
+
+/* ── Typography scale (6 sizes) + pro header polish ────────────────────── */
+.text-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.text-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+.text-body {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.text-caption {
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.text-price {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--theme-brand-dark);
+  letter-spacing: -0.01em;
+}
+
+.text-price-lg {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--theme-brand-dark);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.text-inactive {
+  color: var(--theme-muted-light);
+  opacity: 0.85;
+}
+
+/* ── Elevation (soft shadows — content first) ──────────────────────────── */
+.elevation-card {
+  box-shadow: var(--theme-shadow-card);
+}
+
+.elevation-popover {
+  box-shadow: var(--theme-shadow-popover);
+}
+
+/* ── Aqua full-page chat — one flat surface (no stacked panels) ─────────── */
+.aqua-page,
+.aqua-page .aqua-page-footer,
+.aqua-page-nav {
+  background: var(--theme-canvas) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.aqua-page .aqua-composer {
+  background: color-mix(in srgb, var(--theme-surface) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-line) 28%, transparent);
+}
+
+.aqua-page .aqua-starter-prompt {
+  background: color-mix(in srgb, var(--theme-surface) 40%, transparent);
+  box-shadow: none;
+}
+
+[data-theme="liquid-glass"] .aqua-page,
+[data-theme="liquid-glass"] .aqua-page .bg-canvas,
+[data-theme="liquid-glass"] .aqua-page .bg-surface,
+[data-theme="liquid-glass"] .aqua-page-nav {
+  border-radius: 0 !important;
+  animation: none !important;
+  background-size: 100% 100% !important;
+}
+
+[data-theme="neomorphism"] .aqua-page .aqua-starter-prompt,
+[data-theme="neomorphism"] .aqua-page .aqua-composer {
+  box-shadow: none;
+}
+
+[data-theme="spatial-ui"] nav.aqua-page-nav {
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+/* ── Hero: progressive gradient (not flat dim) ─────────────────────────── */
+.hero-gradient-overlay {
+  background: linear-gradient(
+    105deg,
+    rgba(26, 25, 24, 0.72) 0%,
+    rgba(26, 25, 24, 0.35) 38%,
+    rgba(26, 25, 24, 0.08) 62%,
+    rgba(26, 25, 24, 0.45) 100%
+  );
+}
+
+.hero-gradient-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(26, 25, 24, 0.75) 0%,
+    rgba(26, 25, 24, 0.2) 45%,
+    transparent 100%
+  );
+}
+
+/* Mobile hero — stronger bottom scrim only (no full-screen dim) for headline legibility */
+@media (max-width: 1023px) {
+  .hero-gradient-bottom--mobile {
+    background: linear-gradient(
+      to top,
+      rgba(26, 25, 24, 0.88) 0%,
+      rgba(26, 25, 24, 0.55) 32%,
+      rgba(26, 25, 24, 0.12) 58%,
+      transparent 100%
+    );
+  }
+}
+
+/* Category aisle cards — fixed aspect + bottom scrim for legible captions */
+.aisle-card-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  min-height: 15.5rem;
+  touch-action: pan-y;
+}
+
+@media (min-width: 640px) {
+  .aisle-card-shell {
+    aspect-ratio: 16 / 10;
+    min-height: 17rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .aisle-card-shell {
+    aspect-ratio: auto;
+    min-height: 26.25rem;
+    height: 100%;
+  }
+}
+
+.aisle-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.38) 38%,
+    rgba(0, 0, 0, 0.08) 62%,
+    transparent 100%
+  );
+}
+
+.theme-aisle-caption {
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.theme-aisle-caption h3,
+.theme-aisle-caption p,
+.theme-aisle-caption .contextual-reveal {
+  color: inherit;
+}
+
+/* ── Nav ghost links (affordance: hover + active + focus) ──────────────── */
+.nav-ghost-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--theme-ink) 78%, transparent);
+  border-bottom: 2px solid transparent;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.nav-ghost-link:hover {
+  color: var(--theme-ink);
+  background: color-mix(in srgb, var(--theme-brand) 8%, transparent);
+}
+
+.nav-ghost-link:active {
+  background: color-mix(in srgb, var(--theme-brand) 14%, transparent);
+  transform: scale(0.98);
+}
+
+.nav-ghost-link:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: 2px;
+}
+
+.nav-ghost-link--active {
+  color: var(--theme-ink);
+  border-bottom-color: var(--theme-brand);
+  background: color-mix(in srgb, var(--theme-brand) 10%, transparent);
+}
+
+/* ── Interactive press feedback ──────────────────────────────────────── */
+.ui-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ── Focus ring (forms, cards, buttons) ──────────────────────────────── */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Filter pill pressed state ───────────────────────────────────────── */
+.filter-pill:active:not(.filter-pill--active) {
+  transform: scale(0.97);
+  background: color-mix(in srgb, var(--theme-brand) 6%, transparent);
+}
+
+.filter-pill--active {
+  background: color-mix(in srgb, var(--theme-brand) 12%, transparent);
+  font-weight: 500;
+}
+
+/* ── Loading / status regions ────────────────────────────────────────── */
+.ui-loading-pulse {
+  animation: ui-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ui-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.status-error {
+  color: var(--theme-error);
+  background: var(--theme-error-bg);
+  border: 1px solid color-mix(in srgb, var(--theme-error) 25%, transparent);
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+
+.status-success {
+  color: var(--theme-success);
+  background: var(--theme-success-bg);
+}
+
+.text-error {
+  color: var(--theme-error);
+}
+
+@keyframes admin-order-notify-shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.admin-order-notify-progress {
+  animation-name: admin-order-notify-shrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-order-notify-progress {
+    animation: none;
+    width: 100%;
+  }
+}

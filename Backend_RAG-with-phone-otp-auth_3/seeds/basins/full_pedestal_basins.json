@@ -1,0 +1,340 @@
+[
+  {
+    "sku": "C8872_C8873",
+    "name": "Sepia Wash Basin with Full Pedestal (Long)",
+    "category": "basins",
+    "collection": "Sepia",
+    "finish": "White",
+    "price": 5550,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "sepia",
+      "long-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "dimensions",
+        "v": "565×420×175mm"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full / Long Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C8872"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C8873"
+      }
+    ]
+  },
+  {
+    "sku": "C8984_C8991",
+    "name": "Sepia S Wash Basin with Full Pedestal (Long)",
+    "category": "basins",
+    "collection": "Sepia",
+    "finish": "White",
+    "price": 4850,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "sepia-s",
+      "long-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full / Long Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C8984"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C8991"
+      }
+    ]
+  },
+  {
+    "sku": "C041C_C0383",
+    "name": "Glory Wash Basin with Full Pedestal",
+    "category": "basins",
+    "collection": "Glory",
+    "finish": "White",
+    "price": 4850,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "glory"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C041C"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0383"
+      }
+    ]
+  },
+  {
+    "sku": "C042I_C0324",
+    "name": "Craven N Wash Basin with Novel Full Pedestal (Long)",
+    "category": "basins",
+    "collection": "Craven",
+    "finish": "White",
+    "price": 4700,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "craven-n",
+      "novel-pedestal",
+      "long-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full / Long Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042I"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0324 Novel Long"
+      }
+    ]
+  },
+  {
+    "sku": "C042N_C0324",
+    "name": "Novel Plus Wash Basin with Novel Full Pedestal (Long)",
+    "category": "basins",
+    "collection": "Novel",
+    "finish": "White",
+    "price": 4350,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "novel-plus",
+      "novel-pedestal",
+      "long-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full / Long Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042N"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0324 Novel Long"
+      }
+    ]
+  },
+  {
+    "sku": "C042Q_C0325",
+    "name": "Cooper Wash Basin with Star Full Pedestal",
+    "category": "basins",
+    "collection": "Cooper",
+    "finish": "White",
+    "price": 4300,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "cooper",
+      "star-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042Q"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0325 Star"
+      }
+    ]
+  },
+  {
+    "sku": "C0471_C0325",
+    "name": "Indus Wash Basin with Star Full Pedestal",
+    "category": "basins",
+    "collection": "Indus",
+    "finish": "White",
+    "price": 4250,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "indus",
+      "star-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C0471"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0325 Star"
+      }
+    ]
+  },
+  {
+    "sku": "C0472_C0325",
+    "name": "Indus Wash Basin with Star Full Pedestal",
+    "category": "basins",
+    "collection": "Indus",
+    "finish": "White",
+    "price": 4250,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "indus",
+      "star-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C0472"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0325 Star"
+      }
+    ]
+  },
+  {
+    "sku": "C8660_C8693",
+    "name": "Tejas Wash Basin with Tejas Full Pedestal",
+    "category": "basins",
+    "collection": "Tejas",
+    "finish": "White",
+    "price": 4250,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "tejas"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C8660"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C8693 Tejas"
+      }
+    ]
+  },
+  {
+    "sku": "C042P_C0325",
+    "name": "Kolar Sumo Wash Basin with Star Full Pedestal",
+    "category": "basins",
+    "collection": "Kolar",
+    "finish": "White",
+    "price": 4200,
+    "tags": [
+      "basin",
+      "pedestal-basin",
+      "full-pedestal",
+      "kolar-sumo",
+      "star-pedestal"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Wash Basin with Full Pedestal"
+      },
+      {
+        "k": "model",
+        "v": "Kolar Sumo"
+      },
+      {
+        "k": "pedestal_type",
+        "v": "Full Pedestal"
+      },
+      {
+        "k": "basin_sku",
+        "v": "C042P"
+      },
+      {
+        "k": "pedestal_sku",
+        "v": "C0325 Star"
+      }
+    ]
+  }
+]

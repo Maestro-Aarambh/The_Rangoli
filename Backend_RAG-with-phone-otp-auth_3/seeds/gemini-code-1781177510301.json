@@ -1,0 +1,128 @@
+[
+  {
+    "sku": "T2365A4",
+    "name": "Single Lever Basin Mixer",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 8850,
+    "tags": ["faucet", "basin", "deep-rose-gold", "rose-gold", "mixer", "single-lever"],
+    "attributes": [
+      { "k": "type", "v": "Basin Mixer" },
+      { "k": "handle_type", "v": "Single Lever" }
+    ]
+  },
+  {
+    "sku": "T2346A4",
+    "name": "Tall Body Basin Mixer",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 11650,
+    "tags": ["faucet", "basin", "deep-rose-gold", "rose-gold", "mixer", "tall-body"],
+    "attributes": [
+      { "k": "type", "v": "Basin Mixer" },
+      { "k": "body_type", "v": "Tall Body" }
+    ]
+  },
+  {
+    "sku": "T2376A4",
+    "name": "Wall Mount Basin Mixer UT",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 7050,
+    "tags": ["faucet", "basin", "deep-rose-gold", "rose-gold", "mixer", "wall-mount"],
+    "attributes": [
+      { "k": "type", "v": "Basin Mixer" },
+      { "k": "mounting_type", "v": "Wall Mount" }
+    ]
+  },
+  {
+    "sku": "T2301A4",
+    "name": "Pillar Cock",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 4500,
+    "tags": ["faucet", "basin", "deep-rose-gold", "rose-gold", "pillar-cock"],
+    "attributes": [
+      { "k": "type", "v": "Pillar Cock" }
+    ]
+  },
+  {
+    "sku": "T2307A4",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 2800,
+    "tags": ["faucet", "basin", "deep-rose-gold", "rose-gold", "angle-valve"],
+    "attributes": [
+      { "k": "type", "v": "Angle Valve" }
+    ]
+  },
+  {
+    "sku": "T2385A4",
+    "name": "Ultra High Flow Diverter UT",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 3600,
+    "tags": ["faucet", "bath", "deep-rose-gold", "rose-gold", "diverter", "high-flow"],
+    "attributes": [
+      { "k": "type", "v": "Diverter" },
+      { "k": "flow_type", "v": "Ultra High Flow" }
+    ]
+  },
+  {
+    "sku": "T2327A4",
+    "name": "Wall Spout",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 3150,
+    "tags": ["faucet", "bath", "deep-rose-gold", "rose-gold", "spout"],
+    "attributes": [
+      { "k": "type", "v": "Wall Spout" }
+    ]
+  },
+  {
+    "sku": "T2328A4",
+    "name": "Wall Spout with Diverter",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 3750,
+    "tags": ["faucet", "bath", "deep-rose-gold", "rose-gold", "spout", "diverter"],
+    "attributes": [
+      { "k": "type", "v": "Wall Spout with Diverter" }
+    ]
+  },
+  {
+    "sku": "T2306A4",
+    "name": "Long Body Bib Cock",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 3750,
+    "tags": ["faucet", "utility", "deep-rose-gold", "rose-gold", "bib-cock", "long-body"],
+    "attributes": [
+      { "k": "type", "v": "Bib Cock" },
+      { "k": "body_type", "v": "Long Body" }
+    ]
+  },
+  {
+    "sku": "T2311A4",
+    "name": "Concealed Stop Cock UT",
+    "category": "faucets",
+    "collection": "Quattro",
+    "finish": "Deep Rose Gold",
+    "price": 1600,
+    "tags": ["faucet", "utility", "deep-rose-gold", "rose-gold", "stop-cock", "concealed"],
+    "attributes": [
+      { "k": "type", "v": "Stop Cock" },
+      { "k": "installation_type", "v": "Concealed" }
+    ]
+  }
+]

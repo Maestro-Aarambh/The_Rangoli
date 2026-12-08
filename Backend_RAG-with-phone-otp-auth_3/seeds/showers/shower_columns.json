@@ -1,0 +1,94 @@
+[
+  {
+    "sku": "T9959A1",
+    "name": "Serenity Square Shower Column",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 32250,
+    "tags": [
+      "shower",
+      "shower-column",
+      "thermostatic",
+      "square",
+      "child-lock",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Shower Column"
+      },
+      {
+        "k": "control_type",
+        "v": "Thermostatic"
+      },
+      {
+        "k": "diverter_ways",
+        "v": "3-Way"
+      },
+      {
+        "k": "safety_features",
+        "v": "Child Lock"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      },
+      {
+        "k": "shape",
+        "v": "Square"
+      },
+      {
+        "k": "includes",
+        "v": "Hand Shower, Spout"
+      }
+    ]
+  },
+  {
+    "sku": "T9958A1",
+    "name": "Serenity Round Shower Column",
+    "category": "showers",
+    "collection": "General",
+    "finish": "Chrome",
+    "price": 30050,
+    "tags": [
+      "shower",
+      "shower-column",
+      "thermostatic",
+      "round",
+      "child-lock",
+      "chrome"
+    ],
+    "attributes": [
+      {
+        "k": "type",
+        "v": "Shower Column"
+      },
+      {
+        "k": "control_type",
+        "v": "Thermostatic"
+      },
+      {
+        "k": "diverter_ways",
+        "v": "3-Way"
+      },
+      {
+        "k": "safety_features",
+        "v": "Child Lock"
+      },
+      {
+        "k": "overhead_flow",
+        "v": "Rain"
+      },
+      {
+        "k": "shape",
+        "v": "Round"
+      },
+      {
+        "k": "includes",
+        "v": "Hand Shower, Spout"
+      }
+    ]
+  }
+]

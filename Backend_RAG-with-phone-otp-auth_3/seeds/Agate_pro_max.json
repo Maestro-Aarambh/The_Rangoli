@@ -1,0 +1,116 @@
+[
+  {
+    "sku": "G3602A1",
+    "name": "Pillar Cock",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 2300,
+    "tags": ["faucet", "basin", "chrome", "pillar-cock"],
+    "attributes": [
+      { "k": "type", "v": "Pillar Cock" }
+    ]
+  },
+  {
+    "sku": "G3642A1",
+    "name": "Tall Body Pillar Cock",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 3050,
+    "tags": ["faucet", "basin", "chrome", "pillar-cock", "tall-body"],
+    "attributes": [
+      { "k": "type", "v": "Pillar Cock" },
+      { "k": "body_type", "v": "Tall Body" }
+    ]
+  },
+  {
+    "sku": "G3607A1",
+    "name": "Angle Valve",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 1500,
+    "tags": ["faucet", "basin", "chrome", "angle-valve"],
+    "attributes": [
+      { "k": "type", "v": "Angle Valve" }
+    ]
+  },
+  {
+    "sku": "G3616A1",
+    "name": "Wall Mixer 2-in-1",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 8100,
+    "tags": ["faucet", "bath", "chrome", "wall-mixer", "2-in-1"],
+    "attributes": [
+      { "k": "type", "v": "Wall Mixer" },
+      { "k": "configuration", "v": "2-in-1" }
+    ]
+  },
+  {
+    "sku": "G3617A1",
+    "name": "Wall Mixer 3-in-1",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 8600,
+    "tags": ["faucet", "bath", "chrome", "wall-mixer", "3-in-1"],
+    "attributes": [
+      { "k": "type", "v": "Wall Mixer" },
+      { "k": "configuration", "v": "3-in-1" }
+    ]
+  },
+  {
+    "sku": "G3635A1",
+    "name": "Sink Mixer WM",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 5650,
+    "tags": ["faucet", "kitchen", "chrome", "sink-mixer", "wall-mounted"],
+    "attributes": [
+      { "k": "type", "v": "Sink Mixer" },
+      { "k": "mounting_type", "v": "Wall Mounted" }
+    ]
+  },
+  {
+    "sku": "G3621A1",
+    "name": "Sink Cock WM",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 2650,
+    "tags": ["faucet", "kitchen", "chrome", "sink-cock", "wall-mounted"],
+    "attributes": [
+      { "k": "type", "v": "Sink Cock" },
+      { "k": "mounting_type", "v": "Wall Mounted" }
+    ]
+  },
+  {
+    "sku": "G3604A1",
+    "name": "Bib Cock",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 2100,
+    "tags": ["faucet", "utility", "chrome", "bib-cock"],
+    "attributes": [
+      { "k": "type", "v": "Bib Cock" }
+    ]
+  },
+  {
+    "sku": "G3634A1",
+    "name": "Two Way Bib Cock",
+    "category": "faucets",
+    "collection": "Agate Pro Max",
+    "finish": "Chrome",
+    "price": 2850,
+    "tags": ["faucet", "utility", "chrome", "bib-cock", "two-way"],
+    "attributes": [
+      { "k": "type", "v": "Bib Cock" },
+      { "k": "configuration", "v": "Two Way" }
+    ]
+  }
+]
