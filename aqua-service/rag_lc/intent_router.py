@@ -35,9 +35,16 @@ IntentName = Literal[
 CONFIDENCE_FLOOR = 0.55
 
 _SHORT_MSG_RE = re.compile(r"^\s*\S+(?:\s+\S+){0,9}\s*$")  # <= 10 tokens
+# Pipes & fittings - the showroom sells these but the router didn't know them.
+_FITTING_TERMS = (
+    r"cpvc|pvc|upvc|ppr|swr|elbow|tee|socket|coupler|coupling|union|bend|reducer|"
+    r"end\s*cap|nipple|adaptor|adapter|fitting|fittings|valve|clamp"
+)
+_FITTING_RE = re.compile(rf"\b({_FITTING_TERMS})\b", re.I)
+
 _PRODUCT_NOUN_RE = re.compile(
     r"\b(basin|mixer|faucet|tap|shower|wc|toilet|commode|pipe|accessory|"
-    r"towel|cistern|pedestal)\b",
+    r"towel|cistern|pedestal|" + _FITTING_TERMS + r")\b",
     re.I,
 )
 
@@ -89,7 +96,13 @@ RULES:
 9. Clear multi-word product search can be "continue" (normal pipeline) with high confidence
 10. Never map "sure" after "explore other basin options" to affirm_advice
 11. Never map "show me my cart" / "cart contents" to cart (that adds a product)
-12. clarify_question must be ONE short question; match English / Hinglish / Hindi to the user
+12. clarify_question must be ONE short question, written ONLY in the language named in
+    "Reply language" in the human message (english = plain English, no Hindi words)
+13. The showroom also sells pipes and fittings (PVC/CPVC/UPVC pipes, elbows, tees, sockets,
+    end caps, couplers, valves, traps...). Any message naming such an item, or asking about
+    stock / availability / price / size of a product, is a product search -> product_browse
+    or continue with high confidence. NEVER clarify just because you don't recognise a
+    product name; the catalogue search will handle it.
 
 Return structured fields only."""
 
@@ -101,7 +114,8 @@ _PROMPT = ChatPromptTemplate.from_messages([
         "Last assistant message (truncated):\n{last_assistant}\n\n"
         "Heuristic last-offer label (may be wrong): {offer_hint}\n\n"
         "Pending finish-relax offer active: {pending_relax}\n\n"
-        "Sticky prefs: {profile_summary}\n",
+        "Sticky prefs: {profile_summary}\n\n"
+        "Reply language (for clarify_question): {language}\n",
     ),
 ])
 
@@ -152,6 +166,10 @@ def should_run_intent_router(
         return False
     if session_profile and session_profile.get("pending_relax_offer"):
         return True
+    # A message that names a pipe/fitting (e.g. "do you have cpvc elbow 15mm in stock")
+    # is a product search - go straight to the catalogue pipeline, not the router.
+    if _FITTING_RE.search(q) and len(q.split()) >= 3:
+        return False
     if _SHORT_MSG_RE.match(q):
         return True
     last = _last_assistant_snippet(history, limit=400)
@@ -225,6 +243,12 @@ def _heuristic_intent(
     return TurnIntent(intent="continue", confidence=0.5, reason="fallback_continue")
 
 
+def _reply_language(query: str, history: list | None) -> str:
+    from rag.language import detect_reply_language
+
+    return detect_reply_language(query, history)
+
+
 def route_turn_intent(
     query: str,
     history: list | None = None,
@@ -245,6 +269,7 @@ def route_turn_intent(
             "offer_hint": offer_hint,
             "pending_relax": "yes" if pending else "no",
             "profile_summary": _profile_summary(session_profile),
+            "language": _reply_language(query, history),
         })
         if not isinstance(result, TurnIntent):
             result = TurnIntent.model_validate(result)
@@ -287,12 +312,19 @@ def route_turn_intent(
 
 
 def clarify_reply_for_language(query: str, history: list | None, question: str | None) -> str:
-    from rag.language import detect_reply_language
+    """Use the router's clarify question only if it is in the customer's language.
+
+    The router LLM sometimes answers in Hinglish to an English customer; in that case
+    fall back to the fixed template for the detected language.
+    """
+    from rag.language import _text_style, detect_reply_language
 
     q = (question or "").strip()
     lang = detect_reply_language(query, history)
     if q:
-        return q
+        q_lang = _text_style(q) or "english"
+        if q_lang == lang:
+            return q
     if lang == "hindi":
         return "थोड़ा साफ़ करें — क्या दूसरे प्रोडक्ट/फ़िनिश दिखाऊँ, या कुछ और मदद चाहिए?"
     if lang == "hinglish":
