@@ -1,6 +1,8 @@
 import Product from '../models/product.model.js';
 import { mergeCaseVariants } from '../util/filter.util.js';
 import PricingRule from '../models/pricingRule.model.js';
+import { canonicalizeBrand } from '../util/brand.util.js';
+import { normKey } from '../util/ruleMatch.util.js';
 import ProductOverride from '../models/productOverride.model.js';
 import {
   getSourceCollectionsForAdmin,
@@ -29,9 +31,51 @@ const PIPE_TYPE_LABELS = {
   'CPVC Pipe': 'CPVC Pipes',
 };
 
+const PIPE_TYPE_LABELS_BY_KEY = Object.fromEntries(
+  Object.entries(PIPE_TYPE_LABELS).map(([type, label]) => [normKey(type), label]),
+);
+
+function pipeTypeLabel(type) {
+  return PIPE_TYPE_LABELS_BY_KEY[normKey(type)] || type;
+}
+
+/** Best spelling among case variants: mixed case beats ALL CAPS beats lower-case. */
+function spellingScore(text) {
+  const hasLower = /[a-z]/.test(text);
+  const hasUpper = /[A-Z]/.test(text);
+  return (hasLower ? 2 : 0) + (hasLower && hasUpper ? 1 : 0);
+}
+
+function bestSpelling(spellings) {
+  const counts = new Map();
+  for (const s of spellings) {
+    const t = String(s ?? '').trim().replace(/\s+/g, ' ');
+    if (t) counts.set(t, (counts.get(t) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => spellingScore(b[0]) - spellingScore(a[0]) || b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] || '';
+}
+
+/** The catalogue's own spelling of a pipes product type (any casing in, one spelling out), or null. */
+async function canonicalPipeType(raw) {
+  const key = normKey(raw);
+  if (!key) return null;
+  const rows = await Product.aggregate([
+    { $match: { source_collection: 'pipes', is_concealed_part: { $ne: true }, type: { $type: 'string' } } },
+    { $addFields: { _typeKey: { $toLower: { $trim: { input: '$type' } } } } },
+    { $match: { _typeKey: key } },
+    { $group: { _id: '$type', count: { $sum: 1 } } },
+  ]);
+  const spelled = bestSpelling(rows.flatMap((r) => Array(r.count).fill(r._id)));
+  if (spelled) return spelled;
+  // fall back to the two well-known types even if the catalogue has none right now
+  const known = Object.keys(PIPE_TYPE_LABELS).find((t) => normKey(t) === key);
+  return known || null;
+}
+
 function lineLabelForRule(r) {
   if (r.product_type) {
-    return PIPE_TYPE_LABELS[r.product_type] || r.product_type;
+    return pipeTypeLabel(r.product_type);
   }
   return r.source_collection ? LINE_LABELS[r.source_collection] || r.source_collection : null;
 }
@@ -60,7 +104,10 @@ function serializeRule(doc) {
 
 export async function listPricingRules(req, res, next) {
   try {
-    const rules = await PricingRule.find({}).sort({ brand: 1, scope: 1, source_collection: 1 }).lean();
+    const rules = await PricingRule.find({})
+      .collation({ locale: 'en', strength: 2 })
+      .sort({ brand: 1, scope: 1, source_collection: 1, product_type: 1 })
+      .lean();
     return res.json({ rules: rules.map(serializeRule) });
   } catch (err) {
     next(err);
@@ -77,23 +124,19 @@ export async function createPricingRule(req, res, next) {
     if (!brand?.trim()) {
       return res.status(400).json({ message: 'brand is required.' });
     }
-    if (scope === 'brand_line' && !SOURCE_LINES.includes(source_collection)) {
+    const coll = String(source_collection || '').trim().toLowerCase();
+    if (scope === 'brand_line' && !SOURCE_LINES.includes(coll)) {
       return res.status(400).json({ message: 'source_collection required for brand_line scope.' });
     }
-    const pipeType = product_type?.trim() || null;
-    if (pipeType && source_collection !== 'pipes') {
+    const wantsType = String(product_type || '').trim();
+    if (wantsType && coll !== 'pipes') {
       return res.status(400).json({ message: 'product_type is only valid for the pipes line.' });
     }
-    if (pipeType && !PIPE_TYPE_LABELS[pipeType]) {
-      // Any product type that really exists in the pipes line is allowed
-      // (e.g. "CPVC FITTINGS", "CPVC ELBOW"), not only PVC Pipe / CPVC Pipe.
-      const typeExists = await Product.exists({
-        source_collection: 'pipes',
-        type: pipeType,
-        is_concealed_part: { $ne: true },
-      });
-      if (!typeExists) {
-        return res.status(400).json({ message: `No pipes product has the type "${pipeType}".` });
+    let pipeType = null;
+    if (scope === 'brand_line' && wantsType) {
+      pipeType = await canonicalPipeType(wantsType);
+      if (!pipeType) {
+        return res.status(400).json({ message: `No pipes product has the type "${wantsType}".` });
       }
     }
     const pct = Number(discountPercent);
@@ -101,11 +144,28 @@ export async function createPricingRule(req, res, next) {
       return res.status(400).json({ message: 'discountPercent must be 0–100.' });
     }
 
+    // One spelling per brand: "ASTRAL" typed or stored anywhere -> the catalogue's "Astral".
+    const brandName = await canonicalizeBrand(brand);
+
+    // Friendly duplicate check on the normalised key (the unique index is the safety net).
+    const dup = await PricingRule.findOne({
+      scope,
+      brand_key: normKey(brandName),
+      source_collection: scope === 'brand_line' ? coll : { $in: [null, ''] },
+      product_type_key: normKey(pipeType),
+    }).lean();
+    if (dup) {
+      const where = scope === 'brand' ? 'all lines' : (pipeType ? pipeTypeLabel(pipeType) : (LINE_LABELS[coll] || coll));
+      return res.status(409).json({
+        message: `A rule for ${dup.brand} · ${where} already exists (currently ${dup.discountPercent}%). Change its discount in the table below instead.`,
+      });
+    }
+
     const doc = await PricingRule.create({
       scope,
-      brand: brand.trim(),
-      source_collection: scope === 'brand_line' ? source_collection : undefined,
-      product_type: scope === 'brand_line' && pipeType ? pipeType : undefined,
+      brand: brandName,
+      source_collection: scope === 'brand_line' ? coll : undefined,
+      product_type: pipeType || undefined,
       discountPercent: pct,
       active: active !== false,
       label: label?.trim() || '',
@@ -117,7 +177,7 @@ export async function createPricingRule(req, res, next) {
     return res.status(201).json({ rule: serializeRule(doc) });
   } catch (err) {
     if (err.code === 11000) {
-      return res.status(409).json({ message: 'A rule for this brand/line already exists.' });
+      return res.status(409).json({ message: 'A rule for this brand/line already exists. Change its discount in the table below instead.' });
     }
     next(err);
   }
@@ -347,54 +407,65 @@ export async function getBrandProductLines(req, res, next) {
       return res.status(400).json({ message: 'brand query parameter is required.' });
     }
 
-    const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Brand + product type are grouped case/space-insensitively, so "CPVC ELBOW" (5) and
+    // "CPVC Elbow" (1) become ONE option "CPVC Elbow (6)" - for every brand and every type.
     const rows = await Product.aggregate([
       {
         $match: {
           is_concealed_part: { $ne: true },
-          brand: { $regex: new RegExp(`^${escaped}$`, 'i') },
+          brand: { $type: 'string' },
           source_collection: { $exists: true, $nin: [null, ''] },
+        },
+      },
+      { $addFields: { _brandKey: { $toLower: { $trim: { input: '$brand' } } } } },
+      { $match: { _brandKey: normKey(brand) } },
+      {
+        $addFields: {
+          _typeRaw: {
+            $cond: [
+              { $and: [{ $eq: ['$source_collection', 'pipes'] }, { $eq: [{ $type: '$type' }, 'string'] }] },
+              { $trim: { input: '$type' } },
+              null,
+            ],
+          },
         },
       },
       {
         $group: {
           _id: {
             source_collection: '$source_collection',
-            product_type: {
-              $cond: [{ $eq: ['$source_collection', 'pipes'] }, '$type', null],
-            },
+            typeKey: { $toLower: { $ifNull: ['$_typeRaw', ''] } },
           },
+          spellings: { $push: '$_typeRaw' },
           count: { $sum: 1 },
         },
       },
-      { $sort: { '_id.source_collection': 1, '_id.product_type': 1 } },
+      { $sort: { '_id.source_collection': 1, '_id.typeKey': 1 } },
     ]);
 
-    const lines = rows
-      .filter((row) => {
-        if (row._id.source_collection !== 'pipes') return true;
-        return Boolean(row._id.product_type);
-      })
-      .map((row) => {
-        const coll = row._id.source_collection;
-        const pipeType = row._id.product_type || null;
-        if (coll === 'pipes' && pipeType) {
-          return {
-            value: encodeLineOptionValue(coll, pipeType),
-            source_collection: coll,
-            product_type: pipeType,
-            label: PIPE_TYPE_LABELS[pipeType] || pipeType,
-            count: row.count,
-          };
-        }
-        return {
+    const lines = [];
+    for (const row of rows) {
+      const coll = row._id.source_collection;
+      if (coll === 'pipes') {
+        const pipeType = bestSpelling(row.spellings.filter(Boolean));
+        if (!pipeType) continue; // pipes with no type can't be targeted
+        lines.push({
+          value: encodeLineOptionValue(coll, pipeType),
+          source_collection: coll,
+          product_type: pipeType,
+          label: pipeTypeLabel(pipeType),
+          count: row.count,
+        });
+      } else {
+        lines.push({
           value: coll,
           source_collection: coll,
           product_type: null,
           label: LINE_LABELS[coll] || coll,
           count: row.count,
-        };
-      });
+        });
+      }
+    }
 
     return res.json({ brand, lines });
   } catch (err) {

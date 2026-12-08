@@ -32,6 +32,85 @@ function hasPriceOverride(product) {
   return o.salePrice != null || o.discountPercent != null;
 }
 
+/** Inline discount editor: saves on Enter, on blur, or ~0.8s after the last keystroke (spinner arrows). */
+function RuleDiscountInput({ rule, onSave }) {
+  const [value, setValue] = useState(String(rule.discountPercent));
+  const [status, setStatus] = useState("idle"); // idle | saving | saved | error
+  const lastSaved = useRef(rule.discountPercent);
+  const timer = useRef(null);
+  const resetTimer = useRef(null);
+
+  useEffect(() => {
+    lastSaved.current = rule.discountPercent;
+    setValue(String(rule.discountPercent));
+  }, [rule.discountPercent]);
+
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    clearTimeout(resetTimer.current);
+  }, []);
+
+  const commit = async (raw) => {
+    clearTimeout(timer.current);
+    const text = String(raw).trim();
+    const pct = Number(text);
+    if (text === "" || !Number.isFinite(pct) || pct < 0 || pct > 100) {
+      setValue(String(lastSaved.current));
+      setStatus("error");
+      return;
+    }
+    if (pct === lastSaved.current) {
+      setStatus("idle");
+      return;
+    }
+    setStatus("saving");
+    const ok = await onSave(rule, pct);
+    if (ok) {
+      lastSaved.current = pct;
+      setStatus("saved");
+      clearTimeout(resetTimer.current);
+      resetTimer.current = setTimeout(() => setStatus("idle"), 1500);
+    } else {
+      setValue(String(lastSaved.current));
+      setStatus("error");
+    }
+  };
+
+  return (
+    <>
+      <input
+        type="number"
+        min={0}
+        max={100}
+        value={value}
+        disabled={status === "saving"}
+        onChange={(e) => {
+          const next = e.target.value;
+          setValue(next);
+          setStatus("idle");
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => commit(next), 800);
+        }}
+        onBlur={(e) => commit(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit(e.currentTarget.value);
+            e.currentTarget.blur();
+          }
+        }}
+        className="w-20 rounded border border-slate-300 px-2 py-1 text-sm"
+      />
+      <span className="text-slate-500 ml-1">%</span>
+      <span className="ml-2 text-[10px] text-slate-500" aria-live="polite">
+        {status === "saving" && "Saving…"}
+        {status === "saved" && "Saved ✓"}
+        {status === "error" && <span className="text-red-600">Enter 0–100</span>}
+      </span>
+    </>
+  );
+}
+
 export default function PricingManagementPage() {
   const [rules, setRules] = useState([]);
   const [brandLines, setBrandLines] = useState([]);
@@ -146,23 +225,29 @@ export default function PricingManagementPage() {
     }
   };
 
+  const applyUpdatedRule = (updated) =>
+    setRules((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+
   const handleToggleRule = async (rule) => {
+    setError("");
     try {
-      await updatePricingRule(rule.id, { active: !rule.active });
-      await loadAll();
+      const { rule: updated } = await updatePricingRule(rule.id, { active: !rule.active });
+      applyUpdatedRule(updated);
     } catch (err) {
       setError(err.message);
     }
   };
 
-  const handleRulePercentChange = async (rule, value) => {
-    const pct = Number(value);
-    if (Number.isNaN(pct) || pct < 0 || pct > 100) return;
+  /** Returns true on success so the input can show "Saved" or revert. */
+  const handleRulePercentChange = async (rule, pct) => {
+    setError("");
     try {
-      await updatePricingRule(rule.id, { discountPercent: pct });
-      await loadAll();
+      const { rule: updated } = await updatePricingRule(rule.id, { discountPercent: pct });
+      applyUpdatedRule(updated);
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     }
   };
 
@@ -365,15 +450,7 @@ export default function PricingManagementPage() {
                     {rule.scope === "brand" ? "All lines" : rule.lineLabel || rule.source_collection}
                   </td>
                   <td className="px-3 py-3">
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      defaultValue={rule.discountPercent}
-                      onBlur={(e) => handleRulePercentChange(rule, e.target.value)}
-                      className="w-20 rounded border border-slate-300 px-2 py-1 text-sm"
-                    />
-                    <span className="text-slate-500 ml-1">%</span>
+                    <RuleDiscountInput rule={rule} onSave={handleRulePercentChange} />
                   </td>
                   <td className="px-3 py-3">
                     <button

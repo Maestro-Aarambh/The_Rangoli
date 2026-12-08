@@ -6,6 +6,7 @@ import Product from '../models/product.model.js';
 import PricingRule from '../models/pricingRule.model.js';
 import ProductOverride from '../models/productOverride.model.js';
 import { getSourceLines } from '../services/catalogCategory.service.js';
+import { pickBrandRule as pickRule, withRuleKeys } from './ruleMatch.util.js';
 
 const CACHE_TTL_MS = 30_000;
 
@@ -36,10 +37,6 @@ let cacheAt = 0;
 
 function normalizeSku(sku) {
   return sku ? String(sku).trim().toUpperCase() : '';
-}
-
-function normalizeBrand(brand) {
-  return brand ? String(brand).trim() : '';
 }
 
 function ruleIsActive(rule, now = new Date()) {
@@ -74,7 +71,7 @@ export async function getPricingContext() {
     ProductOverride.find({}).lean(),
   ]);
 
-  const activeRules = rules.filter((r) => ruleIsActive(r, now));
+  const activeRules = rules.filter((r) => ruleIsActive(r, now)).map(withRuleKeys);
   const overrideBySku = new Map();
   for (const o of overrides) {
     overrideBySku.set(normalizeSku(o.sku), o);
@@ -85,38 +82,9 @@ export async function getPricingContext() {
   return cache;
 }
 
-function productBrand(product) {
-  return normalizeBrand(product.brand);
-}
-
 function pickBrandRule(product, ctx) {
-  const brand = productBrand(product);
-  if (!brand) return null;
-
-  const coll = product.source_collection || product.category || '';
-  const productType = (product.type || '').trim();
-
-  const lineRules = ctx.activeRules.filter(
-    (r) => r.scope === 'brand_line'
-      && normalizeBrand(r.brand).toLowerCase() === brand.toLowerCase()
-      && r.source_collection === coll,
-  );
-
-  // Compare product types ignoring letter case: "CPVC Fittings" == "CPVC FITTINGS"
-  const typeKey = productType.toLowerCase();
-  const typeSpecific = lineRules.filter(
-    (r) => r.product_type && String(r.product_type).trim().toLowerCase() === typeKey,
-  );
-  if (typeSpecific.length) return typeSpecific[0];
-
-  const lineWide = lineRules.filter((r) => !r.product_type);
-  if (lineWide.length) return lineWide[0];
-
-  const brandRules = ctx.activeRules.filter(
-    (r) => r.scope === 'brand'
-      && normalizeBrand(r.brand).toLowerCase() === brand.toLowerCase(),
-  );
-  return brandRules[0] || null;
+  // Case/space-insensitive on brand, line AND product type (see ruleMatch.util.js).
+  return pickRule(product, ctx.activeRules);
 }
 
 /**

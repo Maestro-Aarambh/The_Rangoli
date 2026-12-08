@@ -116,34 +116,51 @@ def _product_brand(product: dict) -> str:
     return _normalize_brand(product.get("brand"))
 
 
+def _norm_key(value) -> str:
+    """Same as normKey() in Backend ruleMatch.util.js: trim, single spaces, lower-case."""
+    return re.sub(r"\s+", " ", str(value or "").strip()).lower()
+
+
+def _newer(a: dict | None, b: dict) -> dict:
+    if a is None:
+        return b
+    ta = a.get("updatedAt") or datetime.min.replace(tzinfo=timezone.utc)
+    tb = b.get("updatedAt") or datetime.min.replace(tzinfo=timezone.utc)
+    if getattr(ta, "tzinfo", None) is None:
+        ta = ta.replace(tzinfo=timezone.utc)
+    if getattr(tb, "tzinfo", None) is None:
+        tb = tb.replace(tzinfo=timezone.utc)
+    return b if tb > ta else a
+
+
 def _pick_brand_rule(product: dict, ctx: dict):
-    brand = _product_brand(product)
+    """Most specific rule wins: brand+line+type > brand+line > whole brand.
+    Brand, line and type are compared case/space-insensitively (mirrors pricing.util.js)."""
+    brand = _norm_key(_product_brand(product))
     if not brand:
         return None
 
-    brand = brand.lower()
-    coll = product.get("source_collection") or product.get("category") or ""
-    product_type = (product.get("type") or "").strip()
+    coll = _norm_key(product.get("source_collection") or product.get("category"))
+    ptype = _norm_key(product.get("type"))
 
-    line_rules = [
-        r for r in ctx["active_rules"]
-        if r.get("scope") == "brand_line"
-        and _normalize_brand(r.get("brand")).lower() == brand
-        and r.get("source_collection") == coll
-    ]
-
-    for r in line_rules:
-        if r.get("product_type") and r.get("product_type") == product_type:
-            return r
-
-    for r in line_rules:
-        if not r.get("product_type"):
-            return r
-
+    type_match = line_match = brand_match = None
     for r in ctx["active_rules"]:
-        if r.get("scope") == "brand" and _normalize_brand(r.get("brand")).lower() == brand:
-            return r
-    return None
+        if _norm_key(r.get("brand")) != brand:
+            continue
+        scope = r.get("scope")
+        if scope == "brand_line":
+            if _norm_key(r.get("source_collection")) != coll:
+                continue
+            rtype = _norm_key(r.get("product_type"))
+            if rtype:
+                if rtype == ptype:
+                    type_match = _newer(type_match, r)
+            else:
+                line_match = _newer(line_match, r)
+        elif scope == "brand":
+            brand_match = _newer(brand_match, r)
+
+    return type_match or line_match or brand_match
 
 
 def resolve_product_pricing(product: dict, ctx: dict | None = None) -> dict:
